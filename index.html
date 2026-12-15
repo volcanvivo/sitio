@@ -129,6 +129,14 @@ section.vvb.vvb-papel{background-color:var(--vvb-papel)!important}
  .vvb-color{aspect-ratio:1.5}
  .vvb-mega span{white-space:normal}
 }
+/* Volcanes de Colima en la portada */
+.vvb-portada.vvb{padding-bottom:clamp(200px,24vw,340px)}
+.vvb-volcanes{height:clamp(190px,23vw,340px)}
+.vvb-portada .vvb-sol{left:auto;right:9%;bottom:clamp(150px,18vw,260px);width:clamp(60px,8vw,110px)}
+.vvb-fumarola{transform-origin:580px 100px;animation:vvb-humo 9s ease-in-out infinite alternate}
+@keyframes vvb-humo{to{transform:translate(18px,-8px) scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.vvb-fumarola{animation:none}}
+@media (max-width:600px){.vvb-portada .vvb-mega{font-size:clamp(30px,8.6vw,52px)!important;overflow-wrap:normal!important;word-break:normal;hyphens:none}.vvb-portada .vvb-sol{right:auto;left:8%;bottom:clamp(190px,52vw,240px);width:46px}}
 
 *{box-sizing:border-box}
 body{margin:0;background:#f5f1e8;color:#182430;font:400 18px/1.42 Inter,Arial,sans-serif}
@@ -1666,15 +1674,15 @@ function vvPintarPublicado(key,base){
  vvEstiloPublicado(pub)
  if(!pub){$('root').innerHTML=base;return null}
  if(pub.completo){
-  // Diseño con su propio encabezado: se usa entero. Si le falta el menú o el bloque principal,
-  // se agregan para que el menú por edades y las secciones del sitio sigan funcionando.
+  // Todas las páginas usan el mismo encabezado y pie del sitio: si el diseño trae los suyos, se quitan
+  // y se ponen los del sitio. Así el logo, el menú y el pie siempre son iguales.
   const root=$('root');root.innerHTML=pub.html
-  // Si el diseño no trae encabezado o pie, se usan los del sitio para que todas las páginas se vean iguales.
+  root.querySelectorAll(':scope > header, :scope > footer, :scope > nav, header:has(nav), body > footer').forEach(n=>n.remove())
   const molde=document.createElement('template');molde.innerHTML=base
-  if(!root.querySelector('header')){const h=molde.content.querySelector('header');if(h)root.prepend(h.cloneNode(true))}
-  if(!root.querySelector('footer')){const f=molde.content.querySelector('footer');if(f)root.append(f.cloneNode(true))}
-  if(!root.querySelector('main')){const m=document.createElement('main');[...root.childNodes].filter(n=>!(n.nodeType===1&&n.matches('header'))).forEach(n=>m.append(n));root.append(m)}
-  if(!root.querySelector('nav')){let h=root.querySelector('header');if(!h){h=document.createElement('header');root.prepend(h)}h.append(document.createElement('nav'))}
+  if(!root.querySelector('main')){const m=document.createElement('main');[...root.childNodes].forEach(n=>m.append(n));root.append(m)}
+  const h=molde.content.querySelector('header'),f=molde.content.querySelector('footer')
+  if(h)root.prepend(h.cloneNode(true));if(f)root.append(f.cloneNode(true))
+  if(!root.querySelector('nav')){let hh=root.querySelector('header');if(!hh){hh=document.createElement('header');root.prepend(hh)}hh.append(document.createElement('nav'))}
  }
  else{$('root').innerHTML=base;const m=document.querySelector('main');if(m){m.className='';m.innerHTML=pub.html}}
  if(pub.vista){const aviso=document.createElement('div');aviso.className='vv-aviso-vista';aviso.textContent='Vista previa con tu borrador de esta página. Todavía no está publicada.';document.querySelector('main')?.prepend(aviso)}

@@ -1350,6 +1350,28 @@ body.vv-tab-abierto{overflow:hidden}
 .vv-tab-refresco{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#5d5878;white-space:nowrap}
 .vv-tab .vv-tab-refresco button{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;border:1.5px solid var(--t-tinta);background:#fff;font-size:16px;cursor:pointer}
 .vv-tab .vv-tab-refresco button:hover{background:var(--t-lavanda)}
+/* Carpetas y calendario del proyecto */
+.vv-tab-fila-enlaces{grid-template-columns:1.3fr 1fr}
+.vv-tab-enlaces{display:grid;gap:8px;margin:8px 0}
+.vv-tab-recurso{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:#fff;border:1px solid #e4e0f0}
+.vv-tab-recurso a{display:flex;align-items:center;gap:12px;flex:1;min-width:0;color:inherit;text-decoration:none}
+.vv-tab-recurso a:hover strong{text-decoration:underline}
+.vv-tab-recurso a:focus-visible{outline:3px solid #f0997b;outline-offset:3px;border-radius:10px}
+.vv-tab-recurso strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vv-tab-recurso small{color:#5d5878;font-size:12px}
+.vv-tab-recurso-icono{display:grid;place-items:center;width:40px;height:40px;flex:0 0 auto;border-radius:12px;background:#eeedfe;font-size:20px}
+.vv-tab-form-enlace{display:grid;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid #ece6f4}
+.vv-tab-form-enlace h3{margin:0}
+.vv-tab-form-enlace .vv-tab-primario{justify-self:start}
+.vv-tab-acciones-cal{flex-wrap:wrap;gap:8px}
+.vv-tab .vv-tab-cal-principal{margin-left:0;background:#534ab7;border-color:#534ab7;color:#fff}
+.vv-tab .vv-tab-link{margin-top:10px;padding:4px 0;border:0;background:none;color:#5a3fb0;font-weight:700;text-decoration:underline;cursor:pointer}
+@media (max-width:900px){.vv-tab-fila-enlaces{grid-template-columns:1fr}}
+.vv-tab .vv-tab-recurso .vv-tab-insignia,.vv-tab .vv-tab-recurso .vv-tab-chip{flex:0 0 auto!important;width:auto!important;white-space:nowrap;font-style:normal}
+.vv-tab .vv-tab-recurso a{flex:1 1 auto!important;min-width:0}
+.vv-tab .vv-tab-recurso a>span:last-child{min-width:0}
+.vv-tab form.vv-tab-form-enlace{border:0!important;border-top:1px solid #ece6f4!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;padding:14px 0 0!important;margin:14px 0 0!important;max-width:none!important}
+.vv-tab .vv-tab-form-enlace .vv-tab-primario{display:inline-flex;align-items:center;min-height:40px;padding:6px 20px;border-radius:999px;background:#534ab7;color:#fff;font-weight:700;cursor:pointer}
 
 /* Perfil público: ventana para semblanza y foto */
 .vv-perfil{width:min(760px,94vw);max-height:92vh;overflow:auto;padding:26px 28px;border:0;border-radius:30px;background:#fbf7ee;color:#2b2552;font-family:Inter,Arial,sans-serif;box-shadow:0 24px 60px rgba(43,37,82,.3)}
@@ -4411,7 +4433,7 @@ const vvTabFecha=s=>{if(!s)return null;const [y,m,d]=String(s).slice(0,10).split
 const vvTabSumar=(d,n)=>{const x=vvTabDia(d);x.setDate(x.getDate()+n);return x};
 const vvTabLunes=d=>{const x=vvTabDia(d),w=(x.getDay()+6)%7;return vvTabSumar(x,-w)};
 const vvTabCorta=d=>d.toLocaleDateString('es-MX',{day:'numeric',month:'short'});
-const vvTabVistas=[['mio','🌱','Mi espacio'],['resumen','◉','Resumen'],['semana','▦','Semana'],['mes','▤','Mes'],['tablero','▥','Tablero'],['lista','☰','Lista'],['gantt','▬','Gantt'],['disponibilidad','🕊','Disponibilidad'],['equipo','👥','Equipo y cuidados']];
+const vvTabVistas=[['mio','🌱','Mi espacio'],['resumen','◉','Resumen'],['semana','▦','Semana'],['mes','▤','Mes'],['tablero','▥','Tablero'],['lista','☰','Lista'],['gantt','▬','Gantt'],['disponibilidad','🕊','Disponibilidad'],['enlaces','📁','Carpetas y calendario'],['equipo','👥','Equipo y cuidados']];
 // Energía que pide una actividad o tarea, y su tipo: ayudan a repartir la carga y a cuidarnos en colectivo.
 const vvTabEnergia={baja:['●○○','Poca energía',1],media:['●●○','Energía media',2],alta:['●●●','Mucha energía',3]};
 const vvTabTipos={territorio:['🌳','En territorio'],escritorio:['💻','Escritorio'],comunicacion:['📣','Comunicación'],cuidados:['🤲','Cuidados'],logistica:['📦','Logística y materiales'],creativa:['🎨','Creativa'],reunion:['🗣','Reunión']};
@@ -4574,6 +4596,67 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   }
  }
  const gestionables=()=>proyectos.filter(p=>puedeGestionar(p.id));
+ // Solo coordinación (o administración) agrega enlaces y cambia el enlace del calendario; así lo exige también Supabase.
+ const coordinaProyecto=id=>auth?.rol==='admin'||(auth?.coordina||[]).includes(id)||asignaciones.some(a=>a.proyecto_id===id&&a.rol==='coordinacion');
+ const vvTabTiposEnlace={carpeta:['📁','Carpeta de Drive'],hoja:['📊','Hoja de cálculo'],documento:['📄','Documento'],formulario:['📝','Formulario'],otro:['🔗','Otro enlace']};
+ const vvTabSupabase=(client?.supabaseUrl||'https://ivbaydrnnjqrsljzjhkd.supabase.co').replace(/\/$/,'');
+ // ── Carpetas y calendario de cada proyecto ──
+ async function enlaces(){
+  titulo.textContent='Carpetas y calendario';
+  const visibles=proyectos.filter(p=>!estado.proyectosOcultos.has(p.id));
+  if(!visibles.length){nodo('p','No tienes proyectos asignados todavía.','vv-tab-vacio',contenido);return}
+  if(!visibles.some(p=>p.id===estado.proyectoEnlaces))estado.proyectoEnlaces=visibles[0].id;
+  const sel=nodo('select','','vv-tab-selector',contenido);sel.setAttribute('aria-label','Proyecto');for(const p of visibles){const o=nodo('option',p.nombre,null,sel);o.value=p.id}sel.value=estado.proyectoEnlaces;sel.onchange=()=>{estado.proyectoEnlaces=sel.value;pintar()};
+  const id=estado.proyectoEnlaces,coordina=coordinaProyecto(id);
+  const fila=nodo('div','','vv-tab-fila vv-tab-fila-enlaces',contenido);
+  const caja=nodo('article','','vv-tab-caja',fila);nodo('h2','Carpetas y enlaces de trabajo',null,caja);
+  nodo('p','Quién puede abrir cada carpeta lo sigue decidiendo Drive con sus permisos. Aquí solo se guarda el enlace.','vv-tab-gris',caja);
+  const lista=nodo('div','','vv-tab-enlaces',caja);const cargando=nodo('p','Cargando…','vv-tab-gris',lista);
+  const calCaja=nodo('article','','vv-tab-caja',fila);nodo('h2','Calendario del proyecto',null,calCaja);
+  const calCuerpo=nodo('div','','',calCaja);nodo('p','Cargando…','vv-tab-gris',calCuerpo);
+  const [re,rc]=await Promise.all([
+   client.from('vv_proyecto_enlaces').select('id,titulo,url,tipo,visible,orden').eq('proyecto_id',id).order('orden').order('creado'),
+   client.from('vv_proyecto_calendario').select('clave').eq('proyecto_id',id).maybeSingle()
+  ]);
+  if(re.error&&/vv_proyecto_enlaces/.test(re.error.message||'')){lista.replaceChildren(nodo('p','Para usar carpetas y calendario falta aplicar en Supabase el paso «Enlaces y calendario».','vv-tab-vacio'));calCuerpo.replaceChildren();return}
+  cargando.remove();
+  const datos=re.data||[];
+  if(!datos.length)nodo('p',coordina?'Todavía no hay enlaces. Agrega la carpeta de Drive del proyecto para que el equipo la encuentre aquí.':'Todavía no hay enlaces en este proyecto.','vv-tab-gris',lista);
+  for(const e of datos){
+   const it=nodo('div','','vv-tab-recurso',lista);
+   const a=nodo('a','','',it);a.href=/^https:\/\//.test(e.url)?e.url:'#';a.target='_blank';a.rel='noopener noreferrer';
+   nodo('span',(vvTabTiposEnlace[e.tipo]||vvTabTiposEnlace.otro)[0],'vv-tab-recurso-icono',a);
+   const tx=nodo('span','','',a);nodo('strong',e.titulo,null,tx);nodo('small',(vvTabTiposEnlace[e.tipo]||vvTabTiposEnlace.otro)[1]+' · abre en otra pestaña',null,tx);
+   if(e.visible==='coordinacion')nodo('em','Solo coordinación','vv-tab-insignia',it);
+   if(coordina){const q=boton(it,'Quitar',async()=>{if(!confirm('¿Quitar «'+e.titulo+'» de la lista? La carpeta en Drive no se borra.'))return;const r=await client.from('vv_proyecto_enlaces').delete().eq('id',e.id);if(r.error){aviso('No se pudo quitar: '+r.error.message);return}aviso('Enlace quitado.');pintar()},'vv-tab-chip');q.setAttribute('aria-label','Quitar '+e.titulo)}
+  }
+  if(coordina){
+   const f=nodo('form','','vv-tab-form-enlace',caja);nodo('h3','Agregar enlace',null,f);
+   const t=campo(f,'Nombre','text','');t.placeholder='Carpeta de Parques Vivos';t.maxLength=80;t.required=true;
+   const u=campo(f,'Dirección (https://…)','url','');u.placeholder='https://drive.google.com/…';u.required=true;
+   const dos=nodo('div','','vv-tab-dos',f);
+   const ti=elegir(dos,'Tipo',Object.entries(vvTabTiposEnlace).map(([k,v])=>[k,v[0]+' '+v[1]]),'carpeta');
+   const vi=elegir(dos,'Quién lo ve',[['equipo','Todo el equipo del proyecto'],['coordinacion','Solo coordinación']],'equipo');
+   const b=nodo('button','＋ Agregar','vv-tab-primario',f);b.type='submit';
+   f.onsubmit=async ev=>{ev.preventDefault();const url=u.value.trim();
+    if(!/^https:\/\/\S+$/.test(url)){aviso('La dirección debe empezar con https://');return}
+    const r=await client.from('vv_proyecto_enlaces').insert({proyecto_id:id,titulo:t.value.trim(),url,tipo:ti.value,visible:vi.value});
+    if(r.error){aviso('No se pudo agregar: '+r.error.message);return}aviso('Enlace agregado.');pintar()};
+  }
+  // Calendario para suscribirse
+  calCuerpo.replaceChildren();
+  const clave=rc.data?.clave;
+  if(!clave){nodo('p','El calendario de este proyecto todavía no está listo.','vv-tab-gris',calCuerpo);return}
+  const feed=vvTabSupabase+'/functions/v1/calendario?p='+clave;
+  nodo('p','Suscríbete una vez y las actividades del proyecto aparecerán solas en tu calendario. Se actualiza cada pocas horas. Las actividades se crean y se cambian aquí, en el panel.','vv-tab-gris',calCuerpo);
+  const acc=nodo('div','','vv-tab-acciones vv-tab-acciones-cal',calCuerpo);
+  const g=nodo('a','📅 Suscribirme en Google Calendar','vv-tab-cal-link vv-tab-cal-principal',acc);g.href='https://calendar.google.com/calendar/render?cid='+encodeURIComponent(feed.replace(/^https:/,'webcal:'));g.target='_blank';g.rel='noopener noreferrer';
+  boton(acc,'⧉ Copiar enlace (Outlook, Apple)',async()=>{try{await navigator.clipboard.writeText(feed);aviso('Enlace copiado. En tu calendario busca «Agregar calendario desde URL» y pégalo.')}catch{prompt('Copia este enlace:',feed)}},'vv-tab-secundario');
+  nodo('p','🔒 El calendario solo muestra título, fechas, lugar y estado de cada actividad; nunca nombres de personas ni notas. No compartas el enlace fuera del equipo.','vv-tab-cuidados',calCuerpo);
+  if(coordina)boton(calCuerpo,'↻ Cambiar enlace del calendario',async()=>{
+   if(!confirm('El enlace actual dejará de funcionar y cada persona tendrá que volver a suscribirse. Úsalo si el enlace se compartió fuera del equipo. ¿Continuar?'))return;
+   const r=await client.rpc('vv_cambiar_clave_calendario',{p_proyecto:id});if(r.error){aviso('No se pudo cambiar: '+r.error.message);return}aviso('Listo: el calendario tiene un enlace nuevo. Avisa al equipo que vuelva a suscribirse.');pintar()},'vv-tab-link');
+ }
 
  // ── Pintar ──
  function pintar(){
@@ -4590,7 +4673,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
    boton(navFechas,'›',()=>mover(1)).setAttribute('aria-label','Siguiente');
   }
   contenido.replaceChildren();contenido.dataset.vista=estado.vista;
-  ({mio,resumen,semana,mes,tablero,lista,gantt,disponibilidad,equipo})[estado.vista]();
+  ({mio,resumen,semana,mes,tablero,lista,gantt,disponibilidad,enlaces,equipo})[estado.vista]();
  }
  const chip=(padre,item,tipo)=>{
   const c=nodo('button','','vv-tab-chip vv-tab-chip-'+tipo,padre);c.type='button';c.style.setProperty('--c',colorDe(item.proyecto_id));

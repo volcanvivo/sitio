@@ -756,7 +756,7 @@ body:has(.askbox) .ask18{display:none}
 
 /* Páginas publicadas desde el editor: se espera un momento a que lleguen antes de mostrar la página. */
 .vv-esperando #root{visibility:hidden}
-.vv-aviso-vista{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#ffd177;color:#13261f;font:600 15px/1.4 Inter,system-ui,sans-serif;padding:8px 16px;border-bottom:2px solid #17463b}
+.vv-aviso-vista{position:sticky;top:0;z-index:50;background:#ffd177;color:#13261f;font:600 15px/1.4 Inter,system-ui,sans-serif;padding:8px 16px;border-bottom:2px solid #17463b}
 
 /* Logotipo junto al nombre en el encabezado y el pie */
 .marca-logo{display:inline-flex;align-items:center;gap:10px;white-space:nowrap}
@@ -1678,8 +1678,6 @@ function vvGuardarPublicado(fila){
 // Cada ruta usa su propio CSS publicado; al cambiar de página se quita el anterior.
 function vvEstiloPublicado(pub){
  let s=document.getElementById('vv-publicado-css')
- // Mismas anclas que el editor: lo que se movió libremente se mide desde su sección.
- if(!document.getElementById('vv-anclas')){const a=document.createElement('style');a.id='vv-anclas';a.textContent=':where(#root main){position:relative}:where(#root main > *){position:relative}';document.head.append(a)}
  if(!s){s=document.createElement('style');s.id='vv-publicado-css';document.head.append(s)}
  s.textContent=pub?pub.css:''
 }

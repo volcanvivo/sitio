@@ -3669,12 +3669,26 @@ function editorVisual(){
    ed.setDragMode(freeDrag?'absolute':'');
    status.textContent=freeDrag?'Movimiento libre activado para el elemento seleccionado.':'Movimiento libre desactivado.';
   },'soft');
-  ed.on('component:drag:end',ev=>{try{
-   const c=ev?.target||ev,el=c?.getEl?.();if(!el)return;
-   const vista=el.ownerDocument.defaultView;if(vista.getComputedStyle(el).position!=='absolute')return;
-   const padre=el.offsetParent,ancho=padre?.clientWidth;if(!ancho)return;
-   c.addStyle({left:(el.offsetLeft/ancho*100).toFixed(2)+'%'});
-  }catch{}});
+  // Un elemento libre queda guardado DENTRO de la sección donde se ve, con su lugar en % del ancho y del alto
+  // de esa sección. Así no se corre aunque cambie el ancho de la pantalla, el encabezado o el alto de otras secciones.
+  const vvSeccionEn=(lista,y,menos)=>{for(const s of lista){if(s===menos)continue;const e=s.getEl?.();if(!e||e.nodeType!==1||e.id?.startsWith('vv-'))continue;
+   const r=e.getBoundingClientRect();if(r.height&&y>=r.top&&y<=r.bottom)return s}return null};
+  const vvAnclarLibre=c=>{try{
+   const el=c?.getEl?.();if(!el||el.nodeType!==1)return false;
+   const st=c.getStyle?.()||{};if(st.position!=='absolute'||el.closest('.printArt'))return false;
+   const w=ed.getWrapper(),r=el.getBoundingClientRect();if(!r.width&&!r.height)return false;
+   let sec=vvSeccionEn(w.components(),r.top+r.height/2,c);
+   if(sec&&String(sec.get('tagName')).toLowerCase()==='main')sec=vvSeccionEn(sec.components(),r.top+r.height/2,c)||sec;
+   if(!sec)return false;
+   const sr=sec.getEl().getBoundingClientRect();if(!sr.width||!sr.height)return false;
+   const top=(r.top-sr.top)/sr.height*100,left=(r.left-sr.left)/sr.width*100;
+   if(c.parent()!==sec){c.remove({temporary:true});sec.append(c)}
+   c.addStyle({position:'absolute',top:top.toFixed(2)+'%',left:left.toFixed(2)+'%',right:'auto',bottom:'auto','z-index':st['z-index']||'2'});
+   return true;
+  }catch{return false}};
+  ed.on('component:drag:end',ev=>{const c=ev?.target||ev;setTimeout(()=>vvAnclarLibre(c),0)});
+  // Al abrir una página, lo que ya estaba libre se ancla a su sección tal como se ve en el lienzo.
+  const vvAnclarTodo=()=>{try{const libres=ed.getWrapper().find('*').filter(c=>(c.getStyle?.()||{}).position==='absolute');let n=0;for(const c of libres)if(vvAnclarLibre(c))n++;if(n)status.textContent='Se acomodaron '+n+' elemento(s) libre(s) para que se vean igual en el sitio.'}catch{}};
   ed.on('component:selected',()=>{
    const style=ed.getSelected()?.getStyle?.()||{};
    if(style['font-family'])fontPicker.value=style['font-family'];
@@ -4261,7 +4275,7 @@ function editorVisual(){
    finally{vvRestoring=antes}
   };
   // Al cambiar de página el lienzo se vuelve a crear: se recargan sus estilos y tipografías.
-  vvTrasPagina=()=>{vvArreglarStickers();pintarEstadoPublicacion();[50,400,1500].forEach(t=>setTimeout(()=>{vvFuentesCanvas();vvEncabezadoCanvas()},t))};
+  vvTrasPagina=()=>{vvArreglarStickers();pintarEstadoPublicacion();[50,400,1500].forEach(t=>setTimeout(()=>{vvFuentesCanvas();vvEncabezadoCanvas()},t));setTimeout(vvAnclarTodo,1800)};
   ed.on('update',()=>{if(!vvRestoring)pintarEstadoPublicacion()});
   vvTrasPagina();
   cargarPublicadas().catch(()=>{});

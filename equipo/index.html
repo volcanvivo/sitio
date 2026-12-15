@@ -1392,6 +1392,32 @@ body.vv-tab-abierto{overflow:hidden}
 .vv-tab .vv-tab-tema[aria-checked=true]{border-color:#534ab7;background:#eeedfe}
 .vv-tab-tema-muestra{display:grid;place-items:center;width:38px;height:38px;flex:0 0 auto;border-radius:12px;font:700 15px Fraunces,Georgia,serif;box-shadow:inset 0 0 0 1px rgba(38,33,92,.15)}
 .vv-tab-tema-lavanda .vv-tab-lateral .vv-tab-punto,.vv-tab-tema-papel .vv-tab-lateral .vv-tab-punto,.vv-tab-tema-durazno .vv-tab-lateral .vv-tab-punto{box-shadow:0 0 0 1.5px rgba(38,33,92,.55)}
+/* Documentos y proyectos nuevos */
+.vv-tab-pestanas{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;padding:4px;border-radius:999px;background:#ece6f8;width:max-content;max-width:100%}
+.vv-tab .vv-tab-pestana{padding:8px 16px;border-radius:999px;font-weight:700;cursor:pointer;color:var(--t-tinta)}
+.vv-tab .vv-tab-pestana[aria-selected=true]{background:#fff;box-shadow:0 2px 6px rgba(43,37,82,.12)}
+.vv-doc-codigo{font:600 13px ui-monospace,Menlo,Consolas,monospace;white-space:nowrap}
+.vv-tab a.vv-doc-titulo{color:var(--t-tinta);font-weight:700}
+.vv-doc-nota{display:block;color:#5d5878;font-size:12px;margin-top:2px}
+.vv-doc-estado{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.vv-doc-pendiente{background:#e6f1fb;color:#0c447c}.vv-doc-borrador{background:#eeedfe;color:#3c3489}.vv-doc-revision{background:#faeeda;color:#633806}.vv-doc-vigente{background:#eaf3de;color:#27500a}.vv-doc-obsoleto{background:#efefef;color:#444}
+.vv-doc-fila-obsoleta td{opacity:.6}
+.vv-doc-acciones{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.vv-tab .vv-doc-acciones .vv-tab-chip{width:auto!important;text-decoration:none;color:var(--t-tinta)}
+.vv-tab-biblioteca{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.vv-doc-ficha h3{margin:2px 0;font:700 18px/1.25 Fraunces,Georgia,serif}
+.vv-doc-ficha p{margin:0;font-size:14px}
+.vv-doc-archivada{opacity:.6}
+.vv-tab-check{display:flex!important;align-items:center;gap:10px;color:var(--t-tinta)!important;border-color:#e4e0f0!important}
+.vv-tab-check input{accent-color:#534ab7!important;width:18px!important;height:18px!important}
+.vv-tab-solicitud{display:grid;gap:6px;padding:14px;margin:8px 0;border-radius:18px;background:#fff;border:1px solid #e4e0f0}
+.vv-tab-solicitud p{margin:0;font-size:14px}
+.vv-tab-solicitud-cab{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.vv-tab-solicitar-otra{margin-top:14px}
+.vv-tab-solicitar-otra summary{cursor:pointer;font-weight:700;color:#5a3fb0}
+.vv-tab-contador{margin-left:auto;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#f2a98e;color:#2b2050;font-size:12px;font-weight:800;display:inline-grid;place-items:center}
+.vv-tab a.vv-tab-cal-link{margin-left:0}
+.vv-tab .vv-tab-form>button.vv-tab-primario,.vv-tab .vv-tab-form .vv-tab-acciones>button.vv-tab-primario{justify-self:start;display:inline-flex;align-items:center;min-height:40px;padding:6px 20px;border-radius:999px;background:#534ab7;border-color:#534ab7;color:#fff;font-weight:700;cursor:pointer}
 
 /* Perfil público: ventana para semblanza y foto */
 .vv-perfil{width:min(760px,94vw);max-height:92vh;overflow:auto;padding:26px 28px;border:0;border-radius:30px;background:#fbf7ee;color:#2b2552;font-family:Inter,Arial,sans-serif;box-shadow:0 24px 60px rgba(43,37,82,.3)}
@@ -4453,7 +4479,7 @@ const vvTabFecha=s=>{if(!s)return null;const [y,m,d]=String(s).slice(0,10).split
 const vvTabSumar=(d,n)=>{const x=vvTabDia(d);x.setDate(x.getDate()+n);return x};
 const vvTabLunes=d=>{const x=vvTabDia(d),w=(x.getDay()+6)%7;return vvTabSumar(x,-w)};
 const vvTabCorta=d=>d.toLocaleDateString('es-MX',{day:'numeric',month:'short'});
-const vvTabVistas=[['mio','🌱','Mi espacio'],['resumen','◉','Resumen'],['semana','▦','Semana'],['mes','▤','Mes'],['tablero','▥','Tablero'],['lista','☰','Lista'],['gantt','▬','Gantt'],['disponibilidad','🕊','Disponibilidad'],['enlaces','📁','Carpetas y calendario'],['equipo','👥','Equipo y cuidados']];
+const vvTabVistas=[['mio','🌱','Mi espacio'],['resumen','◉','Resumen'],['semana','▦','Semana'],['mes','▤','Mes'],['tablero','▥','Tablero'],['lista','☰','Lista'],['gantt','▬','Gantt'],['disponibilidad','🕊','Disponibilidad'],['enlaces','📁','Carpetas y calendario'],['documentos','📚','Documentos'],['proyectos','🌱','Proyectos nuevos'],['equipo','👥','Equipo y cuidados']];
 // Energía que pide una actividad o tarea, y su tipo: ayudan a repartir la carga y a cuidarnos en colectivo.
 // Colores de la barra izquierda: [nombre, fondo, ¿es claro?]. Todos con contraste alto con su texto y su logo.
 const vvTabTemas={noche:['Noche','#2f2a5c',false],morado:['Morado','#4a3d96',false],oceano:['Océano','#1d3b57',false],bosque:['Bosque','#28483a',false],lavanda:['Lavanda','#e4dcf7',true],papel:['Papel','#f3ecdf',true],durazno:['Durazno','#f7dccf',true]};
@@ -4650,6 +4676,184 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
  const coordinaProyecto=id=>auth?.rol==='admin'||(auth?.coordina||[]).includes(id)||asignaciones.some(a=>a.proyecto_id===id&&a.rol==='coordinacion');
  const vvTabTiposEnlace={carpeta:['📁','Carpeta de Drive'],hoja:['📊','Hoja de cálculo'],documento:['📄','Documento'],formulario:['📝','Formulario'],otro:['🔗','Otro enlace']};
  const vvTabSupabase=(client?.supabaseUrl||'https://ivbaydrnnjqrsljzjhkd.supabase.co').replace(/\/$/,'');
+ // ── Gestión documental ──
+ const puedeAprobar=()=>['admin','general'].includes(auth?.rol)||!!persona?.es_coordinacion_general||!!persona?.es_cofundador;
+ const vvTabTiposDoc={plantilla:['🧩','Plantilla','PLA'],directriz:['🧭','Directriz','DIR'],politica:['📜','Política','POL'],formato:['🗒','Formato','FOR'],informe:['📈','Informe','INF'],acta:['📝','Acta','ACT'],convenio:['🤝','Convenio','CON'],otro:['📄','Otro','DOC']};
+ const vvTabEstadosDoc={pendiente:['Pendiente de copiar','vv-doc-pendiente'],borrador:['Borrador','vv-doc-borrador'],revision:['En revisión','vv-doc-revision'],vigente:['Vigente','vv-doc-vigente'],obsoleto:['Obsoleto','vv-doc-obsoleto']};
+ // Enlace de «Hacer una copia» de Google Docs, Hojas, Presentaciones y Dibujos: así nadie modifica la plantilla original.
+ const enlaceCopia=url=>{const m=String(url||'').match(/^https:\/\/docs\.google\.com\/(document|spreadsheets|presentation|drawings)\/d\/([\w-]+)/);return m?'https://docs.google.com/'+m[1]+'/d/'+m[2]+'/copy':null};
+ const abrir=(padre,texto,url,clase='vv-tab-cal-link')=>{const a=nodo('a',texto,clase,padre);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a};
+ const faltaPaso=(r,tabla)=>r.error&&new RegExp(tabla).test(r.error.message||'');
+ async function documentos(){
+  titulo.textContent='Documentos';
+  estado.docTab=estado.docTab||'registro';
+  const pest=nodo('div','','vv-tab-pestanas',contenido);pest.setAttribute('role','tablist');
+  for(const [id,t] of [['registro','Registro maestro del proyecto'],['biblioteca','Biblioteca del colectivo']]){const b=boton(pest,t,()=>{estado.docTab=id;pintar()},'vv-tab-pestana');b.setAttribute('role','tab');b.setAttribute('aria-selected',String(estado.docTab===id))}
+  if(estado.docTab==='biblioteca')return biblioteca();
+  const visibles=proyectos.filter(p=>!estado.proyectosOcultos.has(p.id));
+  if(!visibles.length){nodo('p','No tienes proyectos asignados todavía.','vv-tab-vacio',contenido);return}
+  if(!visibles.some(p=>p.id===estado.proyectoDocs))estado.proyectoDocs=visibles[0].id;
+  const sel=nodo('select','','vv-tab-selector',contenido);sel.setAttribute('aria-label','Proyecto');for(const p of visibles){const o=nodo('option',p.nombre,null,sel);o.value=p.id}sel.value=estado.proyectoDocs;sel.onchange=()=>{estado.proyectoDocs=sel.value;pintar()};
+  const id=estado.proyectoDocs,coordina=coordinaProyecto(id);
+  const r=await client.from('vv_documentos_proyecto').select('id,codigo,titulo,tipo,version,estado,responsable_id,revisar_el,url,origen_id,notas,actualizado,origen:vv_biblioteca_documentos(url)').eq('proyecto_id',id).order('codigo');
+  if(faltaPaso(r,'vv_documentos_proyecto')){nodo('p','Para usar el registro de documentos falta aplicar en Supabase el paso «Documentos y proyectos nuevos».','vv-tab-vacio',contenido);return}
+  if(r.error){nodo('p','No se pudo leer el registro: '+r.error.message,'vv-tab-vacio',contenido);return}
+  const docs=r.data||[],hoy=vvTabDia(new Date()),pronto=vvTabSumar(hoy,30);
+  const cifras=nodo('div','','vv-tab-cifras',contenido);
+  for(const [n,t,c] of [[docs.filter(d=>d.estado==='vigente').length,'vigentes','lima'],[docs.filter(d=>['borrador','revision'].includes(d.estado)).length,'en trabajo','lavanda'],[docs.filter(d=>d.estado==='pendiente').length,'plantillas por copiar','azul'],[docs.filter(d=>d.revisar_el&&vvTabFecha(d.revisar_el)<=pronto&&d.estado!=='obsoleto').length,'por revisar en 30 días','durazno']]){const k=nodo('div','','vv-tab-cifra vv-tab-'+c,cifras);nodo('strong',String(n),null,k);nodo('span',t,null,k)}
+  const barra=nodo('div','','vv-tab-acciones',contenido);
+  if(coordina)boton(barra,'＋ Documento',()=>formularioDocumento(id),'vv-tab-primario');
+  boton(barra,'⤓ Descargar registro (.csv)',()=>{
+   const filas=[['Código','Título','Tipo','Versión','Estado','Responsable','Revisar el','Enlace','Notas']].concat(docs.map(d=>[d.codigo,d.titulo,vvTabTiposDoc[d.tipo]?.[1],d.version,vvTabEstadosDoc[d.estado]?.[0],personas.get(d.responsable_id)||'',d.revisar_el||'',d.url||'',d.notas||'']));
+   const csv='﻿'+filas.map(f=>f.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='registro-maestro-'+(proyectos.find(p=>p.id===id)?.slug||'proyecto')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)},'vv-tab-secundario');
+  if(!docs.length){nodo('p',coordina?'El registro está vacío. Agrega los documentos del proyecto con «＋ Documento».':'Este proyecto todavía no tiene documentos registrados.','vv-tab-vacio',contenido);return}
+  const caja=nodo('div','','vv-tab-tabla-caja',contenido);const t=nodo('table','','vv-tab-tabla',caja);
+  const cab=nodo('tr','','',nodo('thead','','',t));for(const h of ['Código','Documento','Tipo','Versión','Estado','Responsable','Revisar',''])nodo('th',h,null,cab);
+  const cuerpo=nodo('tbody','','',t);
+  for(const d of docs){
+   const tr=nodo('tr','','',cuerpo);if(d.estado==='obsoleto')tr.className='vv-doc-fila-obsoleta';
+   nodo('td',d.codigo,'vv-doc-codigo',tr);
+   const td=nodo('td','','',tr);if(d.url)abrir(td,d.titulo,d.url,'vv-doc-titulo');else nodo('span',d.titulo,'vv-doc-titulo',td);if(d.notas)nodo('small',d.notas,'vv-doc-nota',td);
+   nodo('td',(vvTabTiposDoc[d.tipo]||vvTabTiposDoc.otro)[0]+' '+(vvTabTiposDoc[d.tipo]||vvTabTiposDoc.otro)[1],null,tr);
+   nodo('td',d.version,null,tr);
+   nodo('td','','',tr).append(nodo('span',(vvTabEstadosDoc[d.estado]||['—'])[0],'vv-doc-estado '+((vvTabEstadosDoc[d.estado]||[])[1]||'')));
+   nodo('td',personas.get(d.responsable_id)||'—',null,tr);
+   const rv=nodo('td',d.revisar_el?vvTabCorta(vvTabFecha(d.revisar_el)):'—',null,tr);if(d.revisar_el&&vvTabFecha(d.revisar_el)<=pronto&&d.estado!=='obsoleto')rv.className='vv-tab-atrasada';
+   const acc=nodo('td','','vv-doc-acciones',tr);
+   if(d.estado==='pendiente'){const c=enlaceCopia(d.origen?.url);if(c)abrir(acc,'⧉ Hacer mi copia',c,'vv-tab-chip');else if(d.origen?.url)abrir(acc,'Abrir plantilla',d.origen.url,'vv-tab-chip')}
+   if(coordina)boton(acc,d.estado==='pendiente'?'Pegar enlace':'Editar',()=>formularioDocumento(id,d),'vv-tab-chip');
+  }
+ }
+ function formularioDocumento(proyectoId,doc={}){
+  const d=ventana(doc.id?'Editar '+doc.codigo:'Nuevo documento');
+  const f=nodo('form','','vv-tab-form',d);
+  const t=campo(f,'Título','text',doc.titulo);t.required=true;t.maxLength=160;
+  const dos=nodo('div','','vv-tab-dos',f);
+  const tp=elegir(dos,'Tipo',Object.entries(vvTabTiposDoc).map(([k,v])=>[k,v[0]+' '+v[1]]),doc.tipo||'otro');
+  const es=elegir(dos,'Estado',Object.entries(vvTabEstadosDoc).filter(([k])=>k!=='pendiente'||doc.estado==='pendiente').map(([k,v])=>[k,v[0]]),doc.estado==='pendiente'?'borrador':(doc.estado||'borrador'));
+  const tres=nodo('div','','vv-tab-tres',f);
+  const v=campo(tres,'Versión','text',doc.version||'1.0');v.maxLength=20;
+  const rv=campo(tres,'Revisar el','date',doc.revisar_el||'');
+  const gente=[...new Set(miembros.filter(m=>m.proyecto_id===proyectoId).map(m=>m.persona_id))];
+  const rs=elegir(tres,'Responsable',[['','Sin asignar'],...gente.map(pid=>[pid,personas.get(pid)||'Persona'])],doc.responsable_id||'');
+  const u=campo(f,'Enlace al documento en Drive (https://…)','url',doc.url||'');u.placeholder='https://docs.google.com/…';
+  const n=campo(f,'Notas (opcional)','textarea',doc.notas||'');n.maxLength=400;
+  if(doc.codigo){const c=campo(f,'Código','text',doc.codigo);c.maxLength=16;c.dataset.codigo='1'}
+  const acc=nodo('div','','vv-tab-acciones',f);const g=nodo('button','Guardar','vv-tab-primario',acc);g.type='submit';
+  if(doc.id)boton(acc,'Quitar del registro',async()=>{if(!confirm('¿Quitar «'+doc.titulo+'» del registro? El archivo en Drive no se borra. Si solo ya no aplica, mejor márcalo como Obsoleto.'))return;const r=await client.from('vv_documentos_proyecto').delete().eq('id',doc.id);if(r.error){aviso('No se pudo quitar: '+r.error.message);return}d.close();aviso('Documento quitado del registro.');pintar()},'vv-tab-link');
+  f.onsubmit=async e=>{e.preventDefault();
+   const url=u.value.trim();if(url&&!/^https:\/\/\S+$/.test(url)){aviso('El enlace debe empezar con https://');return}
+   const datos={titulo:t.value.trim(),tipo:tp.value,estado:es.value,version:v.value.trim()||'1.0',revisar_el:rv.value||null,responsable_id:rs.value||null,url:url||null,notas:n.value.trim()||null};
+   const cod=f.querySelector('[data-codigo]');if(cod)datos.codigo=cod.value.trim().toUpperCase();
+   const r=doc.id?await client.from('vv_documentos_proyecto').update(datos).eq('id',doc.id):await client.from('vv_documentos_proyecto').insert({...datos,proyecto_id:proyectoId});
+   if(r.error){aviso('No se pudo guardar: '+(/codigo/.test(r.error.message)?'el código ya existe o no tiene el formato PV-DIR-001.':r.error.message));return}
+   d.close();aviso(doc.id?'Documento actualizado.':'Documento registrado con código automático.');pintar()};
+ }
+ async function biblioteca(){
+  const admin=puedeAprobar();
+  nodo('p','Plantillas, directrices y políticas de todo el colectivo. Las marcadas «para proyectos nuevos» llegan solas al registro de cada proyecto que se crea.','vv-tab-gris',contenido);
+  const r=await client.from('vv_biblioteca_documentos').select('*').order('orden').order('titulo');
+  if(faltaPaso(r,'vv_biblioteca_documentos')){nodo('p','Para usar la biblioteca falta aplicar en Supabase el paso «Documentos y proyectos nuevos».','vv-tab-vacio',contenido);return}
+  if(r.error){nodo('p','No se pudo leer la biblioteca: '+r.error.message,'vv-tab-vacio',contenido);return}
+  if(admin)boton(nodo('div','','vv-tab-acciones',contenido),'＋ Agregar a la biblioteca',()=>formularioBiblioteca(),'vv-tab-primario');
+  const docs=(r.data||[]).filter(x=>x.activo||admin);
+  if(!docs.length){nodo('p',admin?'La biblioteca está vacía. Agrega las plantillas y directrices que todo proyecto debe tener.':'La biblioteca todavía está vacía.','vv-tab-vacio',contenido);return}
+  const grid=nodo('div','','vv-tab-biblioteca',contenido);
+  for(const x of docs){
+   const c=nodo('article','','vv-tab-caja vv-doc-ficha'+(x.activo?'':' vv-doc-archivada'),grid);
+   nodo('div',(vvTabTiposDoc[x.tipo]||vvTabTiposDoc.otro)[0]+' '+(vvTabTiposDoc[x.tipo]||vvTabTiposDoc.otro)[1]+' · versión '+x.version,'vv-tab-gris',c);
+   nodo('h3',x.titulo,null,c);if(x.descripcion)nodo('p',x.descripcion,null,c);
+   const ins=nodo('div','','vv-tab-insignias',c);if(x.para_nuevos)nodo('span','Para proyectos nuevos','vv-tab-insignia',ins);if(!x.activo)nodo('span','Archivada','vv-tab-insignia',ins);if(x.vigente_desde&&vvTabFecha(x.vigente_desde))nodo('span','Desde '+vvTabCorta(vvTabFecha(x.vigente_desde)),'vv-tab-insignia',ins);
+   const acc=nodo('div','','vv-tab-acciones',c);abrir(acc,'Abrir',x.url);const cp=enlaceCopia(x.url);if(cp&&['plantilla','formato'].includes(x.tipo))abrir(acc,'⧉ Hacer una copia',cp);
+   if(admin)boton(acc,'Editar',()=>formularioBiblioteca(x),'vv-tab-chip');
+  }
+ }
+ function formularioBiblioteca(x={}){
+  const d=ventana(x.id?'Editar documento del colectivo':'Agregar a la biblioteca');
+  const f=nodo('form','','vv-tab-form',d);
+  const t=campo(f,'Título','text',x.titulo);t.required=true;t.maxLength=120;
+  const dos=nodo('div','','vv-tab-dos',f);
+  const tp=elegir(dos,'Tipo',[['plantilla','🧩 Plantilla'],['directriz','🧭 Directriz'],['politica','📜 Política'],['formato','🗒 Formato'],['otro','📄 Otro']],x.tipo||'plantilla');
+  const v=campo(dos,'Versión','text',x.version||'1.0');v.maxLength=20;
+  const u=campo(f,'Enlace en Drive (https://…)','url',x.url||'');u.required=true;
+  const de=campo(f,'Para qué sirve (opcional)','textarea',x.descripcion||'');de.maxLength=400;
+  const pnL=nodo('label','','vv-tab-mio vv-tab-check',f);const pn=nodo('input','','',pnL);pn.type='checkbox';pn.checked=!!x.para_nuevos;nodo('span','Entregar a cada proyecto nuevo',null,pnL);
+  const acL=nodo('label','','vv-tab-mio vv-tab-check',f);const ac=nodo('input','','',acL);ac.type='checkbox';ac.checked=x.activo!==false;nodo('span','Vigente (si la desmarcas, se archiva y deja de entregarse)',null,acL);
+  nodo('p','Comparte el original en Drive como «lector» con el equipo. Así cada proyecto usa «Hacer una copia» y el original no se modifica.','vv-tab-cuidados',f);
+  const acc=nodo('div','','vv-tab-acciones',f);const g=nodo('button','Guardar','vv-tab-primario',acc);g.type='submit';
+  f.onsubmit=async e=>{e.preventDefault();const url=u.value.trim();if(!/^https:\/\/\S+$/.test(url)){aviso('El enlace debe empezar con https://');return}
+   const datos={titulo:t.value.trim(),tipo:tp.value,version:v.value.trim()||'1.0',url,descripcion:de.value.trim()||null,para_nuevos:pn.checked,activo:ac.checked,actualizado:new Date().toISOString()};
+   if(x.id&&x.version!==datos.version)datos.vigente_desde=vvTabIso(new Date());
+   const r=x.id?await client.from('vv_biblioteca_documentos').update(datos).eq('id',x.id):await client.from('vv_biblioteca_documentos').insert(datos);
+   if(r.error){aviso('No se pudo guardar: '+r.error.message);return}d.close();aviso('Biblioteca actualizada.');pintar()};
+ }
+ // ── Proyectos nuevos: solicitar, aprobar o crear directamente ──
+ async function proyectosNuevos(){
+  titulo.textContent='Proyectos nuevos';
+  const aprobador=puedeAprobar();
+  const r=await client.from('vv_solicitudes_proyecto').select('id,nombre,objetivo,fecha_inicio,fecha_fin,estado,respuesta,solicitante_id,proyecto_id,creado,solicitante:vv_equipo!vv_solicitudes_proyecto_solicitante_id_fkey(nombre)').order('creado',{ascending:false});
+  if(faltaPaso(r,'vv_solicitudes_proyecto')){nodo('p','Para solicitar proyectos falta aplicar en Supabase el paso «Documentos y proyectos nuevos».','vv-tab-vacio',contenido);return}
+  const sols=r.data||[];
+  const fila=nodo('div','','vv-tab-fila vv-tab-fila-enlaces',contenido);
+  const izq=nodo('article','','vv-tab-caja',fila);
+  if(aprobador){
+   nodo('h2','Crear un proyecto',null,izq);nodo('p','Como coordinación general o cofundadora, puedes crearlo directamente. Quedarás como coordinación y recibirá las plantillas y directrices del colectivo.','vv-tab-gris',izq);
+   const f=nodo('form','','vv-tab-form',izq);const n=campo(f,'Nombre del proyecto','text','');n.required=true;n.maxLength=80;
+   const b=nodo('button','＋ Crear proyecto','vv-tab-primario',f);b.type='submit';
+   f.onsubmit=async e=>{e.preventDefault();if(!confirm('¿Crear el proyecto «'+n.value.trim()+'»?'))return;const x=await client.rpc('vv_crear_proyecto_directo',{p_nombre:n.value.trim()});if(x.error){aviso('No se pudo crear: '+x.error.message);return}await recargarAcceso('Proyecto creado. Ya está en tus proyectos, con sus plantillas en «Documentos».')};
+  }else{
+   nodo('h2','Solicitar un proyecto',null,izq);nodo('p','Cuéntanos la idea. Coordinación general o una cofundadora la revisa; si se aprueba, quedas como coordinación y recibes las plantillas y directrices.','vv-tab-gris',izq);
+  }
+  if(!aprobador)formularioSolicitud(izq,false);
+  const der=nodo('article','','vv-tab-caja',fila);
+  const pendientes=sols.filter(x=>['pendiente','cambios'].includes(x.estado));
+  if(aprobador){
+   nodo('h2','Solicitudes por revisar',null,der);
+   if(!pendientes.length)nodo('p','No hay solicitudes pendientes.','vv-tab-gris',der);
+   for(const x of pendientes)tarjetaSolicitud(der,x,true);
+  }
+  const mias=sols.filter(x=>x.solicitante_id===persona?.id);
+  nodo('h2',aprobador?'Historial':'Mis solicitudes',null,der);
+  const lista=aprobador?sols.filter(x=>!['pendiente','cambios'].includes(x.estado)):mias;
+  if(!lista.length)nodo('p',aprobador?'Todavía no hay solicitudes resueltas.':'Todavía no has hecho solicitudes.','vv-tab-gris',der);
+  for(const x of lista)tarjetaSolicitud(der,x,false);
+ }
+ const vvTabEstadosSol={pendiente:['⏳ En revisión','vv-doc-revision'],cambios:['✎ Piden cambios','vv-doc-pendiente'],aprobada:['✓ Aprobada','vv-doc-vigente'],rechazada:['No aprobada','vv-doc-obsoleto']};
+ function tarjetaSolicitud(padre,x,revisar){
+  const c=nodo('div','','vv-tab-solicitud',padre);
+  const cab=nodo('div','','vv-tab-solicitud-cab',c);nodo('strong',x.nombre,null,cab);nodo('span',vvTabEstadosSol[x.estado][0],'vv-doc-estado '+vvTabEstadosSol[x.estado][1],cab);
+  nodo('small',(x.solicitante?.nombre?'De '+x.solicitante.nombre+' · ':'')+new Date(x.creado).toLocaleDateString('es-MX',{day:'numeric',month:'short'})+(x.fecha_inicio?' · inicia '+vvTabCorta(vvTabFecha(x.fecha_inicio)):''),'vv-tab-gris',c);
+  nodo('p',x.objetivo,null,c);
+  if(x.respuesta)nodo('p','💬 '+x.respuesta,'vv-tab-cuidados',c);
+  const acc=nodo('div','','vv-tab-acciones',c);
+  if(revisar){
+   boton(acc,'✓ Aprobar',async()=>{if(!confirm('¿Aprobar «'+x.nombre+'»? Se crea el proyecto y quien lo pidió queda como coordinación.'))return;const r=await client.rpc('vv_resolver_solicitud',{p_id:x.id,p_decision:'aprobar',p_respuesta:null});if(r.error){aviso('No se pudo aprobar: '+r.error.message);return}aviso('Proyecto aprobado y creado.');pintar()},'vv-tab-primario');
+   for(const [dec,txt] of [['cambios','Pedir cambios'],['rechazar','No aprobar']])boton(acc,txt,()=>{
+    const d=ventana(txt+': '+x.nombre);const f=nodo('form','','vv-tab-form',d);const m=campo(f,'Comentario para quien lo solicitó','textarea','');m.required=true;m.minLength=5;m.maxLength=800;
+    const b=nodo('button','Enviar','vv-tab-primario',f);b.type='submit';
+    f.onsubmit=async e=>{e.preventDefault();const r=await client.rpc('vv_resolver_solicitud',{p_id:x.id,p_decision:dec,p_respuesta:m.value.trim()});if(r.error){aviso('No se pudo guardar: '+r.error.message);return}d.close();aviso('Listo: quien lo solicitó verá tu comentario.');pintar()}},'vv-tab-secundario');
+  }else if(x.estado==='cambios'&&x.solicitante_id===persona?.id){
+   const det=nodo('details','','vv-tab-solicitar-otra',c);formularioSolicitud(det,false,x);
+  }
+ }
+ function formularioSolicitud(padre,plegado,x={}){
+  if(plegado)nodo('summary','O registrar una solicitud para otra persona del equipo',null,padre);
+  if(x.id&&padre.tagName==='DETAILS')nodo('summary','Editar y volver a enviar',null,padre);
+  const f=nodo('form','','vv-tab-form',padre);
+  const n=campo(f,'Nombre del proyecto','text',x.nombre||'');n.required=true;n.minLength=3;n.maxLength=80;
+  const o=campo(f,'¿Qué quieren lograr, con quién y dónde?','textarea',x.objetivo||'');o.required=true;o.minLength=10;o.maxLength=1500;
+  const dos=nodo('div','','vv-tab-dos',f);const i=campo(dos,'Inicio aproximado','date',x.fecha_inicio||''),fn=campo(dos,'Fin aproximado','date',x.fecha_fin||'');
+  const b=nodo('button',x.id?'Volver a enviar':'Enviar solicitud','vv-tab-primario',f);b.type='submit';
+  if(plegado){nodo('p','La solicitud queda a tu nombre; al aprobarla quedarás como coordinación. Luego puedes asignar a otra persona.','vv-tab-gris',f)}
+  f.onsubmit=async e=>{e.preventDefault();const r=await client.rpc('vv_solicitar_proyecto',{p_nombre:n.value.trim(),p_objetivo:o.value.trim(),p_inicio:i.value||null,p_fin:fn.value||null,p_id:x.id||null});
+   if(r.error){aviso('No se pudo enviar: '+r.error.message);return}aviso(x.id?'Solicitud enviada de nuevo.':'Solicitud enviada. Te avisaremos aquí cuando la revisen.');pintar()};
+ }
+ // Después de crear un proyecto se vuelven a leer los accesos para que aparezca en la lista.
+ async function recargarAcceso(mensaje){
+  try{if(typeof vvAccesoEntrar==='function'&&real?.user){cerrar();await vvAccesoEntrar(real.user);vvTablero('documentos');setTimeout(()=>{const m=document.querySelector('#vv-tablero .vv-tab-mensaje');if(m)m.textContent=mensaje},400);return}}catch{}
+  aviso(mensaje+' Si no lo ves, recarga el panel.');pintar();
+ }
  // ── Carpetas y calendario de cada proyecto ──
  async function enlaces(){
   titulo.textContent='Carpetas y calendario';
@@ -4711,7 +4915,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
  // ── Pintar ──
  function pintar(){
   menu.replaceChildren();
-  for(const [id,icono,texto] of vvTabVistas){if(id==='equipo'&&!gestionables().length)continue;if(id==='mio'&&!persona)continue;const b=nodo('button','','vv-tab-vista',menu);b.type='button';nodo('span',icono,'vv-tab-icono',b);nodo('span',texto,null,b);if(id===estado.vista)b.setAttribute('aria-current','page');b.onclick=()=>{estado.vista=id;pintar()}}
+  for(const [id,icono,texto] of vvTabVistas){if(id==='equipo'&&!gestionables().length)continue;if(id==='mio'&&!persona)continue;const b=nodo('button','','vv-tab-vista',menu);b.type='button';nodo('span',icono,'vv-tab-icono',b);nodo('span',texto,null,b);if(id==='proyectos'&&estado.solicitudesPendientes){const n=nodo('span',String(estado.solicitudesPendientes),'vv-tab-contador',b);n.setAttribute('aria-label',estado.solicitudesPendientes+' solicitudes por revisar')}if(id===estado.vista)b.setAttribute('aria-current','page');b.onclick=()=>{estado.vista=id;pintar()}}
   crearActividad.hidden=crearTarea.hidden=!gestionables().length;
   navFechas.replaceChildren();
   const conFechas=['semana','mes','gantt','disponibilidad'].includes(estado.vista);
@@ -4723,7 +4927,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
    boton(navFechas,'›',()=>mover(1)).setAttribute('aria-label','Siguiente');
   }
   contenido.replaceChildren();contenido.dataset.vista=estado.vista;
-  ({mio,resumen,semana,mes,tablero,lista,gantt,disponibilidad,enlaces,equipo})[estado.vista]();
+  ({mio,resumen,semana,mes,tablero,lista,gantt,disponibilidad,enlaces,documentos,proyectos:proyectosNuevos,equipo})[estado.vista]();
  }
  const chip=(padre,item,tipo)=>{
   const c=nodo('button','','vv-tab-chip vv-tab-chip-'+tipo,padre);c.type='button';c.style.setProperty('--c',colorDe(item.proyecto_id));
@@ -5253,6 +5457,8 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
  }
  try{await cargar()}catch(err){contenido.replaceChildren(nodo('p','No se pudieron leer las actividades: '+(err.message||'revisa tu conexión'),'vv-tab-vacio'))}
  ultimoRefresco=Date.now();pintarHora();
+ // Quien aprueba proyectos ve en el menú cuántas solicitudes esperan respuesta.
+ if(puedeAprobar())client.from('vv_solicitudes_proyecto').select('id',{count:'exact',head:true}).in('estado',['pendiente']).then(r=>{if(!r.error&&r.count){estado.solicitudesPendientes=r.count;pintar()}}).catch(()=>{});
  intervaloRefresco=setInterval(()=>refrescar(false),60000);
  document.addEventListener('visibilitychange',alVolver);window.addEventListener('focus',alVolver);
 }
@@ -5509,7 +5715,7 @@ async function vvAccesoEntrar(user){
  el('heading').textContent='Entrando…';
  const [acceso,persona]=await Promise.all([
   client.rpc('vv_editor_acceso_actual'),
-  client.from('vv_equipo').select('id,nombre,nombre_completo,area,es_coordinacion_general').eq('auth_user_id',user.id).eq('estado','activo').maybeSingle()
+  client.from('vv_equipo').select('id,nombre,nombre_completo,area,es_coordinacion_general,es_cofundador').eq('auth_user_id',user.id).eq('estado','activo').maybeSingle()
  ]);
  if(acceso.error)throw acceso.error;if(persona.error)throw persona.error;
  const data=acceso.data||{};vvAccesoPersona=persona.data||null;

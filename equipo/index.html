@@ -1372,6 +1372,26 @@ body.vv-tab-abierto{overflow:hidden}
 .vv-tab .vv-tab-recurso a>span:last-child{min-width:0}
 .vv-tab form.vv-tab-form-enlace{border:0!important;border-top:1px solid #ece6f4!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;padding:14px 0 0!important;margin:14px 0 0!important;max-width:none!important}
 .vv-tab .vv-tab-form-enlace .vv-tab-primario{display:inline-flex;align-items:center;min-height:40px;padding:6px 20px;border-radius:999px;background:#534ab7;color:#fff;font-weight:700;cursor:pointer}
+/* Colores de la barra izquierda (se elige en «🎨 Color de la barra») */
+.vv-tab{--lat-fondo:#2f2a5c;--lat-texto:#f6f2ff;--lat-activo:#d9cff3;--lat-activo-texto:#26215c;--lat-hover:rgba(255,255,255,.09);--lat-linea:rgba(255,255,255,.22);--lat-check:#a9c8ec}
+.vv-tab-tema-morado{--lat-fondo:#4a3d96;--lat-texto:#fff;--lat-activo:#e4dcf7}
+.vv-tab-tema-oceano{--lat-fondo:#1d3b57;--lat-texto:#fff;--lat-activo:#b5d4f4;--lat-activo-texto:#0c2a44}
+.vv-tab-tema-bosque{--lat-fondo:#28483a;--lat-texto:#fff;--lat-activo:#cfe3a8;--lat-activo-texto:#1d3326;--lat-check:#cfe3a8}
+.vv-tab-tema-lavanda,.vv-tab-tema-papel,.vv-tab-tema-durazno{--lat-texto:#26215c;--lat-activo:#26215c;--lat-activo-texto:#fff;--lat-hover:rgba(38,33,92,.08);--lat-linea:rgba(38,33,92,.22);--lat-check:#534ab7}
+.vv-tab-tema-lavanda{--lat-fondo:#e4dcf7}.vv-tab-tema-papel{--lat-fondo:#f3ecdf}.vv-tab-tema-durazno{--lat-fondo:#f7dccf;--lat-texto:#2b2050}
+.vv-tab .vv-tab-lateral{background:var(--lat-fondo);color:var(--lat-texto)}
+.vv-tab .vv-tab-vista,.vv-tab .vv-tab-enlace{color:var(--lat-texto)}
+.vv-tab .vv-tab-vista:hover,.vv-tab .vv-tab-enlace:hover,.vv-tab .vv-tab-filtro:hover,.vv-tab .vv-tab-mio:hover{background:var(--lat-hover)}
+.vv-tab .vv-tab-vista[aria-current]{background:var(--lat-activo);color:var(--lat-activo-texto)}
+.vv-tab .vv-tab-mio{border-color:var(--lat-linea)}
+.vv-tab .vv-tab-pie{border-top-color:var(--lat-linea)}
+.vv-tab .vv-tab-filtro input,.vv-tab .vv-tab-mio input{accent-color:var(--lat-check)}
+.vv-tab .vv-tab-lateral :focus-visible{outline:3px solid #f0997b;outline-offset:2px}
+.vv-tab-temas{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:6px}
+.vv-tab .vv-tab-tema{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:16px;border:2px solid transparent;background:#fff;font-weight:600;cursor:pointer}
+.vv-tab .vv-tab-tema[aria-checked=true]{border-color:#534ab7;background:#eeedfe}
+.vv-tab-tema-muestra{display:grid;place-items:center;width:38px;height:38px;flex:0 0 auto;border-radius:12px;font:700 15px Fraunces,Georgia,serif;box-shadow:inset 0 0 0 1px rgba(38,33,92,.15)}
+.vv-tab-tema-lavanda .vv-tab-lateral .vv-tab-punto,.vv-tab-tema-papel .vv-tab-lateral .vv-tab-punto,.vv-tab-tema-durazno .vv-tab-lateral .vv-tab-punto{box-shadow:0 0 0 1.5px rgba(38,33,92,.55)}
 
 /* Perfil público: ventana para semblanza y foto */
 .vv-perfil{width:min(760px,94vw);max-height:92vh;overflow:auto;padding:26px 28px;border:0;border-radius:30px;background:#fbf7ee;color:#2b2552;font-family:Inter,Arial,sans-serif;box-shadow:0 24px 60px rgba(43,37,82,.3)}
@@ -1403,7 +1423,7 @@ body.vv-tab-abierto{overflow:hidden}
 .vv-clave-reglas .vv-clave-ok{color:#27500a;font-weight:600}
 .vv-clave-acciones{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 </style>
-<header><b><img class=vv-logo src="assets/logo-volcan-vivo-claro.svg" alt="Volcán Vivo"></b><div id=account></div></header>
+<header><b><img class=vv-logo src="assets/logo-volcan-vivo-claro.svg" alt="Volcán Vivo"><img class=vv-logo-oscuro hidden src="assets/logo-volcan-vivo-oscuro.svg" alt="Volcán Vivo"></b><div id=account></div></header>
 <div class=bar><div><small id=mode></small><h1 id=heading>Mi espacio</h1></div></div>
 <main><div id=msg role=status></div><nav id=nav></nav><div id=screen></div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script><script>
@@ -4435,6 +4455,8 @@ const vvTabLunes=d=>{const x=vvTabDia(d),w=(x.getDay()+6)%7;return vvTabSumar(x,
 const vvTabCorta=d=>d.toLocaleDateString('es-MX',{day:'numeric',month:'short'});
 const vvTabVistas=[['mio','🌱','Mi espacio'],['resumen','◉','Resumen'],['semana','▦','Semana'],['mes','▤','Mes'],['tablero','▥','Tablero'],['lista','☰','Lista'],['gantt','▬','Gantt'],['disponibilidad','🕊','Disponibilidad'],['enlaces','📁','Carpetas y calendario'],['equipo','👥','Equipo y cuidados']];
 // Energía que pide una actividad o tarea, y su tipo: ayudan a repartir la carga y a cuidarnos en colectivo.
+// Colores de la barra izquierda: [nombre, fondo, ¿es claro?]. Todos con contraste alto con su texto y su logo.
+const vvTabTemas={noche:['Noche','#2f2a5c',false],morado:['Morado','#4a3d96',false],oceano:['Océano','#1d3b57',false],bosque:['Bosque','#28483a',false],lavanda:['Lavanda','#e4dcf7',true],papel:['Papel','#f3ecdf',true],durazno:['Durazno','#f7dccf',true]};
 const vvTabEnergia={baja:['●○○','Poca energía',1],media:['●●○','Energía media',2],alta:['●●●','Mucha energía',3]};
 const vvTabTipos={territorio:['🌳','En territorio'],escritorio:['💻','Escritorio'],comunicacion:['📣','Comunicación'],cuidados:['🤲','Cuidados'],logistica:['📦','Logística y materiales'],creativa:['🎨','Creativa'],reunion:['🗣','Reunión']};
 const vvTabPuntos=t=>vvTabEnergia[t.energia]?.[2]||2;
@@ -4517,7 +4539,17 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
  // ── Estructura: barra lateral, encabezado y contenido ──
  const lateral=nodo('aside','','vv-tab-lateral',app);
  const marca=nodo('div','','vv-tab-marca',lateral);
- const logo=document.querySelector('.vv-logo');if(logo){const l=logo.cloneNode();marca.append(l)}
+ const logo=document.querySelector('.vv-logo');if(logo){const l=logo.cloneNode();l.classList.add('vv-tab-logo');marca.append(l)}
+ // Color de la barra: se guarda en la cuenta de cada persona. Los fondos claros usan el logo oscuro y texto oscuro.
+ const temaGuardado=()=>real?.user?.user_metadata?.color_panel||(()=>{try{return localStorage.getItem('vv-color-panel')}catch{return null}})()||'noche';
+ const aplicarTema=id=>{
+  if(!vvTabTemas[id])id='noche';
+  for(const k of Object.keys(vvTabTemas))app.classList.remove('vv-tab-tema-'+k);app.classList.add('vv-tab-tema-'+id);
+  const claro=vvTabTemas[id][2],img=marca.querySelector('.vv-tab-logo'),fuente=document.querySelector(claro?'.vv-logo-oscuro':'.vv-logo');
+  if(img&&fuente)img.src=fuente.src;
+  try{localStorage.setItem('vv-color-panel',id)}catch{}
+ };
+ aplicarTema(temaGuardado());
  nodo('strong','Volcán Vivo',null,marca);
  nodo('p',persona?'Hola, '+persona.nombre:'Hola','vv-tab-hola',lateral);
  const menu=nodo('div','','vv-tab-menu',lateral);menu.setAttribute('role','navigation');menu.setAttribute('aria-label','Vistas del tablero');
@@ -4531,6 +4563,24 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
  app.classList.toggle('vv-tab-calma',calmaCaja.checked);
  calmaCaja.onchange=()=>{app.classList.toggle('vv-tab-calma',calmaCaja.checked);try{localStorage.setItem('vv-tab-calma',calmaCaja.checked?'1':'0')}catch{}};
  const pie=nodo('div','','vv-tab-pie',lateral);
+ const colorBoton=boton(pie,'🎨 Color de la barra',()=>{
+  const d=ventana('Color de la barra');
+  nodo('p','Elige el color que prefieras. Se guarda en tu cuenta y se abre así en cualquier computadora.','vv-tab-gris',d);
+  const grupo=nodo('div','','vv-tab-temas',d);grupo.setAttribute('role','radiogroup');grupo.setAttribute('aria-label','Color de la barra');
+  const actual=temaGuardado();
+  for(const [id,[nombre,fondo,claro]] of Object.entries(vvTabTemas)){
+   const b=boton(grupo,'',async()=>{
+    aplicarTema(id);grupo.querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',String(x===b)));
+    const r=await client.auth.updateUser({data:{color_panel:id}});
+    if(r.error){aviso('El color se usará en esta computadora, pero no se pudo guardar en tu cuenta.');return}
+    if(real?.user)real.user.user_metadata={...(real.user.user_metadata||{}),color_panel:id};
+    aviso('Listo: la barra será '+nombre.toLowerCase()+' en todas tus sesiones.');
+   },'vv-tab-tema');
+   b.setAttribute('role','radio');b.setAttribute('aria-checked',String(id===actual));b.setAttribute('aria-label',nombre);
+   const m=nodo('span','','vv-tab-tema-muestra',b);m.style.background=fondo;m.style.color=claro?'#26215c':'#fff';m.textContent='Aa';
+   nodo('span',nombre,null,b);
+  }
+ },'vv-tab-enlace');colorBoton.setAttribute('aria-label','Cambiar el color de la barra');
  boton(pie,'⌂ Mi inicio',()=>{cerrar();if(typeof vvAccesoInicio==='function')vvAccesoInicio()},'vv-tab-enlace');
  if(typeof vvAccesoSalir==='function')boton(pie,'⏻ Salir',()=>{cerrar();vvAccesoSalir()},'vv-tab-enlace');
  const principal=nodo('div','','vv-tab-principal',app);

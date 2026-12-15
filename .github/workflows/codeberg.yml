@@ -1,0 +1,25 @@
+# Copia automática a Codeberg Pages.
+# Cada vez que cambia la rama «pages» en GitHub, la envía al repositorio volcanvivo/pages de Codeberg;
+# su webhook git-pages publica el sitio y el panel en volcanvivo.codeberg.page.
+# Necesita el secreto CODEBERG_TOKEN: una llave de Codeberg limitada a volcanvivo/pages con permiso de escritura.
+name: Copiar a Codeberg
+on:
+  push:
+    branches: [pages]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  copiar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: pages
+          fetch-depth: 0
+      - name: Enviar a Codeberg
+        env:
+          CODEBERG_TOKEN: ${{ secrets.CODEBERG_TOKEN }}
+        run: |
+          if [ -z "$CODEBERG_TOKEN" ]; then echo "Falta el secreto CODEBERG_TOKEN en GitHub (Settings → Secrets and variables → Actions)."; exit 1; fi
+          git push --force "https://volcanvivo:${CODEBERG_TOKEN}@codeberg.org/volcanvivo/pages.git" HEAD:pages

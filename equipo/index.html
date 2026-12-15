@@ -1431,6 +1431,10 @@ body.vv-tab-abierto{overflow:hidden}
 .vv-tab-colabora small{font-size:12px;opacity:.85}
 .vv-tab-colabora .vv-tab-org{padding:8px 10px;color:#26215c}
 .vv-tab-colabora .vv-tab-org img,.vv-tab-colabora .vv-tab-org-inicial{width:38px;height:38px}
+.vv-tab-permisos{border:1px solid #e4e0f0;border-radius:16px;padding:10px 14px;display:grid;gap:6px;margin:4px 0}
+.vv-tab-permisos legend{font-weight:700;padding:0 6px}
+.vv-tab-permisos .vv-tab-check{display:flex;gap:10px;align-items:flex-start;padding:4px 0}
+.vv-tab-permisos .vv-tab-check input{margin-top:3px;width:18px;height:18px;flex:none}
 
 /* Perfil público: ventana para semblanza y foto */
 .vv-perfil{width:min(760px,94vw);max-height:92vh;overflow:auto;padding:26px 28px;border:0;border-radius:30px;background:#fbf7ee;color:#2b2552;font-family:Inter,Arial,sans-serif;box-shadow:0 24px 60px rgba(43,37,82,.3)}
@@ -4670,7 +4674,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   const [ra,rt,rm]=await Promise.all([
    leer('vv_actividades_proyecto',colA,',energia,tipo,duracion_min','fecha_inicio'),
    leer('vv_tareas_proyecto',colT,',energia,tipo,duracion_min,pasos','fecha_limite'),
-   client.from('vv_asignaciones_proyecto').select('persona_id,proyecto_id,rol,vence,nivel_aliada,organizacion_id,persona:vv_equipo(id,nombre)').in('proyecto_id',ids).then(r=>r.error&&/vence|nivel_aliada|organizacion_id/.test(r.error.message||'')?client.from('vv_asignaciones_proyecto').select('persona_id,proyecto_id,rol,persona:vv_equipo(id,nombre)').in('proyecto_id',ids):r)
+   client.from('vv_asignaciones_proyecto').select('persona_id,proyecto_id,rol,vence,permisos_aliada,organizacion_id,persona:vv_equipo(id,nombre)').in('proyecto_id',ids).then(r=>r.error&&/vence|permisos_aliada|organizacion_id/.test(r.error.message||'')?client.from('vv_asignaciones_proyecto').select('persona_id,proyecto_id,rol,persona:vv_equipo(id,nombre)').in('proyecto_id',ids):r)
   ]);
   for(const r of [ra,rt])if(r.error)throw r.error;
   actividades=ra.data||[];tareas=rt.data||[];miembros=rm.error?[]:(rm.data||[]);
@@ -4690,7 +4694,11 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
  const gestionables=()=>proyectos.filter(p=>puedeGestionar(p.id));
  // Persona de una organización aliada: solo ve lo compartido de su proyecto.
  const esAliada=asignaciones.length>0&&asignaciones.every(a=>a.rol==='aliada');
- const vistasAliada=new Set(['mio','resumen','semana','mes','lista','gantt','enlaces','documentos']);
+ const aliadaPuede=p=>esAliada&&asignaciones.some(a=>a.rol==='aliada'&&(a.permisos_aliada||[]).includes(p));
+ const vistasAliada=new Set(['mio','resumen','semana','mes','lista','gantt']);
+ if(aliadaPuede('enlaces')||aliadaPuede('calendario'))vistasAliada.add('enlaces');
+ if(aliadaPuede('documentos')||aliadaPuede('biblioteca'))vistasAliada.add('documentos');
+ if(aliadaPuede('disponibilidad'))vistasAliada.add('disponibilidad');
  // Solo coordinación (o administración) agrega enlaces y cambia el enlace del calendario; así lo exige también Supabase.
  const coordinaProyecto=id=>auth?.rol==='admin'||(auth?.coordina||[]).includes(id)||asignaciones.some(a=>a.proyecto_id===id&&a.rol==='coordinacion');
  const vvTabTiposEnlace={carpeta:['📁','Carpeta de Drive'],hoja:['📊','Hoja de cálculo'],documento:['📄','Documento'],formulario:['📝','Formulario'],otro:['🔗','Otro enlace']};
@@ -4707,8 +4715,8 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   titulo.textContent='Documentos';
   estado.docTab=estado.docTab||'registro';
   const pest=nodo('div','','vv-tab-pestanas',contenido);pest.setAttribute('role','tablist');
-  for(const [id,t] of (esAliada?[['registro','Documentos compartidos']]:[['registro','Registro maestro del proyecto'],['biblioteca','Biblioteca del colectivo']])){const b=boton(pest,t,()=>{estado.docTab=id;pintar()},'vv-tab-pestana');b.setAttribute('role','tab');b.setAttribute('aria-selected',String(estado.docTab===id))}
-  if(esAliada)estado.docTab='registro';
+  for(const [id,t] of (esAliada?[...(aliadaPuede('documentos')?[['registro','Documentos compartidos']]:[]),...(aliadaPuede('biblioteca')?[['biblioteca','Plantillas y directrices']]:[])]:[['registro','Registro maestro del proyecto'],['biblioteca','Biblioteca del colectivo']])){const b=boton(pest,t,()=>{estado.docTab=id;pintar()},'vv-tab-pestana');b.setAttribute('role','tab');b.setAttribute('aria-selected',String(estado.docTab===id))}
+  if(esAliada)estado.docTab=aliadaPuede('documentos')&&(estado.docTab!=='biblioteca'||!aliadaPuede('biblioteca'))?'registro':'biblioteca';
   if(estado.docTab==='biblioteca')return biblioteca();
   const visibles=proyectos.filter(p=>!estado.proyectosOcultos.has(p.id));
   if(!visibles.length){nodo('p','No tienes proyectos asignados todavía.','vv-tab-vacio',contenido);return}
@@ -4886,6 +4894,19 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
  const fichaOrganizacion=(padre,o)=>{const f=nodo('div','','vv-tab-org',padre);
   if(/^data:image\/(webp|png|jpeg);base64,/.test(o.logo||'')){const i=nodo('img','','',f);i.src=o.logo;i.alt='Logo de '+o.nombre}else nodo('span',(o.nombre||'?').charAt(0).toUpperCase(),'vv-tab-org-inicial',f);
   const t=nodo('span','','',f);nodo('strong',o.nombre,null,t);if(/^https:\/\//.test(o.sitio||'')){const a=nodo('a','Sitio web ↗','',t);a.href=o.sitio;a.target='_blank';a.rel='noopener noreferrer'}return f};
+ const vvPermisosAliada=[
+  ['equipo','Ver los nombres del equipo del proyecto',true],
+  ['calendario','Ver y suscribirse al calendario del proyecto',true],
+  ['enlaces','Ver las carpetas y enlaces marcados para aliadas',true],
+  ['documentos','Ver los documentos marcados para aliadas',true],
+  ['tareas','Recibir tareas y reportar su avance',false],
+  ['disponibilidad','Marcar su disponibilidad para reuniones (coordinación la ve)',false],
+  ['biblioteca','Consultar plantillas y directrices del colectivo',false]];
+ const casillasPermisos=(f,marcados)=>{const fs=nodo('fieldset','','vv-tab-permisos',f);nodo('legend','Qué puede ver y hacer',null,fs);
+  nodo('p','Las actividades del proyecto siempre las ve. Marca o desmarca lo demás.','vv-tab-gris',fs);
+  const cajas=vvPermisosAliada.map(([id,t,def])=>{const l=nodo('label','','vv-tab-check',fs);const c=nodo('input','','',l);c.type='checkbox';c.value=id;c.checked=marcados?marcados.includes(id):def;nodo('span',t,null,l);return c});
+  return ()=>cajas.filter(c=>c.checked).map(c=>c.value)};
+ const resumenPermisos=ps=>{const n=(ps||[]).length;return n?n+(n===1?' permiso':' permisos'):'Solo actividades'};
  async function pintarOrganizaciones(proyectoId,gestiona){
   const caja=nodo('article','','vv-tab-caja vv-tab-orgs',contenido);nodo('h2','Organizaciones aliadas',null,caja);
   const r=await client.from('vv_proyecto_organizaciones').select('organizacion:vv_organizaciones(id,nombre,logo,sitio)').eq('proyecto_id',proyectoId);
@@ -4899,9 +4920,13 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   if(!aliadas.length)nodo('p','Nadie de una organización aliada tiene acceso todavía.','vv-tab-gris',caja);
   const hoy=vvTabIso(new Date());
   for(const m of aliadas){const f=nodo('div','','vv-tab-recurso',caja);const o=orgs.find(x=>x.id===m.organizacion_id);
-   const t=nodo('span','','',f);nodo('strong',m.persona?.nombre||'Persona',null,t);nodo('small',(o?o.nombre+' · ':'')+(m.nivel_aliada==='colaboracion'?'Ve avances y hace tareas':'Ve avances')+' · hasta el '+(m.vence?vvTabCorta(vvTabFecha(m.vence)):'—'),null,t);
+   const t=nodo('span','','',f);nodo('strong',m.persona?.nombre||'Persona',null,t);nodo('small',(o?o.nombre+' · ':'')+resumenPermisos(m.permisos_aliada)+' · hasta el '+(m.vence?vvTabCorta(vvTabFecha(m.vence)):'—'),null,t);
    if(m.vence&&m.vence<hoy)nodo('em','Acceso vencido','vv-tab-insignia',f);
-   boton(f,'Quitar acceso',async()=>{if(!confirm('¿Quitar el acceso de '+(m.persona?.nombre||'esta persona')+' a este proyecto?'))return;const x=await client.from('vv_asignaciones_proyecto').delete().eq('persona_id',m.persona_id).eq('proyecto_id',proyectoId).eq('rol','aliada');if(x.error){aviso('No se pudo quitar: '+x.error.message);return}aviso('Acceso quitado.');await cargar()},'vv-tab-chip')}
+   boton(f,'Cambiar acceso',()=>{const d=ventana('Acceso de '+(m.persona?.nombre||'la persona'));const fm=nodo('form','','vv-tab-form',d);
+    const leer=casillasPermisos(fm,m.permisos_aliada||[]);const v=campo(fm,'Acceso hasta','date',m.vence||vvTabIso(vvTabSumar(new Date(),90)));v.required=true;
+    const b=nodo('button','Guardar','vv-tab-primario',fm);b.type='submit';
+    fm.onsubmit=async e=>{e.preventDefault();const x=await client.rpc('vv_actualizar_aliada',{p_proyecto:proyectoId,p_persona:m.persona_id,p_permisos:leer(),p_vence:v.value});if(x.error){aviso('No se pudo guardar: '+x.error.message);return}d.close();aviso('Acceso actualizado.');await cargar()}},'vv-tab-chip');
+   boton(f,'Quitar acceso',async()=>{if(!confirm('¿Quitar el acceso de '+(m.persona?.nombre||'esta persona')+' a este proyecto?'))return;const x=await client.rpc('vv_quitar_aliada',{p_proyecto:proyectoId,p_persona:m.persona_id});if(x.error){aviso('No se pudo quitar: '+x.error.message);return}aviso('Acceso quitado.');await cargar()},'vv-tab-chip')}
   const acc=nodo('div','','vv-tab-acciones',caja);
   boton(acc,'＋ Organización',()=>{
    const d=ventana('Agregar organización aliada');const f=nodo('form','','vv-tab-form',d);
@@ -4921,12 +4946,11 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
    const d=ventana('Acceso de colaboración');const f=nodo('form','','vv-tab-form',d);
    const og=elegir(f,'Organización',orgs.map(o=>[o.id,o.nombre]),orgs[0].id);
    const n=campo(f,'Nombre','text','');n.required=true;const c=campo(f,'Correo','email','');c.required=true;
-   const dos=nodo('div','','vv-tab-dos',f);
-   const nv=elegir(dos,'Qué puede hacer',[['avances','Ver avances del proyecto'],['colaboracion','Ver avances y hacer tareas asignadas']],'avances');
-   const v=campo(dos,'Acceso hasta','date',vvTabIso(vvTabSumar(new Date(),90)));v.required=true;v.min=vvTabIso(new Date());
-   nodo('p','Verá las actividades, el calendario, los enlaces y documentos marcados «compartir con aliadas» y los nombres de quienes forman parte de este proyecto. Nunca verá la disponibilidad del equipo, lo de coordinación ni otros proyectos. Después, quien administra el panel le crea la cuenta con este correo.','vv-tab-cuidados',f);
+   const leer=casillasPermisos(f,null);
+   const v=campo(f,'Acceso hasta','date',vvTabIso(vvTabSumar(new Date(),90)));v.required=true;v.min=vvTabIso(new Date());
+   nodo('p','Nunca verá la disponibilidad ni los cuidados del equipo, lo de coordinación ni otros proyectos. Después, quien administra el panel le crea la cuenta con este correo.','vv-tab-cuidados',f);
    const b=nodo('button','Dar acceso','vv-tab-primario',f);b.type='submit';
-   f.onsubmit=async e=>{e.preventDefault();const r=await client.rpc('vv_registrar_aliada',{p_proyecto:proyectoId,p_organizacion:og.value,p_nombre:n.value.trim(),p_correo:c.value.trim(),p_nivel:nv.value,p_vence:v.value});
+   f.onsubmit=async e=>{e.preventDefault();const r=await client.rpc('vv_registrar_aliada',{p_proyecto:proyectoId,p_organizacion:og.value,p_nombre:n.value.trim(),p_correo:c.value.trim(),p_permisos:leer(),p_vence:v.value});
     if(r.error){aviso('No se pudo dar acceso: '+r.error.message);return}d.close();aviso('Listo. Pide a quien administra el panel que cree la cuenta con ese correo y corra «Vincular cuentas».');await cargar()};
   },'vv-tab-secundario');
  }
@@ -4942,7 +4966,9 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   const caja=nodo('article','','vv-tab-caja',fila);nodo('h2','Carpetas y enlaces de trabajo',null,caja);
   nodo('p','Quién puede abrir cada carpeta lo sigue decidiendo Drive con sus permisos. Aquí solo se guarda el enlace.','vv-tab-gris',caja);
   const lista=nodo('div','','vv-tab-enlaces',caja);const cargando=nodo('p','Cargando…','vv-tab-gris',lista);
+  if(esAliada&&!aliadaPuede('enlaces'))caja.style.display='none';
   const calCaja=nodo('article','','vv-tab-caja',fila);nodo('h2','Calendario del proyecto',null,calCaja);
+  if(esAliada&&!aliadaPuede('calendario'))calCaja.style.display='none';
   const calCuerpo=nodo('div','','',calCaja);nodo('p','Cargando…','vv-tab-gris',calCuerpo);
   const [re,rc]=await Promise.all([
    client.from('vv_proyecto_enlaces').select('*').eq('proyecto_id',id).order('orden').order('creado'),
@@ -5308,7 +5334,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   const falta=[a,b,c,d].some(r=>r.error);
   dispo={listo:true,falta,semanas:a.data||[],ausencias:b.data||[],ocupado:c.data||[],franjas:d.data||[]};
  }
- const genteVisible=()=>{const ids=new Set(miembros.filter(m=>!estado.proyectosOcultos.has(m.proyecto_id)&&m.rol!=='aliada').map(m=>m.persona_id));if(persona)ids.add(persona.id);return [...ids]};
+ const genteVisible=()=>{if(esAliada)return persona?[persona.id]:[];const ids=new Set(miembros.filter(m=>!estado.proyectosOcultos.has(m.proyecto_id)&&(m.rol!=='aliada'||(m.permisos_aliada||[]).includes('disponibilidad'))).map(m=>m.persona_id));if(persona)ids.add(persona.id);return [...ids]};
  const franjaClave=(dia,h)=>vvTabIso(dia)+'T'+String(h).padStart(2,'0')+':00';
  const ausenteEn=(pid,dia)=>{const iso=vvTabIso(dia);return dispo.ausencias.some(x=>x.persona_id===pid&&x.desde<=iso&&x.hasta>=iso)};
  const ocupadoEn=(pid,dia,h)=>{const i=new Date(dia);i.setHours(h,0,0,0);const f=new Date(i.getTime()+3600000);return dispo.ocupado.some(x=>x.persona_id===pid&&new Date(x.inicio)<f&&new Date(x.fin)>i)};
@@ -5521,7 +5547,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
    act.replaceChildren();nodo('option','Sin actividad',null,act).value='';
    for(const a of actividades.filter(a=>a.proyecto_id===p.value)){const o=nodo('option',a.titulo,null,act);o.value=a.id}act.value=t.actividad_id||'';
    quien.replaceChildren();nodo('option','Sin asignar',null,quien).value='';
-   const vistos=new Set();for(const m of miembros.filter(m=>m.proyecto_id===p.value&&m.persona&&(m.rol!=='aliada'||m.nivel_aliada==='colaboracion'))){if(vistos.has(m.persona_id))continue;vistos.add(m.persona_id);const o=nodo('option',m.persona.nombre+(m.rol==='aliada'?' (organización aliada)':''),null,quien);o.value=m.persona_id}quien.value=t.asignado_a||'';
+   const vistos=new Set();for(const m of miembros.filter(m=>m.proyecto_id===p.value&&m.persona&&(m.rol!=='aliada'||(m.permisos_aliada||[]).includes('tareas')))){if(vistos.has(m.persona_id))continue;vistos.add(m.persona_id);const o=nodo('option',m.persona.nombre+(m.rol==='aliada'?' (organización aliada)':''),null,quien);o.value=m.persona_id}quien.value=t.asignado_a||'';
   };
   p.onchange=()=>{t={...t,actividad_id:'',asignado_a:''};llenar()};llenar();
   const acc=nodo('div','','vv-tab-acciones',f);const g=nodo('button','💾 Guardar','vv-tab-primario',acc);g.type='submit';
@@ -5800,8 +5826,8 @@ async function vvAccesoEntrar(user){
  const data=acceso.data||{};vvAccesoPersona=persona.data||null;
  let asignaciones=[];
  if(vvAccesoPersona){
-  let r=await client.from('vv_asignaciones_proyecto').select('rol,proyecto_id,vence,nivel_aliada,organizacion_id,proyecto:vv_proyectos_equipo(id,nombre,slug)').eq('persona_id',vvAccesoPersona.id);
-  if(r.error&&/vence|nivel_aliada|organizacion_id/.test(r.error.message||''))r=await client.from('vv_asignaciones_proyecto').select('rol,proyecto_id,proyecto:vv_proyectos_equipo(id,nombre,slug)').eq('persona_id',vvAccesoPersona.id);
+  let r=await client.from('vv_asignaciones_proyecto').select('rol,proyecto_id,vence,permisos_aliada,organizacion_id,proyecto:vv_proyectos_equipo(id,nombre,slug)').eq('persona_id',vvAccesoPersona.id);
+  if(r.error&&/vence|permisos_aliada|organizacion_id/.test(r.error.message||''))r=await client.from('vv_asignaciones_proyecto').select('rol,proyecto_id,proyecto:vv_proyectos_equipo(id,nombre,slug)').eq('persona_id',vvAccesoPersona.id);
   if(r.data)r.data=r.data.filter(a=>!a.vence||a.vence>=new Date().toISOString().slice(0,10));
   if(r.error)throw r.error;asignaciones=r.data||[];
  }

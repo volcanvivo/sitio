@@ -137,6 +137,15 @@ section.vvb.vvb-papel{background-color:var(--vvb-papel)!important}
 @keyframes vvb-humo{to{transform:translate(18px,-8px) scale(1.06)}}
 @media (prefers-reduced-motion:reduce){.vvb-fumarola{animation:none}}
 @media (max-width:600px){.vvb-portada .vvb-mega{font-size:clamp(30px,8.6vw,52px)!important;overflow-wrap:normal!important;word-break:normal;hyphens:none}.vvb-portada .vvb-sol{right:auto;left:8%;bottom:clamp(190px,52vw,240px);width:46px}}
+/* Equipo en Quiénes somos */
+.vvb-equipo{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:22px;margin-top:22px}
+.vvb-persona{padding:22px;border-radius:32px 26px 36px 24px;background:#fff;box-shadow:0 10px 26px rgba(43,37,82,.08);color:var(--vvb-tinta)}
+.vvb-persona img,.vvb-persona-inicial{display:block;width:128px;height:128px;object-fit:cover;border-radius:58% 42% 52% 48%/48% 55% 45% 52%;margin:0 0 14px;background:var(--vvb-lavanda)}
+.vvb-persona-inicial{display:grid;place-items:center;font:700 52px Fraunces,Georgia,serif;color:var(--vvb-tinta)}
+.vvb-persona h3{margin:0;font:700 22px/1.15 Fraunces,Georgia,serif}
+.vvb-persona p{margin:8px 0 0;font-size:15px;line-height:1.5}
+.vvb-persona .vvb-persona-pron{margin-top:2px;font-size:13px;opacity:.75}
+.vvb-persona .vvb-persona-rol{display:inline-block;padding:3px 12px;border-radius:99px;background:var(--vvb-azul);font-size:13px;font-weight:700}
 
 *{box-sizing:border-box}
 body{margin:0;background:#f5f1e8;color:#182430;font:400 18px/1.42 Inter,Arial,sans-serif}
@@ -1649,6 +1658,10 @@ const vvSitioSupabase='https://ivbaydrnnjqrsljzjhkd.supabase.co',vvSitioClave='s
 const vvPublicado={}
 // Menú elegido desde el editor (vv_sitio_ajustes). Mientras no llegue, se usa el de lanzamiento.js.
 let vvMenuSitio=null,vvPublicadoListo=false
+// Encabezado y pie diseñados en el editor: se publican una vez y se usan en todas las páginas.
+const vvRutasMarco=new Set(['encabezado','pie'])
+// Perfiles que cada integrante decidió mostrar en «Quiénes somos».
+let vvPerfiles=[]
 // Quita lo que no debe ejecutarse en el sitio aunque llegue en una página publicada.
 function vvLimpiarPublicado(html){
  const t=document.createElement('template');t.innerHTML=String(html||'').replace(/^\s*<body[^>]*>|<\/body>\s*$/gi,'')
@@ -1669,10 +1682,51 @@ function vvEstiloPublicado(pub){
  s.textContent=pub?pub.css:''
 }
 // La portada publicada desde el editor no trae el menú: se coloca dentro del bloque principal.
+// Del CSS del encabezado y el pie se quitan las reglas generales (body, html, *) para que no cambien el resto de la página.
+function vvCssMarco(css){
+ return String(css||'').replace(/(^|})\s*([^{}@]+)\{[^{}]*\}/g,(m,a,sel)=>/(^|,)\s*(body|html|\*|:root)\b/i.test(sel)?a:m)
+}
+function vvAplicarMarco(){
+ const root=$('root');let css=''
+ for(const [ruta,tag] of [['encabezado','header'],['pie','footer']]){
+  const pub=vvPublicado[ruta+'|general'];if(!pub)continue
+  const t=document.createElement('template');t.innerHTML=pub.html
+  const propio=t.content.querySelector(tag)
+  const nuevo=document.createElement(tag);nuevo.className='vv-marco vv-marco-'+ruta
+  if(propio){for(const a of propio.attributes)if(a.name!=='class')nuevo.setAttribute(a.name,a.value);nuevo.classList.add(...propio.classList);nuevo.append(...propio.childNodes)}
+  else nuevo.append(...t.content.childNodes)
+  if(ruta==='encabezado'&&!nuevo.querySelector('nav'))nuevo.append(document.createElement('nav'))
+  const actual=[...root.children].find(n=>n.matches(tag))
+  if(actual)actual.replaceWith(nuevo);else if(tag==='header')root.prepend(nuevo);else root.append(nuevo)
+  css+=vvCssMarco(pub.css)
+ }
+ let s=document.getElementById('vv-marco-css')
+ if(!s){s=document.createElement('style');s.id='vv-marco-css';document.head.append(s)}
+ s.textContent=css
+}
+// Equipo en «Quiénes somos»: si el diseño trae un lugar marcado (data-vv-equipo) se llena ahí;
+// si no, se agrega una sección al final del contenido.
+function vvPintarEquipo(key){
+ if(key!=='quienes-somos'||!vvPerfiles.length)return
+ const main=document.querySelector('#root main');if(!main)return
+ let caja=main.querySelector('[data-vv-equipo]')
+ if(!caja){const sec=document.createElement('section');sec.className='vvb vvb-sec vvb-papel vvb-equipo-sec';sec.innerHTML='<h2 class="vvb-titulo">Quiénes <em>hacemos</em> Volcán Vivo</h2>';caja=document.createElement('div');caja.setAttribute('data-vv-equipo','');sec.append(caja);main.append(sec)}
+ caja.classList.add('vvb-equipo');caja.replaceChildren()
+ for(const p of vvPerfiles){
+  const a=document.createElement('article');a.className='vvb-persona'
+  if(/^data:image\/(webp|jpeg|png);base64,/.test(p.foto||'')){const f=document.createElement('img');f.src=p.foto;f.alt='Foto de '+p.nombre_publico;f.loading='lazy';a.append(f)}
+  else{const f=document.createElement('span');f.className='vvb-persona-inicial';f.setAttribute('aria-hidden','true');f.textContent=(p.nombre_publico||'?').trim().charAt(0).toUpperCase();a.append(f)}
+  const h=document.createElement('h3');h.textContent=p.nombre_publico;a.append(h)
+  if(p.pronombres){const x=document.createElement('p');x.className='vvb-persona-pron';x.textContent=p.pronombres;a.append(x)}
+  if(p.rol_publico){const x=document.createElement('p');x.className='vvb-persona-rol';x.textContent=p.rol_publico;a.append(x)}
+  if(p.semblanza){const x=document.createElement('p');x.textContent=p.semblanza;a.append(x)}
+  caja.append(a)
+ }
+}
 function vvPintarPublicado(key,base){
  const pub=vvPublicado[key+'|'+vvVersionActual()]
  vvEstiloPublicado(pub)
- if(!pub){$('root').innerHTML=base;return null}
+ if(!pub){$('root').innerHTML=base;vvAplicarMarco();vvPintarEquipo(key);return null}
  if(pub.completo){
   // Todas las páginas usan el mismo encabezado y pie del sitio: si el diseño trae los suyos, se quitan
   // y se ponen los del sitio. Así el logo, el menú y el pie siempre son iguales.
@@ -1685,6 +1739,7 @@ function vvPintarPublicado(key,base){
   if(!root.querySelector('nav')){let hh=root.querySelector('header');if(!hh){hh=document.createElement('header');root.prepend(hh)}hh.append(document.createElement('nav'))}
  }
  else{$('root').innerHTML=base;const m=document.querySelector('main');if(m){m.className='';m.innerHTML=pub.html}}
+ vvAplicarMarco();vvPintarEquipo(key)
  if(pub.vista){const aviso=document.createElement('div');aviso.className='vv-aviso-vista';aviso.textContent='Vista previa con tu borrador de esta página. Todavía no está publicada.';document.querySelector('main')?.prepend(aviso)}
  return pub
 }
@@ -1696,9 +1751,10 @@ const vvCargaPublicado=Promise.race([(async()=>{
   const c=new AbortController(),t=setTimeout(()=>c.abort(),2500)
   const r=await fetch(vvSitioSupabase+'/rest/v1/vv_sitio_publicado?select=*',{headers:{apikey:vvSitioClave},signal:c.signal})
   clearTimeout(t)
+  const perfiles=fetch(vvSitioSupabase+'/rest/v1/vv_perfiles_sitio?select=nombre_publico,rol_publico,pronombres,semblanza,foto,orden&order=orden.asc,nombre_publico.asc',{headers:{apikey:vvSitioClave},signal:c.signal}).then(m=>m.ok?m.json():[]).then(x=>{if(Array.isArray(x))vvPerfiles=x}).catch(()=>{})
   const menu=fetch(vvSitioSupabase+'/rest/v1/vv_sitio_ajustes?select=valor&clave=eq.menu',{headers:{apikey:vvSitioClave},signal:c.signal}).then(m=>m.ok?m.json():[]).then(x=>{if(Array.isArray(x?.[0]?.valor))vvMenuSitio=x[0].valor}).catch(()=>{})
   if(r.ok)(await r.json()).forEach(fila=>{if(!vvPublicado[fila.ruta+'|'+(fila.version||'general')]?.vista)vvGuardarPublicado(fila)})
-  await menu
+  await Promise.all([menu,perfiles])
  }catch{}
 })(),new Promise(listo=>setTimeout(listo,3000))])
 vvCargaPublicado.finally(()=>{
@@ -1716,7 +1772,7 @@ vvCargaPublicado.finally(()=>{
 const vvLanzamiento={menu:[{ruta:'index',texto:'Inicio'},{ruta:'quienes-somos',texto:'Quiénes somos'},{ruta:'proyectos',texto:'Proyectos'}],soloAdultos:true}
 const vvMenuActual=()=>(Array.isArray(vvMenuSitio)&&vvMenuSitio.length?vvMenuSitio:vvLanzamiento.menu)
  .filter(x=>x.ruta==='index'||pages[x.ruta]||vvPublicado[x.ruta+'|general'])
-const vvRutaPermitida=ruta=>ruta==='index'||vvMenuActual().some(x=>x.ruta===ruta)||!!vvPublicado[ruta+'|general']
+const vvRutaPermitida=ruta=>!vvRutasMarco.has(ruta)&&(ruta==='index'||vvMenuActual().some(x=>x.ruta===ruta)||!!vvPublicado[ruta+'|general'])
 const vvRutaVisible=href=>!/^#\//.test(href||'')||vvRutaPermitida(href.slice(2).split('#')[0]||'index')
 if(vvLanzamiento.soloAdultos){
  if(typeof window.__vvEdadInicial!=='number')window.__vvEdadInicial=3

@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><meta name="vv-version" content="ea108247c2e1"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="googlebot" content="noindex,nofollow"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#26215c"><link rel="apple-touch-icon" href="icono-180.png"><link rel="icon" type="image/png" href="icono-192.png"><title>Mi espacio · Volcán Vivo</title>
+<!doctype html><html lang="es"><meta name="vv-version" content="e36cdc703a92"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="googlebot" content="noindex,nofollow"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#26215c"><link rel="apple-touch-icon" href="icono-180.png"><link rel="icon" type="image/png" href="icono-192.png"><title>Mi espacio · Volcán Vivo</title>
 <style>/* Tipografías libres (licencia SIL OFL 1.1, vía Fontsource) para el editor visual y las páginas publicadas.
    Solo caracteres latinos (incluye acentos, ñ, ¿ y ¡). El navegador las descarga únicamente si una página las usa. */
 @font-face{font-family:'Montserrat';src:url(assets/e66bcd2761ab6924.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
@@ -1492,6 +1492,19 @@ body.vv-tab-abierto{overflow:hidden}
 .vv-tab-color[aria-checked=true]{border-color:var(--t-oscuro);box-shadow:0 0 0 2px var(--t-oscuro)}
 .vv-tab-color-punto{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(38,33,92,.25)}
 .vv-tab .vv-tab-tema span:last-child{line-height:1.2;text-align:left}
+/* Mis proyectos */
+.vv-tab-proyectos{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin:4px 0 20px}
+.vv-tab .vv-tab-proyecto-tarjeta{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:20px;border:0;border-radius:26px;background:var(--t-crema);box-shadow:0 10px 24px rgba(43,37,82,.08);text-align:left;font:inherit;color:inherit;cursor:pointer}
+.vv-tab .vv-tab-proyecto-tarjeta:hover,.vv-tab .vv-tab-proyecto-tarjeta:focus-visible{box-shadow:0 0 0 3px var(--t-morado),0 10px 24px rgba(43,37,82,.12)}
+.vv-tab-proyecto-cab{display:flex;align-items:center;gap:10px}
+.vv-tab-proyecto-cab strong{font:700 21px/1.2 Fraunces,Georgia,serif}
+.vv-tab-proyecto-tarjeta .vv-tab-etiqueta{padding:2px 10px;border-radius:99px;background:var(--t-lavanda);font-size:13px;font-weight:700}
+.vv-tab .vv-tab-proyecto-acceso{background:transparent;box-shadow:inset 0 0 0 1.5px rgba(43,37,82,.18)}
+.vv-tab-otros{margin:0 0 20px}.vv-tab-otros summary{cursor:pointer;font-weight:700;padding:6px 0}
+.vv-tab .vv-tab-volver{margin:0 0 10px;border:0;background:transparent;font:700 15px Inter,sans-serif;color:var(--t-morado);cursor:pointer;padding:4px 0}
+.vv-tab-lista-simple{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.vv-tab-lista-simple li{display:flex;flex-direction:column;gap:2px}
+.vv-tab-lista-simple .vv-tab-link{text-align:left;font-weight:700}
 
 /* Perfil público: ventana para semblanza y foto */
 .vv-perfil{width:min(760px,94vw);max-height:92vh;overflow:auto;padding:26px 28px;border:0;border-radius:30px;background:#fbf7ee;color:#2b2552;font-family:Inter,Arial,sans-serif;box-shadow:0 24px 60px rgba(43,37,82,.3)}
@@ -4962,9 +4975,9 @@ const vvTabFecha=s=>{if(!s)return null;const [y,m,d]=String(s).slice(0,10).split
 const vvTabSumar=(d,n)=>{const x=vvTabDia(d);x.setDate(x.getDate()+n);return x};
 const vvTabLunes=d=>{const x=vvTabDia(d),w=(x.getDay()+6)%7;return vvTabSumar(x,-w)};
 const vvTabCorta=d=>d.toLocaleDateString('es-MX',{day:'numeric',month:'short'});
-const vvTabVistas=[['mio','🌱','Mi espacio'],['resumen','◉','Resumen'],['semana','▦','Semana'],['mes','▤','Mes'],['tablero','▥','Tablero'],['lista','☰','Lista'],['gantt','▬','Gantt'],['disponibilidad','🕊','Disponibilidad'],['enlaces','📁','Carpetas y calendario'],['documentos','📚','Documentos'],['proyectos','🌱','Proyectos nuevos'],['mapa','🗺','Cartografía'],['equipo','👥','Equipo y cuidados']];
+const vvTabVistas=[['mio','🌱','Mi espacio'],['resumen','◉','Resumen'],['semana','▦','Semana'],['mes','▤','Mes'],['tablero','▥','Tablero'],['lista','☰','Lista'],['gantt','▬','Gantt'],['disponibilidad','🕊','Disponibilidad'],['misproyectos','🌱','Mis proyectos'],['mapa','🗺','Cartografía'],['equipo','👥','Equipo y cuidados']];
 // Grupos de la barra: las vistas parecidas van juntas y se eligen con pestañas arriba del contenido.
-const vvTabGrupos=[['mio'],['resumen'],['g-cal','📅','Calendario',['semana','mes']],['g-tareas','▥','Tareas',['tablero','lista','gantt']],['g-equipo','👥','Equipo y cuidados',['disponibilidad','equipo']],['g-proy','🌱','Proyectos',['enlaces','documentos','proyectos']],['mapa']];
+const vvTabGrupos=[['mio'],['resumen'],['g-cal','📅','Calendario',['semana','mes']],['g-tareas','▥','Tareas',['tablero','lista','gantt']],['g-equipo','👥','Equipo y cuidados',['disponibilidad','equipo']],['misproyectos'],['mapa']];
 const vvTabSubNombre={equipo:'Equipo',proyectos:'Proyectos nuevos',enlaces:'Carpetas y calendario',documentos:'Documentos'};
 // Energía que pide una actividad o tarea, y su tipo: ayudan a repartir la carga y a cuidarnos en colectivo.
 // Colores de la barra izquierda: [nombre, fondo, ¿es claro?]. Todos con contraste alto con su texto y su logo.
@@ -5036,7 +5049,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
  if(!client||!real?.permitido&&!persona){nodo('p','Entra con tu cuenta para ver el tablero.','vv-tab-vacio',app);return}
 
  // ── Estado ──
- const estado={vista:vistaInicial,ancla:vvTabDia(new Date()),soloMio:!!opciones.soloMio,proyectosOcultos:new Set(),buscar:''};
+ const estado={proyectoAbierto:opciones.proyecto||null,vista:vistaInicial,ancla:vvTabDia(new Date()),soloMio:!!opciones.soloMio,proyectosOcultos:new Set(),buscar:''};
  let proyectos=[],actividades=[],tareas=[],personas=new Map(),miembros=[];
  // Disponibilidad: horas por semana, días sin disponibilidad, bloques ocupados (sin detalles) y horarios para reunión.
  let dispo={listo:false,falta:false,semanas:[],ausencias:[],ocupado:[],franjas:[]};
@@ -5245,7 +5258,8 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
  async function cargar(){
   contenido.replaceChildren(nodo('p','Cargando actividades y tareas…','vv-tab-vacio'));
   const mapa=new Map();
-  for(const p of auth?.proyectos||[])mapa.set(p.id,p);
+  // Coordinación general ve sus propios proyectos; la cuenta general de Volcán Vivo (admin) ve todos.
+  if(auth?.rol!=='general')for(const p of auth?.proyectos||[])mapa.set(p.id,p);
   for(const a of asignaciones)if(a.proyecto)mapa.set(a.proyecto_id,{id:a.proyecto_id,nombre:a.proyecto.nombre,slug:a.proyecto.slug});
   proyectos=[...mapa.values()].sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
   const ids=proyectos.map(p=>p.id);
@@ -5277,8 +5291,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
  const esAliada=asignaciones.length>0&&asignaciones.every(a=>a.rol==='aliada');
  const aliadaPuede=p=>esAliada&&asignaciones.some(a=>a.rol==='aliada'&&(a.permisos_aliada||[]).includes(p));
  const vistasAliada=new Set(['mio','resumen','semana','mes','lista','gantt']);
- if(aliadaPuede('enlaces')||aliadaPuede('calendario'))vistasAliada.add('enlaces');
- if(aliadaPuede('documentos')||aliadaPuede('biblioteca'))vistasAliada.add('documentos');
+ if(['enlaces','calendario','documentos','biblioteca'].some(aliadaPuede))vistasAliada.add('misproyectos');
  if(aliadaPuede('disponibilidad'))vistasAliada.add('disponibilidad');
  // Solo coordinación (o administración) agrega enlaces y cambia el enlace del calendario; así lo exige también Supabase.
  const coordinaProyecto=id=>auth?.rol==='admin'||(auth?.coordina||[]).includes(id)||asignaciones.some(a=>a.proyecto_id===id&&a.rol==='coordinacion');
@@ -5295,14 +5308,16 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
  async function documentos(){
   titulo.textContent='Documentos';
   estado.docTab=estado.docTab||'registro';
-  const pest=nodo('div','','vv-tab-pestanas',contenido);pest.setAttribute('role','tablist');
+  if(estado.dentroProyecto)estado.docTab=estado.docTab==='biblioteca'&&!estado.soloBiblioteca?'registro':estado.docTab;
+  const pest=estado.dentroProyecto?nodo('div'):nodo('div','','vv-tab-pestanas',contenido);pest.setAttribute('role','tablist');
   for(const [id,t] of (esAliada?[...(aliadaPuede('documentos')?[['registro','Documentos compartidos']]:[]),...(aliadaPuede('biblioteca')?[['biblioteca','Plantillas y directrices']]:[])]:[['registro','Registro maestro del proyecto'],['biblioteca','Biblioteca del colectivo']])){const b=boton(pest,t,()=>{estado.docTab=id;pintar()},'vv-tab-pestana');b.setAttribute('role','tab');b.setAttribute('aria-selected',String(estado.docTab===id))}
   if(esAliada)estado.docTab=aliadaPuede('documentos')&&(estado.docTab!=='biblioteca'||!aliadaPuede('biblioteca'))?'registro':'biblioteca';
   if(estado.docTab==='biblioteca')return biblioteca();
-  const visibles=proyectos.filter(p=>!estado.proyectosOcultos.has(p.id));
+  const visibles=estado.dentroProyecto?proyectos.filter(p=>p.id===estado.dentroProyecto):proyectos.filter(p=>!estado.proyectosOcultos.has(p.id));
   if(!visibles.length){nodo('p','No tienes proyectos asignados todavía.','vv-tab-vacio',contenido);return}
   if(!visibles.some(p=>p.id===estado.proyectoDocs))estado.proyectoDocs=visibles[0].id;
-  const sel=nodo('select','','vv-tab-selector',contenido);sel.setAttribute('aria-label','Proyecto');for(const p of visibles){const o=nodo('option',p.nombre,null,sel);o.value=p.id}sel.value=estado.proyectoDocs;sel.onchange=()=>{estado.proyectoDocs=sel.value;pintar()};
+  if(estado.dentroProyecto)estado.proyectoDocs=estado.dentroProyecto;
+  else{const sel=nodo('select','','vv-tab-selector',contenido);sel.setAttribute('aria-label','Proyecto');for(const p of visibles){const o=nodo('option',p.nombre,null,sel);o.value=p.id}sel.value=estado.proyectoDocs;sel.onchange=()=>{estado.proyectoDocs=sel.value;pintar()}}
   const id=estado.proyectoDocs,coordina=coordinaProyecto(id);
   const r=await client.from('vv_documentos_proyecto').select('*,origen:vv_biblioteca_documentos(url)').eq('proyecto_id',id).order('codigo');
   if(faltaPaso(r,'vv_documentos_proyecto')){nodo('p','Para usar el registro de documentos falta aplicar en Supabase el paso «Documentos y proyectos nuevos».','vv-tab-vacio',contenido);return}
@@ -5461,7 +5476,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
  }
  // Después de crear un proyecto se vuelven a leer los accesos para que aparezca en la lista.
  async function recargarAcceso(mensaje){
-  try{if(typeof vvAccesoEntrar==='function'&&real?.user){cerrar();await vvAccesoEntrar(real.user);vvTablero('documentos');setTimeout(()=>{const m=document.querySelector('#vv-tablero .vv-tab-mensaje');if(m)m.textContent=mensaje},400);return}}catch{}
+  try{if(typeof vvAccesoEntrar==='function'&&real?.user){cerrar();await vvAccesoEntrar(real.user);vvTablero('misproyectos');setTimeout(()=>{const m=document.querySelector('#vv-tablero .vv-tab-mensaje');if(m)m.textContent=mensaje},400);return}}catch{}
   aviso(mensaje+' Si no lo ves, recarga el panel.');pintar();
  }
  // ── Organizaciones aliadas del proyecto ──
@@ -5536,12 +5551,80 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   },'vv-tab-secundario');
  }
  // ── Carpetas y calendario de cada proyecto ──
+ // ── Mis proyectos: una tarjeta por proyecto; al abrir uno, todo lo suyo queda junto en pestañas ──
+ const misIds=()=>new Set(asignaciones.map(a=>a.proyecto_id));
+ const fechaCorta=f=>f?new Date(f+'T12:00:00').toLocaleDateString('es-MX',{day:'numeric',month:'short'}):'';
+ async function misproyectos(){
+  estado.dentroProyecto=null;estado.soloBiblioteca=false;
+  const abierto=estado.proyectoAbierto;
+  if(abierto==='__biblioteca'){volver('Biblioteca del colectivo');estado.docTab='biblioteca';estado.soloBiblioteca=true;await documentos();titulo.textContent='Biblioteca del colectivo';return}
+  if(abierto==='__nuevos'){volver('Proyectos nuevos');await proyectosNuevos();return}
+  const p=abierto&&proyectos.find(x=>x.id===abierto);
+  if(p)return abrirProyecto(p);
+  estado.proyectoAbierto=null;titulo.textContent='Mis proyectos';
+  const mios=misIds(),propios=auth?.rol==='admin'?proyectos:proyectos.filter(x=>mios.has(x.id));
+  const tarjetas=(lista,padre)=>{const g=nodo('div','','vv-tab-proyectos',padre);for(const x of lista){
+   const ab=tareas.filter(t=>t.proyecto_id===x.id&&['pendiente','aceptada','en_curso'].includes(t.estado)).length,bl=tareas.filter(t=>t.proyecto_id===x.id&&t.estado==='bloqueada').length;
+   const prox=actividades.filter(a=>a.proyecto_id===x.id&&a.fecha_inicio&&a.fecha_inicio>=vvTabIso(new Date())&&!['cancelada','completada'].includes(a.estado)).sort((a,b)=>a.fecha_inicio.localeCompare(b.fecha_inicio))[0];
+   const b=nodo('button','','vv-tab-proyecto-tarjeta',g);b.type='button';b.onclick=()=>{estado.proyectoAbierto=x.id;estado.pestanaProyecto='avance';pintar()};
+   const cab=nodo('span','','vv-tab-proyecto-cab',b);const punto=nodo('span','','vv-tab-punto',cab);punto.style.background=colorDe(x.id);nodo('strong',x.nombre,null,cab);
+   if(coordinaProyecto(x.id))nodo('span','Coordinas','vv-tab-etiqueta',b);
+   nodo('span',(ab===1?'1 tarea abierta':ab+' tareas abiertas')+(bl?' · '+bl+(bl===1?' bloqueada':' bloqueadas'):''),'vv-tab-gris',b);
+   nodo('span',prox?'Próxima: '+prox.titulo+' · '+fechaCorta(prox.fecha_inicio):'Sin actividades próximas','vv-tab-gris',b);
+  }};
+  if(propios.length)tarjetas(propios,contenido);else nodo('p','Todavía no participas en ningún proyecto.','vv-tab-vacio',contenido);
+  if(!esAliada||aliadaPuede('biblioteca')){
+   const extra=nodo('div','','vv-tab-proyectos vv-tab-proyectos-extra',contenido);
+   const acceso=(texto,ayuda,id,cont)=>{const b=nodo('button','','vv-tab-proyecto-tarjeta vv-tab-proyecto-acceso',extra);b.type='button';const c=nodo('span','','vv-tab-proyecto-cab',b);nodo('strong',texto,null,c);if(cont){const n=nodo('span',String(cont),'vv-tab-contador',c);n.setAttribute('aria-label',cont+' solicitudes por revisar')}nodo('span',ayuda,'vv-tab-gris',b);b.onclick=()=>{estado.proyectoAbierto=id;pintar()}};
+   acceso('📚 Biblioteca del colectivo','Plantillas y directrices para todos los proyectos.','__biblioteca');
+   if(!esAliada)acceso('✦ Proyectos nuevos',puedeAprobar()?'Crea un proyecto o revisa las solicitudes.':'Propón un proyecto nuevo al colectivo.','__nuevos',estado.solicitudesPendientes);
+  }
+ }
+ function volver(texto){
+  const b=boton(contenido,'← Mis proyectos',()=>{estado.proyectoAbierto=null;pintar()},'vv-tab-volver');b.setAttribute('aria-label','Volver a Mis proyectos');
+ }
+ async function abrirProyecto(p){
+  volver();
+  titulo.textContent=p.nombre;
+  const pestanas=[['avance','Avance'],['enlaces','Carpetas y calendario'],['documentos','Documentos']]
+   .filter(([id])=>!esAliada||id==='avance'||(id==='enlaces'&&(aliadaPuede('enlaces')||aliadaPuede('calendario')))||(id==='documentos'&&aliadaPuede('documentos')));
+  if(!pestanas.some(x=>x[0]===estado.pestanaProyecto))estado.pestanaProyecto='avance';
+  const fila=nodo('div','','vv-tab-subvistas',contenido);fila.setAttribute('role','tablist');fila.setAttribute('aria-label','Secciones de '+p.nombre);
+  for(const [id,t] of pestanas){const b=nodo('button',t,'vv-tab-subvista',fila);b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(id===estado.pestanaProyecto));b.onclick=()=>{estado.pestanaProyecto=id;pintar()}}
+  estado.dentroProyecto=p.id;
+  try{
+   if(estado.pestanaProyecto==='enlaces')await enlaces();
+   else if(estado.pestanaProyecto==='documentos'){estado.docTab='registro';await documentos()}
+   else avance(p);
+  }finally{estado.dentroProyecto=null}
+  titulo.textContent=p.nombre;
+ }
+ function avance(p){
+  const hoy=vvTabIso(new Date()),hace7=vvTabIso(vvTabSumar(new Date(),-7)),en14=vvTabIso(vvTabSumar(new Date(),14));
+  const ts=tareas.filter(t=>t.proyecto_id===p.id);
+  const abiertas=ts.filter(t=>['pendiente','aceptada','en_curso'].includes(t.estado)),bloq=ts.filter(t=>t.estado==='bloqueada');
+  const hechas=ts.filter(t=>t.estado==='completada'&&(t.actualizado||'').slice(0,10)>=hace7);
+  const vencidas=abiertas.filter(t=>t.fecha_limite&&t.fecha_limite<hoy);
+  const cifras=nodo('div','','vv-tab-cifras',contenido);
+  for(const [n,t] of [[hechas.length,'hechas esta semana'],[abiertas.length,'abiertas'],[bloq.length,'bloqueadas'],[vencidas.length,'con fecha vencida']]){const c=nodo('div','','vv-tab-cifra',cifras);nodo('strong',String(n),null,c);nodo('span',t,null,c)}
+  const fila=nodo('div','','vv-tab-fila vv-tab-fila-enlaces',contenido);
+  const lista=(titulo2,items,vacio,linea,tipo)=>{const c=nodo('article','','vv-tab-caja',fila);nodo('h2',titulo2,null,c);if(!items.length){nodo('p',vacio,'vv-tab-gris',c);return c}const ul=nodo('ul','','vv-tab-lista-simple',c);for(const x of items){const li=nodo('li','','',ul);const b=nodo('button',x.titulo,'vv-tab-link',li);b.type='button';b.onclick=()=>detalle(x,tipo);nodo('span',linea(x),'vv-tab-gris',li)}return c};
+  lista('Bloqueadas y vencidas',[...bloq,...vencidas.filter(t=>!bloq.includes(t))],'Nada bloqueado ni vencido. 🌱',t=>(t.estado==='bloqueada'?'Bloqueada':'Venció '+fechaCorta(t.fecha_limite))+(personas.get(t.asignado_a)?' · '+personas.get(t.asignado_a):''),'tarea');
+  lista('Actividades próximas',actividades.filter(a=>a.proyecto_id===p.id&&a.fecha_inicio&&a.fecha_inicio>=hoy&&a.fecha_inicio<=en14&&!['cancelada','completada'].includes(a.estado)).sort((a,b)=>a.fecha_inicio.localeCompare(b.fecha_inicio)),'No hay actividades en las próximas dos semanas.',a=>fechaCorta(a.fecha_inicio)+(a.ubicacion?' · '+a.ubicacion:''),'actividad');
+  lista('Hechas esta semana',hechas,'Todavía no hay tareas completadas esta semana.',t=>personas.get(t.asignado_a)||'','tarea');
+  const quienes=nodo('article','','vv-tab-caja',fila);nodo('h2','Quién participa',null,quienes);
+  const roles={coordinacion:'Coordinación',edicion:'Edición',colaboracion:'Colaboración',voluntariado:'Voluntariado',aliada:'Organización aliada'};
+  const gente=miembros.filter(m=>m.proyecto_id===p.id&&m.persona);
+  if(!gente.length)nodo('p','Todavía no hay personas asignadas.','vv-tab-gris',quienes);
+  else{const ul=nodo('ul','','vv-tab-lista-simple',quienes);for(const m of gente.sort((a,b)=>(a.rol==='coordinacion'?0:1)-(b.rol==='coordinacion'?0:1)||a.persona.nombre.localeCompare(b.persona.nombre,'es'))){const li=nodo('li','','',ul);nodo('strong',m.persona.nombre,null,li);nodo('span',roles[m.rol]||m.rol,'vv-tab-gris',li)}}
+ }
  async function enlaces(){
   titulo.textContent='Carpetas y calendario';
-  const visibles=proyectos.filter(p=>!estado.proyectosOcultos.has(p.id));
+  const visibles=estado.dentroProyecto?proyectos.filter(p=>p.id===estado.dentroProyecto):proyectos.filter(p=>!estado.proyectosOcultos.has(p.id));
   if(!visibles.length){nodo('p','No tienes proyectos asignados todavía.','vv-tab-vacio',contenido);return}
   if(!visibles.some(p=>p.id===estado.proyectoEnlaces))estado.proyectoEnlaces=visibles[0].id;
-  const sel=nodo('select','','vv-tab-selector',contenido);sel.setAttribute('aria-label','Proyecto');for(const p of visibles){const o=nodo('option',p.nombre,null,sel);o.value=p.id}sel.value=estado.proyectoEnlaces;sel.onchange=()=>{estado.proyectoEnlaces=sel.value;pintar()};
+  if(estado.dentroProyecto)estado.proyectoEnlaces=estado.dentroProyecto;
+  else{const sel=nodo('select','','vv-tab-selector',contenido);sel.setAttribute('aria-label','Proyecto');for(const p of visibles){const o=nodo('option',p.nombre,null,sel);o.value=p.id}sel.value=estado.proyectoEnlaces;sel.onchange=()=>{estado.proyectoEnlaces=sel.value;pintar()}}
   const id=estado.proyectoEnlaces,coordina=coordinaProyecto(id);
   const fila=nodo('div','','vv-tab-fila vv-tab-fila-enlaces',contenido);
   const caja=nodo('article','','vv-tab-caja',fila);nodo('h2','Carpetas y enlaces de trabajo',null,caja);
@@ -5610,7 +5693,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
    const ids=visibles(g.length===1?[g[0]]:g[3]);if(!ids.length)continue;
    const unico=ids.length===1&&g.length===1, [icono,texto]=g.length===1?datosVista(g[0]).slice(1):[g[1],g[2]];
    const b=nodo('button','','vv-tab-vista',menu);b.type='button';nodo('span',icono,'vv-tab-icono',b);nodo('span',texto,null,b);
-   if(ids.includes('proyectos')&&estado.solicitudesPendientes){const n=nodo('span',String(estado.solicitudesPendientes),'vv-tab-contador',b);n.setAttribute('aria-label',estado.solicitudesPendientes+' solicitudes por revisar')}
+   if(ids.includes('misproyectos')&&estado.solicitudesPendientes){const n=nodo('span',String(estado.solicitudesPendientes),'vv-tab-contador',b);n.setAttribute('aria-label',estado.solicitudesPendientes+' solicitudes por revisar')}
    if(ids.includes(estado.vista)){b.setAttribute('aria-current','page');if(!unico&&g.length>1){grupoActual=ids;estado.ultimaEnGrupo[g[0]]=estado.vista}}
    b.onclick=()=>{const u=estado.ultimaEnGrupo[g[0]];estado.vista=ids.includes(u)?u:ids[0];pintar()};
   }
@@ -5628,7 +5711,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
    boton(navFechas,'›',()=>mover(1)).setAttribute('aria-label','Siguiente');
   }
   contenido.replaceChildren();contenido.dataset.vista=estado.vista;
-  ({mio,resumen,semana,mes,tablero,lista,gantt,disponibilidad,enlaces,documentos,proyectos:proyectosNuevos,equipo,mapa:()=>{titulo.textContent='Cartografía';return vvTabMapa({client,nodo,boton,ventana,campo,elegir,aviso,contenido,estado,pintar,yo:real?.user?.id})}})[estado.vista]();
+  ({mio,resumen,semana,mes,tablero,lista,gantt,disponibilidad,misproyectos,equipo,mapa:()=>{titulo.textContent='Cartografía';return vvTabMapa({client,nodo,boton,ventana,campo,elegir,aviso,contenido,estado,pintar,yo:real?.user?.id})}})[estado.vista]();
  }
  const chip=(padre,item,tipo)=>{
   const c=nodo('button','','vv-tab-chip vv-tab-chip-'+tipo,padre);c.type='button';c.style.setProperty('--c',colorDe(item.proyecto_id));
@@ -6495,7 +6578,9 @@ function vvAccesoInicio(){
  // Agrupa por proyecto: tu rol, y quién coordina, colabora o es voluntaria.
  const mios={};for(const a of vvAccesoProyectos)(mios[a.proyecto_id]=mios[a.proyecto_id]||[]).push(vvAccesoRolProyecto[a.rol]||a.rol);
  const proyectos={};
+ // Cada persona ve aquí sus proyectos; solo la cuenta general de Volcán Vivo ve todos.
  for(const a of vvAccesoEquipos){
+  if(rol!=='admin'&&!mios[a.proyecto_id])continue;
   const p=proyectos[a.proyecto_id]||(proyectos[a.proyecto_id]={nombre:a.proyecto?.nombre||'Proyecto',roles:{}});
   const nombre=(a.persona?.nombre||'Integrante')+(a.detalle?' ('+a.detalle+')':'');
   (p.roles[a.rol]=p.roles[a.rol]||[]).push(nombre);
@@ -6507,7 +6592,7 @@ function vvAccesoInicio(){
  for(const [id,p] of lista){
   const card=add(equipos,'button','','vv-acceso-equipo');card.type='button';
   const slug=vvAccesoEquipos.find(a=>a.proyecto_id===id)?.proyecto?.slug||vvAccesoProyectos.find(a=>a.proyecto_id===id)?.proyecto?.slug||'';
-  card.dataset.proyecto=slug;card.onclick=()=>vvAccesoProyecto(id,p.nombre,slug);
+  card.dataset.proyecto=slug;card.onclick=()=>vvTablero('misproyectos',{proyecto:id});
   add(card,'h3',p.nombre);
   if(mios[id])add(card,'p','Tu rol: '+mios[id].join(' · '),'vv-acceso-rol');
   add(card,'span','Abrir proyecto →','vv-acceso-abrir');

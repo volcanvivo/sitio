@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><meta name="vv-version" content="c5569ce23582"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="googlebot" content="noindex,nofollow"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#26215c"><link rel="apple-touch-icon" href="icono-180.png"><link rel="icon" type="image/png" href="icono-192.png"><title>Mi espacio · Volcán Vivo</title>
+<!doctype html><html lang="es"><meta name="vv-version" content="3fa2b157e22b"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="googlebot" content="noindex,nofollow"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#26215c"><link rel="apple-touch-icon" href="icono-180.png"><link rel="icon" type="image/png" href="icono-192.png"><title>Mi espacio · Volcán Vivo</title>
 <style>/* Tipografías libres (licencia SIL OFL 1.1, vía Fontsource) para el editor visual y las páginas publicadas.
    Solo caracteres latinos (incluye acentos, ñ, ¿ y ¡). El navegador las descarga únicamente si una página las usa. */
 @font-face{font-family:'Montserrat';src:url(assets/e66bcd2761ab6924.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
@@ -1662,6 +1662,24 @@ body.vv-acceso [role=link]:focus-visible{outline:3px solid currentColor!importan
  #vv-tablero .vv-tab-principal{min-width:0;min-height:0;padding-top:10px}
  #vv-tablero{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
 }
+
+body.vv-acceso #screen .trabajo30 .vv-acceso-opcion.cgInicio31{background:#ffdda6;min-height:94px;grid-column:1/-1}
+.cg31 .areas31{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+#vv-tablero .areas31 button[aria-pressed=true]{background:#372b70;color:white}
+.cg31 .vv-tab-dos{align-items:end;margin-bottom:20px}
+#vv-tablero .fila31{width:100%;padding:16px 10px;background:transparent;color:#302657;border:0;border-radius:0;border-top:1px solid #d0c6e2;display:grid;grid-template-columns:155px minmax(0,1fr) minmax(112px,auto);text-align:left;align-items:center;gap:14px;font-size:17px;overflow-wrap:anywhere}
+#vv-tablero .fila31:hover{background:#f0eafa}
+#vv-tablero .area31{background:#dfd5fa;border-radius:18px;font-size:15px;padding:7px 10px;font-weight:bold;text-align:center}
+#vv-tablero .fila31 small{display:block;margin-top:4px;font-size:15px}
+#vv-tablero .mem31{background:#f2ebfd;padding:18px;border-radius:22px;margin:16px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+#vv-tablero .archivo31{margin:18px 0}
+#vv-tablero .archivo31 summary{font-weight:700;cursor:pointer;padding:12px 6px}
+@media(max-width:750px){#vv-tablero .fila31{grid-template-columns:1fr;gap:8px}#vv-tablero .area31{justify-self:start}#vv-tablero .cg31 .vv-tab-dos{grid-template-columns:minmax(0,1fr)}}
+#vv-tablero .cg31 .vv-tab-primario{display:inline-flex;align-items:center;justify-content:center;border-radius:24px;min-height:46px;cursor:pointer;padding:10px 18px;font:700 16px/1.4 Inter,system-ui,sans-serif}
+#vv-tablero .cg31 a{display:inline-flex;align-items:center;min-height:44px}
+#vv-tablero .cg31 .vv-tab-dos{align-items:center}
+#vv-tablero .areas31 button{min-height:44px}
+#vv-tablero .cg31 .vv-web27{margin-top:12px}
 
 </style>
 <header><b><img class=vv-logo src="assets/logo-volcan-vivo-claro.svg" alt="Volcán Vivo"><img class=vv-logo-oscuro hidden src="assets/logo-volcan-vivo-oscuro.svg" alt="Volcán Vivo"></b><div id=account></div></header>
@@ -5336,9 +5354,9 @@ const vvTabFecha=s=>{if(!s)return null;const [y,m,d]=String(s).slice(0,10).split
 const vvTabSumar=(d,n)=>{const x=vvTabDia(d);x.setDate(x.getDate()+n);return x};
 const vvTabLunes=d=>{const x=vvTabDia(d),w=(x.getDay()+6)%7;return vvTabSumar(x,-w)};
 const vvTabCorta=d=>d.toLocaleDateString('es-MX',{day:'2-digit',month:'2-digit',year:'numeric'});
-const vvTabVistas=[['mio','🌱','Mi espacio'],['resumen','◉','Resumen'],['semana','▦','Semana'],['mes','▤','Mes'],['tablero','▥','Tablero'],['lista','☰','Lista'],['gantt','▬','Gantt'],['disponibilidad','🕊','Disponibilidad'],['misproyectos','🌱','Mis proyectos'],['inventario','▦','Inventario común'],['mapa','🗺','Cartografía'],['equipo','👥','Equipo y cuidados']];
+const vvTabVistas=[['mio','🌱','Mi espacio'],['colectivo','✦','Coordinación general'],['resumen','◉','Resumen'],['semana','▦','Semana'],['mes','▤','Mes'],['tablero','▥','Tablero'],['lista','☰','Lista'],['gantt','▬','Gantt'],['disponibilidad','🕊','Disponibilidad'],['misproyectos','🌱','Mis proyectos'],['inventario','▦','Inventario común'],['mapa','🗺','Cartografía'],['equipo','👥','Equipo y cuidados']];
 // Grupos de la barra: las vistas parecidas van juntas y se eligen con pestañas arriba del contenido.
-const vvTabGrupos=[['mio'],['resumen'],['g-cal','📅','Calendario',['semana','mes']],['g-tareas','▥','Tareas',['tablero','lista','gantt']],['g-equipo','👥','Equipo y cuidados',['disponibilidad','equipo']],['misproyectos'],['inventario'],['mapa']];
+const vvTabGrupos=[['mio'],['resumen'],['colectivo'],['g-cal','📅','Calendario',['semana','mes']],['g-tareas','▥','Tareas',['tablero','lista','gantt']],['g-equipo','👥','Equipo y cuidados',['disponibilidad','equipo']],['misproyectos'],['inventario'],['mapa']];
 const vvTabSubNombre={equipo:'Equipo',proyectos:'Proyectos nuevos',enlaces:'Carpetas y calendario',documentos:'Documentos'};
 // Energía que pide una actividad o tarea, y su tipo: ayudan a repartir la carga y a cuidarnos en colectivo.
 // Colores de la barra izquierda: [nombre, fondo, ¿es claro?]. Todos con contraste alto con su texto y su logo.
@@ -5412,12 +5430,164 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
  // ── Estado ──
  const estado={pestanaProyecto:opciones.pestana||'avance',proyectoAbierto:opciones.proyecto||null,vista:vistaInicial,ancla:vvTabDia(new Date()),soloMio:!!opciones.soloMio,proyectosOcultos:new Set(),buscar:''};
  let proyectos=[],actividades=[],tareas=[],personas=new Map(),miembros=[];
+ const general31=!!persona?.es_coordinacion_general||auth?.rol==='general'
+ const areas31=['Convocatorias','Finanzas','Comunicación','Alianzas','Administración','Logística','Cuidados','General']
+ const ver31='Solo Coordinación General y la persona asignada pueden ver esta tarea. No se publica.'
+ const colectiva31=id=>typeof id==='string'&&id.startsWith('cg:')
+ let cierres31=[],archivos31=new Set(),directorio31=[],errorCG31=false,errorMem31=false
+ async function cargar31(ids){
+  const [cg,mem,eq,links]=await Promise.all([
+   client.from('vv_tareas_colectivo').select('*').order('fecha_limite'),
+   ids.length?client.from('vv_cierres_proyecto').select('*').in('proyecto_id',ids).order('cerrado',{ascending:false}):{data:[]},
+   general31?client.from('vv_equipo').select('id,nombre').eq('estado','activo').order('nombre'):{data:[]},
+   general31?client.from('vv_equipo').select('id').eq('estado','activo').not('auth_user_id','is',null):{data:[]}
+  ])
+  errorCG31=!!cg.error;errorMem31=!!mem.error
+  cierres31=mem.data||[];archivos31=new Set(cierres31.filter(x=>!x.reabrir).map(x=>x.proyecto_id))
+  const vinculos=new Set((links.data||[]).map(x=>x.id))
+  directorio31=Array.isArray(eq.data)?eq.data.map(x=>({...x,sinCuenta:!links.error&&!vinculos.has(x.id)})):[]
+  for(const e of directorio31)personas.set(e.id,e.nombre)
+  if(!esAliada)for(const t of cg.data||[])tareas.push({...t,colectivo:true,proyecto_id:'cg:'+t.area})
+ }
+ function enlace31(d,url){
+  if(!url||!/^https:\/\//i.test(url))return
+  const a=nodo('a','Abrir enlace ↗','vv-tab-cal-link',d);a.href=url;a.target='_blank';a.rel='noopener noreferrer'
+ }
+ function campoEnlace31(f,url){
+  const u=campo(f,'Enlace de referencia (opcional)','url',url);u.maxLength=1800;u.placeholder='https://…';u.pattern='https://.+';return u
+ }
+ function colectivo(){
+  if(!general31)return
+  titulo.textContent='Coordinación general'
+  const hero=nodo('article','','vv-tab-caja cg31',contenido)
+  nodo('h2','Volcán Vivo · Trabajo del colectivo',null,hero)
+  nodo('p','Organiza los pendientes por área. En Convocatorias puedes preparar una postulación sin abrir un proyecto. '+ver31,'vv-tab-gris',hero)
+  if(errorCG31){nodo('p','No se pudieron cargar las tareas.','err28',hero);boton(hero,'Reintentar',cargar);return}
+  const todas=tareas.filter(t=>t.colectivo)
+  const menu=nodo('div','','areas31',hero)
+  for(const a of ['Todas',...areas31]){
+   const n=todas.filter(t=>(a==='Todas'||t.area===a)&&!['completada','cancelada'].includes(t.estado)).length
+   const b=boton(menu,a+' · '+n,()=>{estado.area31=a;pintar()},'vv-tab-subvista')
+   b.setAttribute('aria-pressed',String((estado.area31||'Todas')===a))
+  }
+  const filtros=nodo('div','','vv-tab-dos',hero)
+  const filtro=elegir(filtros,'Mostrar',[['abiertas','Pendientes'],['libres','Sin asignar'],['atraso','Vencidas'],['bloqueada','Bloqueadas'],['completada','Completadas'],['cancelada','Canceladas'],['todas','Todos los estados']],estado.filtro31||'abiertas')
+  filtro.onchange=()=>{estado.filtro31=filtro.value;pintar()}
+  boton(filtros,estado.area31==='Convocatorias'?'＋ Nueva convocatoria':'＋ Tarea del colectivo',()=>formCG31(),'vv-tab-primario')
+  const hoy=vvTabIso(new Date())
+  const lista=tareasVisibles31().sort(ordenEnfoque)
+  function tareasVisibles31(){return todas.filter(t=>{
+   if(estado.area31&&estado.area31!=='Todas'&&t.area!==estado.area31||estado.soloMio&&t.asignado_a!==persona?.id||estado.buscar&&!t.titulo.toLowerCase().includes(estado.buscar))return false
+   const activa=!['completada','cancelada'].includes(t.estado)
+   return filtro.value==='todas'||filtro.value===t.estado||activa&&(filtro.value==='abiertas'||filtro.value==='libres'&&!t.asignado_a||filtro.value==='atraso'&&t.fecha_limite&&t.fecha_limite<hoy)
+  })}
+  if(!lista.length)nodo('p',estado.soloMio?'No hay tareas para ti con estos filtros. Desmarca «Solo lo mío» para ver las demás.':'No hay tareas con estos filtros.','vv-tab-vacio',hero)
+  for(const t of lista){
+   const row=boton(hero,'',()=>detalle(t,'tarea'),'fila31')
+   nodo('span',t.area,'area31',row)
+   const info=nodo('span','','',row);nodo('strong',t.titulo,null,info)
+   nodo('small',(t.asignado_a?personas.get(t.asignado_a)||'Integrante':'Sin asignar')+' · Prioridad '+vvTabPrioridad[t.prioridad].toLowerCase(),null,info)
+   const fecha=nodo('span',vvTabEstadosTarea[t.estado],null,row)
+   const tarde=t.fecha_limite&&t.fecha_limite<hoy&&!['completada','cancelada'].includes(t.estado)
+   nodo('small',t.fecha_limite?(tarde?'Venció el ':'')+vvDM28(t.fecha_limite):'Sin fecha',tarde?'err28':'',fecha)
+  }
+ }
+ function formCG31(t={}){
+  if(!general31)return
+  const d=ventana(t.id?'Editar tarea del colectivo':'Nueva tarea del colectivo'),f=nodo('form','','vv-tab-form',d)
+  const area=elegir(f,'Área',[['','Elige un área'],...areas31.map(a=>[a,a])],t.area||(areas31.includes(estado.area31)?estado.area31:''));area.required=true
+  const nombre=campo(f,'Tarea o convocatoria','text',t.titulo);nombre.required=true;nombre.minLength=3;nombre.maxLength=160
+  const par=nodo('div','','vv-tab-dos',f)
+  const quien=elegir(par,'Persona responsable',[['','Sin asignar'],...directorio31.map(e=>[e.id,e.nombre+(e.sinCuenta?' · Sin cuenta vinculada':'')])],t.asignado_a||'')
+  if(t.asignado_a&&!quien.value)quien.append(new Option('Responsable actual',t.asignado_a,true,true))
+  const fecha=campo(par,'Fecha límite','date',t.fecha_limite)
+  nodo('p',ver31+' Si aún no tiene cuenta vinculada, verá la tarea cuando se le dé acceso.','vv-tab-gris',f)
+  const dos=nodo('div','','vv-tab-dos',f)
+  const pr=elegir(dos,'Prioridad',Object.entries(vvTabPrioridad),t.prioridad||'media')
+  const en=elegir(dos,'Energía',[['','Sin indicar'],['baja','Baja'],['media','Media'],['alta','Alta']],t.energia||'')
+  const desc=campo(f,'Descripción y siguientes pasos','textarea',t.descripcion);desc.maxLength=5000
+  const enlace=campoEnlace31(f,t.enlace)
+  const dur=campo(f,'Tiempo estimado en minutos','number',t.duracion_min);dur.min=5;dur.max=1440
+  const acc=nodo('div','','vv-tab-acciones pegado28',f)
+  boton(acc,'Cancelar',()=>d.close(),'vv-tab-subvista')
+  const b=nodo('button','Guardar tarea','vv-tab-primario',acc);b.type='submit'
+  vvRecuperar28(f,'colectivo|'+(t.id||'nueva'))
+  f.onsubmit=async e=>{
+   e.preventDefault();if(b.disabled)return
+   const datos={area:area.value,titulo:nombre.value.trim(),asignado_a:quien.value||null,fecha_limite:fecha.value||null,prioridad:pr.value,energia:en.value||null,descripcion:desc.value.trim(),enlace:enlace.value.trim()||null,duracion_min:+dur.value||null}
+   if(datos.asignado_a!==(t.asignado_a||null)&&!confirm('¿Guardar «'+datos.titulo+'» en '+datos.area+' · '+vvSel28(quien)+'?'+(t.id?' Volverá a Pendiente.':'')))return
+   b.disabled=true
+   try{
+    const tabla=client.from('vv_tareas_colectivo')
+    const r=await (t.id?tabla.update(datos).eq('id',t.id).eq('actualizado',t.actualizado):tabla.insert(datos)).select('id').single()
+    if(r.error)throw r.error
+    d.close();estado.area31=datos.area;estado.filtro31='todas';estado.soloMio=false;estado.buscar='';buscar.value=''
+    await cargar();aviso('Tarea guardada · '+datos.area+' · '+vvSel28(quien))
+   }catch{aviso('No se pudo confirmar el guardado. Revisa la conexión, la persona y si alguien modificó la tarea.')}finally{b.disabled=false}
+  }
+ }
+
+
+ function memoria31(p){
+  const box=nodo('article','','vv-tab-caja cg31',contenido)
+  nodo('h2','Memoria de '+p.nombre,null,box)
+  if(errorMem31){nodo('p','No se pudo consultar el historial. Vuelve a cargar el panel.',null,box);return}
+  const hist=cierres31.filter(x=>x.proyecto_id===p.id)
+  const ahora=hist.find(x=>!x.reabrir)
+  const puede=general31||coordinaProyecto(p.id)
+  nodo('p','La memoria la puede leer el equipo interno del proyecto, Coordinación General y administración. Evita registrar información personal o sensible. Nada se publica automáticamente.','vv-tab-gris',box)
+  if(puede&&ahora)boton(box,'Reabrir proyecto',async()=>{
+   if(!confirm('¿Reabrir «'+p.nombre+'»? Volverá al inicio y a la barra de proyectos. Se conserva esta memoria.'))return
+   const r=await client.from('vv_cierres_proyecto').update({reabrir:true}).eq('id',ahora.id).select('id').single()
+   if(r.error)return aviso('No se pudo reabrir. Actualiza el historial e inténtalo otra vez.')
+   await cargar();aviso('Proyecto reabierto · '+p.nombre)
+  },'vv-tab-primario')
+  if(puede&&!ahora){
+   const nt=tareas.filter(t=>t.proyecto_id===p.id&&!['completada','cancelada'].includes(t.estado)).length
+   const na=actividades.filter(t=>t.proyecto_id===p.id&&!['completada','cancelada'].includes(t.estado)&&t.fecha_inicio>=vvTabIso(new Date())).length
+   nodo('p','Al cerrar, el proyecto pasa a «Proyectos cerrados» y sale de la barra lateral. Se conservan la página web, tareas y documentos. Los pendientes siguen asignados.',null,box)
+   nodo('p','Antes de cerrar, revisa tus registros visibles · '+nt+' tareas abiertas · '+na+' actividades próximas.',null,box)
+   boton(box,'Preparar cierre',()=>{
+    const d=ventana('Cierre · '+p.nombre),f=nodo('form','','vv-tab-form',d)
+    const fecha=campo(f,'Fecha de cierre','date',vvTabIso(new Date()));fecha.max=vvTabIso(new Date());fecha.required=true
+    const res=campo(f,'¿Qué logramos y con quiénes?','textarea'),apr=campo(f,'¿Qué aprendimos y qué cambiaríamos?','textarea'),sig=campo(f,'¿Qué queda pendiente o queremos retomar? (opcional)','textarea')
+    for(const x of [res,apr,sig]){x.maxLength=5000;if(x!==sig){x.required=true;x.minLength=3}}
+    const enlace=campoEnlace31(f)
+    nodo('p','Memoria interna para el equipo del proyecto y las coordinaciones autorizadas. La ficha se conserva aunque reabran el proyecto.','vv-tab-gris',f)
+    const l=nodo('label','',null,f);const check=nodo('input','','',l);check.type='checkbox';check.required=true;nodo('span',' Revisé los pendientes y quiero cerrar este proyecto.',null,l)
+    const acc=nodo('div','','vv-tab-acciones pegado28',f);boton(acc,'Cancelar',()=>d.close(),'vv-tab-subvista')
+    const b=nodo('button','Guardar memoria y cerrar','vv-tab-primario',acc);b.type='submit'
+    f.onsubmit=async e=>{
+     e.preventDefault();if(b.disabled)return;b.disabled=true
+     try{
+      const r=await client.from('vv_cierres_proyecto').insert({proyecto_id:p.id,fecha:fecha.value,resultados:res.value.trim(),aprendizajes:apr.value.trim(),seguimiento:sig.value.trim(),enlace:enlace.value.trim()||null}).select('id').single()
+      if(r.error)throw r.error
+      d.close();await cargar();aviso('Memoria guardada · '+p.nombre+' está cerrado.')
+     }catch{aviso('No se pudo confirmar el cierre. Revisa las respuestas, la conexión y si alguien ya lo cerró.')}finally{b.disabled=false}
+    }
+   },'vv-tab-primario')
+  }
+  if(coordinaProyecto(p.id)){
+   nodo('h3','La historia en la página web',null,box)
+   nodo('p','Prepara un resumen público con resultados, fotos autorizadas y materiales. La ficha interna se conserva por separado.',null,box)
+   accionesWeb(p,box)
+  }
+  for(const c of hist){
+   const card=nodo('article','','mem31',box)
+   nodo('h3','Cierre del '+vvDM28(c.fecha)+(c.reabrir?' · Reabierto el '+vvDM28(c.reabierto):' · Cerrado'),null,card)
+   for(const [k,v] of [['Resultados',c.resultados],['Aprendizajes',c.aprendizajes],['Para retomar',c.seguimiento]])if(v){nodo('strong',k,null,card);nodo('p',v,null,card)}
+   enlace31(card,c.enlace)
+  }
+  if(!hist.length)nodo('p','Todavía no hay cierres registrados.','vv-tab-gris',box)
+ }
+
+
  // Disponibilidad: horas por semana, días sin disponibilidad, bloques ocupados (sin detalles) y horarios para reunión.
  let dispo={listo:false,falta:false,semanas:[],ausencias:[],ocupado:[],franjas:[]};
  const asignaciones=typeof vvAccesoProyectos!=='undefined'?vvAccesoProyectos:[];
- const puedeGestionar=id=>auth?.rol==='admin'||(auth?.coordina||[]).includes(id)||asignaciones.some(a=>a.proyecto_id===id&&['coordinacion','edicion'].includes(a.rol));
+ const puedeGestionar=id=>colectiva31(id)?general31:auth?.rol==='admin'||(auth?.coordina||[]).includes(id)||asignaciones.some(a=>a.proyecto_id===id&&['coordinacion','edicion'].includes(a.rol));
  const colorDe=id=>vvTabColores[Math.max(0,proyectos.findIndex(p=>p.id===id))%vvTabColores.length];
- const nombreProyecto=id=>proyectos.find(p=>p.id===id)?.nombre||'Proyecto';
+ const nombreProyecto=id=>colectiva31(id)?'Colectivo · '+id.slice(3):proyectos.find(p=>p.id===id)?.nombre||'Proyecto';
  const visibles=lista=>lista.filter(x=>!estado.proyectosOcultos.has(x.proyecto_id));
  const tareasVisibles=()=>visibles(tareas).filter(t=>t.estado!=='cancelada'&&(!estado.soloMio||t.asignado_a===persona?.id)&&(!estado.buscar||t.titulo.toLowerCase().includes(estado.buscar)));
  const actividadesVisibles=()=>visibles(actividades).filter(a=>a.estado!=='cancelada'&&(!estado.soloMio||tareas.some(t=>t.actividad_id===a.id&&t.asignado_a===persona?.id))&&(!estado.buscar||a.titulo.toLowerCase().includes(estado.buscar)));
@@ -5590,7 +5760,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
  const buscar=nodo('input','','vv-tab-buscar',herramientas);buscar.type='search';buscar.placeholder='Buscar…';buscar.setAttribute('aria-label','Buscar actividades y tareas');
  buscar.oninput=()=>{estado.buscar=buscar.value.trim().toLowerCase();pintar()};
  const crearActividad=boton(herramientas,'＋ Actividad',()=>formularioActividad({proyecto_id:estado.vista==="misproyectos"&&puedeGestionar(estado.proyectoAbierto)?estado.proyectoAbierto:undefined}),'vv-tab-primario');
- const crearTarea=boton(herramientas,'＋ Tarea',()=>formularioTarea({proyecto_id:estado.vista==="misproyectos"&&puedeGestionar(estado.proyectoAbierto)?estado.proyectoAbierto:undefined}),'vv-tab-primario');
+ const crearTarea=boton(herramientas,'＋ Tarea',()=>estado.vista==='colectivo'?formCG31():formularioTarea({proyecto_id:estado.vista==="misproyectos"&&puedeGestionar(estado.proyectoAbierto)?estado.proyectoAbierto:undefined}),'vv-tab-primario');
  if(asignaciones.length&&asignaciones.every(a=>a.rol==='aliada')){crearActividad.style.display='none';crearTarea.style.display='none'}
  const subvistas=nodo('div','','vv-tab-subvistas',principal);subvistas.setAttribute('role','tablist');subvistas.setAttribute('aria-label','Vistas de esta sección');subvistas.hidden=true;
  const mensaje=nodo('p','','vv-tab-mensaje',principal);mensaje.setAttribute('role','status');
@@ -5626,7 +5796,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   for(const a of asignaciones)if(a.proyecto)mapa.set(a.proyecto_id,{id:a.proyecto_id,nombre:a.proyecto.nombre,slug:a.proyecto.slug});
   proyectos=[...mapa.values()].sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
   const ids=proyectos.map(p=>p.id);
-  if(!ids.length){contenido.replaceChildren(nodo('p','Todavía no tienes proyectos asignados. Pide a coordinación que te agregue a uno.','vv-tab-vacio'));return}
+  if(!ids.length){actividades=[];tareas=[];personas=new Map();if(persona)personas.set(persona.id,persona.nombre);await cargar31(ids);pintarFiltros();pintar();return}
   const colA='id,proyecto_id,titulo,descripcion,estado,fecha_inicio,fecha_fin,ubicacion',colT='id,proyecto_id,actividad_id,titulo,descripcion,estado,prioridad,asignado_a,fecha_limite,actualizado';
   const leer=(tabla,col,extra,orden)=>client.from(tabla).select(col+extra).in('proyecto_id',ids).order(orden,{ascending:true}).then(r=>r.error&&extra?client.from(tabla).select(col).in('proyecto_id',ids).order(orden,{ascending:true}):r);
   const [ra,rt,rm]=await Promise.all([
@@ -5638,18 +5808,20 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   actividades=ra.data||[];tareas=rt.data||[];miembros=rm.error?[]:(rm.data||[]);
   personas=new Map(miembros.filter(m=>m.persona).map(m=>[m.persona_id,m.persona.nombre]));
   if(persona)personas.set(persona.id,persona.nombre);
+  await cargar31(ids)
   await cargarDisponibilidad();
   pintarFiltros();pintar();
  }
  function pintarFiltros(){
   filtros.replaceChildren();
-  for(const p of proyectos){
+  for(const p of proyectos.filter(p=>!archivos31.has(p.id))){
    const l=nodo('label','','vv-tab-filtro',filtros);const c=nodo('input','','',l);c.type='checkbox';c.checked=!estado.proyectosOcultos.has(p.id);
    const punto=nodo('span','','vv-tab-punto',l);punto.style.background=colorDe(p.id);nodo('span',p.nombre,null,l);
    c.onchange=()=>{c.checked?estado.proyectosOcultos.delete(p.id):estado.proyectosOcultos.add(p.id);pintar()};
+
   }
  }
- const gestionables=()=>proyectos.filter(p=>puedeGestionar(p.id));
+ const gestionables=()=>proyectos.filter(p=>puedeGestionar(p.id)&&!archivos31.has(p.id));
  // Persona de una organización aliada: solo ve lo compartido de su proyecto.
  const esAliada=asignaciones.length>0&&asignaciones.every(a=>a.rol==='aliada');
  const aliadaPuede=p=>esAliada&&asignaciones.some(a=>a.rol==='aliada'&&(a.permisos_aliada||[]).includes(p));
@@ -5973,13 +6145,15 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   const tarjetas=(lista,padre)=>{const g=nodo('div','','vv-tab-proyectos',padre);for(const x of lista){
    const ab=tareas.filter(t=>t.proyecto_id===x.id&&['pendiente','aceptada','en_curso'].includes(t.estado)).length,bl=tareas.filter(t=>t.proyecto_id===x.id&&t.estado==='bloqueada').length;
    const prox=actividades.filter(a=>a.proyecto_id===x.id&&a.fecha_inicio&&a.fecha_inicio>=vvTabIso(new Date())&&!['cancelada','completada'].includes(a.estado)).sort((a,b)=>a.fecha_inicio.localeCompare(b.fecha_inicio))[0];
-   const b=nodo('button','','vv-tab-proyecto-tarjeta',g);b.type='button';b.onclick=()=>{estado.proyectoAbierto=x.id;estado.pestanaProyecto='avance';pintar()};
+   const b=nodo('button','','vv-tab-proyecto-tarjeta',g);b.type='button';b.onclick=()=>{estado.proyectoAbierto=x.id;estado.pestanaProyecto=archivos31.has(x.id)?'memoria':'avance';pintar()};
    const cab=nodo('span','','vv-tab-proyecto-cab',b);const punto=nodo('span','','vv-tab-punto',cab);punto.style.background=colorDe(x.id);nodo('strong',x.nombre,null,cab);
    if(coordinaProyecto(x.id))nodo('span','Coordinas','vv-tab-etiqueta',b);
    nodo('span',(ab===1?'1 tarea abierta':ab+' tareas abiertas')+(bl?' · '+bl+(bl===1?' bloqueada':' bloqueadas'):''),'vv-tab-gris',b);
    nodo('span',prox?'Próxima: '+prox.titulo+' · '+fechaCorta(prox.fecha_inicio):'Sin actividades próximas','vv-tab-gris',b);
   }};
-  if(propios.length)tarjetas(propios,contenido);else nodo('p','Todavía no participas en ningún proyecto.','vv-tab-vacio',contenido);
+  const activos=propios.filter(p=>!archivos31.has(p.id)),cerrados=propios.filter(p=>archivos31.has(p.id))
+  if(activos.length)tarjetas(activos,contenido);else nodo('p','No tienes proyectos abiertos.','vv-tab-vacio',contenido)
+  if(cerrados.length){const caja=nodo('details','','archivo31',contenido);caja.open=!!opciones.archivo;nodo('summary','Proyectos cerrados · '+cerrados.length,null,caja);tarjetas(cerrados,caja)}
   if(!esAliada||aliadaPuede('biblioteca')){
    const extra=nodo('div','','vv-tab-proyectos vv-tab-proyectos-extra',contenido);
    const acceso=(texto,ayuda,id,cont)=>{const b=nodo('button','','vv-tab-proyecto-tarjeta vv-tab-proyecto-acceso',extra);b.type='button';const c=nodo('span','','vv-tab-proyecto-cab',b);nodo('strong',texto,null,c);if(cont){const n=nodo('span',String(cont),'vv-tab-contador',c);n.setAttribute('aria-label',cont+' solicitudes por revisar')}nodo('span',ayuda,'vv-tab-gris',b);b.onclick=()=>{estado.proyectoAbierto=id;pintar()}};
@@ -6169,16 +6343,18 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
 
  async function abrirProyecto(p){
   volver();
-  crearActividad.hidden=crearTarea.hidden=!puedeGestionar(p.id);titulo.textContent=p.nombre;
-  const pestanas=[['avance','Avance'],...(puedeGestionar(p.id)?[['cuidados','Equipo y cuidados']]:[]),...(coordinaProyecto(p.id)?[['adminweb','Administración']]:[]),['inventario','Inventario'],['enlaces','Carpetas y calendario'],['documentos','Documentos']]
+  crearActividad.hidden=crearTarea.hidden=archivos31.has(p.id)||!puedeGestionar(p.id);titulo.textContent=p.nombre;
+  const pestanas=[['avance','Avance'],...(puedeGestionar(p.id)?[['cuidados','Equipo y cuidados']]:[]),...(coordinaProyecto(p.id)?[['adminweb','Administración']]:[]),['memoria','Cierre y memoria'],...(!archivos31.has(p.id)?[['inventario','Inventario']]:[]),['enlaces','Carpetas y calendario'],['documentos','Documentos']]
    .filter(([id])=>!esAliada||id==='avance'||(id==='enlaces'&&(aliadaPuede('enlaces')||aliadaPuede('calendario')))||(id==='documentos'&&aliadaPuede('documentos')));
   if(!pestanas.some(x=>x[0]===estado.pestanaProyecto))estado.pestanaProyecto='avance';
   const fila=nodo('div','','vv-tab-subvistas',contenido);fila.setAttribute('role','tablist');fila.setAttribute('aria-label','Secciones de '+p.nombre);
   for(const [id,t] of pestanas){const b=nodo('button',t,'vv-tab-subvista',fila);b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(id===estado.pestanaProyecto));b.onclick=()=>{estado.pestanaProyecto=id;pintar()}}
+  if(archivos31.has(p.id))nodo('p','Proyecto cerrado · Consulta su historia en Cierre y memoria.','vv-tab-gris',contenido)
   estado.dentroProyecto=p.id;
   try{
    if(estado.pestanaProyecto==='cuidados'&&puedeGestionar(p.id))equipo(p.id);
    else if(estado.pestanaProyecto==='adminweb'&&coordinaProyecto(p.id))administrarProyecto(p);
+   else if(estado.pestanaProyecto==='memoria')memoria31(p)
    else if(estado.pestanaProyecto==='inventario')await inventario(p)
    else if(estado.pestanaProyecto==='enlaces')await enlaces();
    else if(estado.pestanaProyecto==='documentos'){estado.docTab='registro';await documentos()}
@@ -6187,7 +6363,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   titulo.textContent=p.nombre;
  }
  function avance(p){
-  if(coordinaProyecto(p.id))bienvenida(p)
+  if(!archivos31.has(p.id)&&coordinaProyecto(p.id))bienvenida(p)
   accionesWeb(p,contenido);
   const hoy=vvTabIso(new Date()),hace7=vvTabIso(vvTabSumar(new Date(),-7)),en14=vvTabIso(vvTabSumar(new Date(),14));
   const ts=tareas.filter(t=>t.proyecto_id===p.id);
@@ -6271,7 +6447,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
  }
 
  // ── Pintar ──
- function disponible(id){return !(id==='equipo'&&!gestionables().length)&&!(id==='mio'&&!persona)&&!(esAliada&&!vistasAliada.has(id))}
+ function disponible(id){return (id!=='colectivo'||general31)&&!(id==='equipo'&&!gestionables().length)&&!(id==='mio'&&!persona)&&!(esAliada&&!vistasAliada.has(id))}
  function pintar(){
   vvNav30.tablero(estado,app)
   menu.replaceChildren();
@@ -6291,6 +6467,8 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   subvistas.replaceChildren();subvistas.hidden=!(grupoActual&&grupoActual.length>1);
   if(!subvistas.hidden)for(const id of grupoActual){const s=nodo('button',vvTabSubNombre[id]||datosVista(id)[2],'vv-tab-subvista',subvistas);s.type='button';s.setAttribute('role','tab');s.setAttribute('aria-selected',String(id===estado.vista));s.onclick=()=>{estado.vista=id;pintar()}}
   crearActividad.hidden=crearTarea.hidden=!gestionables().length;
+  if(estado.vista==='colectivo'){crearActividad.hidden=true;crearTarea.hidden=!general31}
+  mioCaja.checked=estado.soloMio
   navFechas.replaceChildren();
   const conFechas=['semana','mes','gantt','disponibilidad'].includes(estado.vista);
   if(conFechas){
@@ -6301,7 +6479,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
    boton(navFechas,'›',()=>mover(1)).setAttribute('aria-label','Siguiente');
   }
   contenido.replaceChildren();contenido.dataset.vista=estado.vista;
-  ({mio,resumen,semana,mes,tablero,lista,gantt,disponibilidad,misproyectos,equipo,inventario:()=>inventario(),mapa:()=>{titulo.textContent='Cartografía';return vvTabMapa({client,nodo,boton,ventana,campo,elegir,aviso,contenido,estado,pintar,yo:real?.user?.id})}})[estado.vista]();
+  ({colectivo,mio,resumen,semana,mes,tablero,lista,gantt,disponibilidad,misproyectos,equipo,inventario:()=>inventario(),mapa:()=>{titulo.textContent='Cartografía';return vvTabMapa({client,nodo,boton,ventana,campo,elegir,aviso,contenido,estado,pintar,yo:real?.user?.id})}})[estado.vista]();
  }
  const chip=(padre,item,tipo)=>{
   const c=nodo('button','','vv-tab-chip vv-tab-chip-'+tipo,padre);c.type='button';c.style.setProperty('--c',colorDe(item.proyecto_id));
@@ -6386,6 +6564,13 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
  // Cambiar el estado de una tarea: gestión lo cambia directo; quien la tiene asignada reporta su avance.
  async function cambiarEstado(t,nuevo,comentario=''){
   if(t.estado===nuevo)return;
+  if(t.colectivo){
+   if(!general31&&nuevo==='pendiente')nuevo='aceptada'
+   const r=await client.from('vv_tareas_colectivo').update({estado:nuevo}).eq('id',t.id).eq('actualizado',t.actualizado).select('estado,actualizado').single()
+   if(r.error||!r.data)throw Error('No se pudo actualizar la tarea. Recarga el tablero y revisa el estado.')
+   Object.assign(t,r.data)
+   if(t.estado==='completada')celebrar(t);else aviso('Estado actualizado · '+vvTabEstadosTarea[t.estado]);return
+  }
   if(puedeGestionar(t.proyecto_id)){
    const {error}=await client.from('vv_tareas_proyecto').update({estado:nuevo}).eq('id',t.id);if(error)throw error;t.estado=nuevo;
   }else if(persona&&t.asignado_a===persona.id){
@@ -6503,6 +6688,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
    const pu=nodo('span','','vv-tab-punto',b);pu.style.background=colorDe(t.proyecto_id);
    const tx=nodo('span','','',b);nodo('strong',t.titulo,null,tx);
    nodo('small',[vvTabEnergia[t.energia]?.[0],t.fecha_limite?'vence '+vvTabCorta(vvTabFecha(t.fecha_limite)):'',(t.pasos||[]).length?t.pasos.filter(x=>x.hecho).length+'/'+t.pasos.length+' pasos':''].filter(Boolean).join(' · '),null,tx);
+   if(t.colectivo)nodo('small',nombreProyecto(t.proyecto_id),null,tx)
    if(t.fecha_limite&&vvTabFecha(t.fecha_limite)<hoy)nodo('em','Atrasada','vv-tab-atrasada',b);
   });
   if(abiertas.length>3)nodo('p','Y '+(abiertas.length-3)+' más en «Tablero». Una cosa a la vez.','vv-tab-gris',hoyCaja);
@@ -6759,15 +6945,16 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
    nodo('p',[vvTabEstadosTarea[x.estado],'prioridad '+vvTabPrioridad[x.prioridad].toLowerCase(),x.fecha_limite?'vence '+vvTabCorta(vvTabFecha(x.fecha_limite)):'',personas.get(x.asignado_a)||'sin asignar'].filter(Boolean).join(' · '),'vv-tab-gris',d);
    if(act)nodo('p','Actividad: '+act.titulo,null,d);
    if(x.descripcion)nodo('p',x.descripcion,null,d);
+   if(x.colectivo){nodo('p',ver31,'vv-tab-gris',d);enlace31(d,x.enlace)}
    cuidadosDe(d,x);pintarPasos(d,x);calendarioDe(d,x,'tarea');
    if(mia&&x.estado!=='completada')boton(nodo('div','','vv-tab-acciones',d),'🎯 Modo enfoque',()=>{d.close();enfoque(x)});
    if(gest||mia){
     nodo('h3',gest?'Cambiar estado':'Reportar avance',null,d);
     const opc=gest?Object.entries(vvTabEstadosTarea):[['aceptada','Aceptada'],['en_curso','En curso'],['bloqueada','Bloqueada'],['completada','Completada']];
-    const s=elegir(d,'Estado',opc,x.estado);const com=mia?campo(d,'Comentario (opcional)','textarea'):null;
+    const s=elegir(d,'Estado',opc,x.estado);const com=mia&&!x.colectivo?campo(d,'Comentario (opcional)','textarea'):null;
     const acc=nodo('div','','vv-tab-acciones',d);
     boton(acc,'💾 Guardar',async()=>{await cambiarEstado(x,s.value,com?.value.trim()||'');d.close();pintar()},'vv-tab-primario');
-    if(gest)boton(acc,'✎ Editar tarea',()=>{d.close();formularioTarea(x)});
+    if(gest)boton(acc,'✎ Editar tarea',()=>{d.close();x.colectivo?formCG31(x):formularioTarea(x)});
    }
   }
  }
@@ -7312,9 +7499,10 @@ function vvAccesoInicio(){
  }
  if(vvAccesoPersona){const personal=opcion(grid,'mis-tareas','Tareas asignadas a mí','Consulta tus pendientes, fechas y avances.',()=>vvTablero('mio',{soloMio:true}));
   const cuenta30=add(personal.querySelector('.titulo30'),'small','','rol30');cuenta30.hidden=true
-  vvAccesoCliente().from('vv_tareas_proyecto').select('id',{count:'exact',head:true}).eq('asignado_a',vvAccesoPersona.id).in('estado',['pendiente','aceptada','en_curso','bloqueada']).then(r=>{if(personal.isConnected&&Number.isInteger(r.count)&&!r.error){cuenta30.hidden=false;cuenta30.textContent=r.count===1?'1 pendiente':r.count+' pendientes'}}).catch(()=>{})
+  Promise.all(['vv_tareas_proyecto','vv_tareas_colectivo'].map(tabla=>vvAccesoCliente().from(tabla).select('id',{count:'exact',head:true}).eq('asignado_a',vvAccesoPersona.id).in('estado',['pendiente','aceptada','en_curso','bloqueada']))).then(rs=>{if(personal.isConnected&&rs.every(r=>!r.error&&Number.isInteger(r.count))){const n=rs[0].count+rs[1].count;cuenta30.hidden=false;cuenta30.textContent=n===1?'1 pendiente':n+' pendientes'}}).catch(()=>{})
  }
  if(['admin','general','proyecto'].includes(rol))opcion(grid,'tablero','Tablero de actividades y tareas del equipo','Organiza el calendario y reparte el trabajo por proyecto.',()=>vvTablero('resumen'))
+ if(vvAccesoPersona?.es_coordinacion_general||rol==='general')opcion(grid,'colectivo','Coordinación general','Volcán Vivo · Convocatorias y tareas por área del colectivo.',()=>vvTablero('colectivo'),'Coordinación').classList.add('cgInicio31')
  if(vvAccesoPersona||rol==='admin')opcion(recursos,'inventario','Inventario común','Consulta fechas, solicita materiales y revisa préstamos.',()=>vvTablero('inventario'))
  if(['admin','general'].includes(rol))opcion(recursos,'perfiles','Perfiles del equipo','Revisa las semblanzas y su visibilidad en el sitio.',vvPerfilesEquipo,'Coordinación')
  if(rol==='admin')opcion(recursos,'permisos','Equipo y permisos','Registra integrantes, asigna roles y administra accesos.',()=>vvAccesoAbrir('Equipo y permisos',vvEquipoAdmin),'Administración')
@@ -7371,6 +7559,7 @@ function vvAccesoInicio(){
  const equipos=add(s,'div','','vv-acceso-equipos');
  for(const [id,p] of lista){
   const card=add(equipos,'button','','vv-acceso-equipo');card.type='button';
+  card.dataset.id31=id
   const slug=vvAccesoEquipos.find(a=>a.proyecto_id===id)?.proyecto?.slug||vvAccesoProyectos.find(a=>a.proyecto_id===id)?.proyecto?.slug||'';
   card.dataset.proyecto=slug;card.onclick=()=>vvNav30.abrir('proyecto',()=>vvTablero('misproyectos',{proyecto:id}));
   add(card,'h3',p.nombre);
@@ -7381,6 +7570,13 @@ function vvAccesoInicio(){
    const fila=add(card,'p','','vv-acceso-fila');add(fila,'strong',vvAccesoRolProyecto[r]+': ');add(fila,'span',p.roles[r].sort((x,y)=>x.localeCompare(y,'es')).join(', '));
   }
  }
+ vvAccesoCliente().from('vv_cierres_proyecto').select('proyecto_id').eq('reabrir',false).then(r=>{
+  if(!equipos.isConnected||r.error||!r.data?.length)return
+  const cerrados=new Set(r.data.map(x=>x.proyecto_id))
+  let n=0
+  for(const card of [...equipos.children])if(cerrados.has(card.dataset.id31)){card.remove();n++}
+  if(n){const b=add(s,'button','Ver proyectos cerrados · '+n,'soft');b.type='button';b.onclick=()=>vvNav30.abrir('proyectos',()=>vvTablero('misproyectos',{archivo:true}))}
+ }).catch(()=>{})
 }
 const vvAccesoFecha=d=>d?new Date(d+'T12:00:00').toLocaleDateString('es-MX',{day:'2-digit',month:'2-digit',year:'numeric'}):''
 async function vvAccesoProyecto(id,nombre,slug){

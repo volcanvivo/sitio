@@ -147,6 +147,17 @@ section.vvb.vvb-papel{background-color:var(--vvb-papel)!important}
 .vvb-persona .vvb-persona-pron{margin-top:2px;font-size:13px;opacity:.75}
 .vvb-persona .vvb-persona-rol{display:inline-block;padding:3px 12px;border-radius:99px;background:var(--vvb-azul);font-size:13px;font-weight:700}
 
+/* Carrusel de imágenes: se desliza con el dedo, con el trackpad o con las flechas. */
+.vvb-carrusel{position:relative;margin:24px 0}
+.vvb-carrusel-pista{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:4px 0 10px;scrollbar-width:thin}
+.vvb-carrusel-foto{flex:0 0 min(86%,640px);margin:0;scroll-snap-align:center}
+.vvb-carrusel-foto img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:24px}
+.vvb-carrusel-foto figcaption{margin-top:8px;font-size:15px;line-height:1.4}
+.vvb-carrusel-flecha{position:absolute;top:calc(50% - 40px);z-index:2;width:46px;height:46px;border:0;border-radius:50%;background:#fff;color:var(--vvb-tinta,#2b2552);box-shadow:0 6px 18px rgba(43,37,82,.18);font:700 28px/1 Inter,sans-serif;cursor:pointer}
+.vvb-carrusel-flecha:focus-visible{outline:3px solid #2b2552;outline-offset:2px}
+.vvb-ant{left:8px}.vvb-sig{right:8px}
+@media (prefers-reduced-motion:reduce){.vvb-carrusel-pista{scroll-behavior:auto}}
+
 *{box-sizing:border-box}
 body{margin:0;background:#f5f1e8;color:#182430;font:400 18px/1.42 Inter,Arial,sans-serif}
 a{color:inherit;text-decoration:none}
@@ -1678,6 +1689,7 @@ function vvGuardarPublicado(fila){
 // Cada ruta usa su propio CSS publicado; al cambiar de página se quita el anterior.
 function vvEstiloPublicado(pub){
  let s=document.getElementById('vv-publicado-css')
+ if(!document.getElementById('vv-anclas')){const a=document.createElement('style');a.id='vv-anclas';a.textContent=':where(:has(> [data-vv-ancla])){position:relative}';document.head.append(a)}
  if(!s){s=document.createElement('style');s.id='vv-publicado-css';document.head.append(s)}
  s.textContent=pub?pub.css:''
 }
@@ -1763,6 +1775,14 @@ vvCargaPublicado.finally(()=>{
  document.documentElement.classList.remove('vv-esperando')
  const pub=vvPublicado[key+'|'+vvVersionActual()]
  if(typeof show==='function')show()
+})
+
+// Flechas de los carruseles: mueven una foto a la vez.
+document.addEventListener('click',e=>{
+ const b=e.target.closest&&e.target.closest('.vvb-carrusel-flecha');if(!b)return
+ const pista=b.closest('.vvb-carrusel')?.querySelector('.vvb-carrusel-pista');if(!pista)return
+ e.preventDefault();const paso=(pista.firstElementChild?.getBoundingClientRect().width||pista.clientWidth)+16
+ pista.scrollBy({left:b.classList.contains('vvb-ant')?-paso:paso,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})
 })
 // Qué páginas muestra el sitio.
 // El menú se elige desde el editor («☰ Menú del sitio») y se guarda en Supabase. Si no llega,

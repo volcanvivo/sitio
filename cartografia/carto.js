@@ -21,7 +21,7 @@ const ICONOS={voces:'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z',vv:'
 
 // listo:false = la capa está diseñada pero sus datos aún no se preparan; se ve desactivada con su fuente.
 const GRUPOS=[
- {id:'voces',nombre:'Lo que cuentan las personas',resumen:'Lugares, problemáticas y acciones, por tema',c:'#cfe3a8',t:'#27500a',abierto:true,temas:true,capas:[
+ {id:'voces',nombre:'Mapeo colectivo',resumen:'Lugares, problemáticas y acciones, por tema',c:'#cfe3a8',t:'#27500a',abierto:true,temas:true,capas:[
   {id:'lugar',nombre:'Lugares que cuidamos',color:'#4f7a4a',fuente:'Talleres, lona y mapeo virtual',listo:true,on:true},
   {id:'problematica',nombre:'Problemáticas',color:'#d0603f',fuente:'Talleres, lona y mapeo virtual',listo:true,on:true},
   {id:'accion',nombre:'Acciones y propuestas',color:'#7a68c4',fuente:'Talleres, lona y mapeo virtual',listo:true,on:true}]},
@@ -32,16 +32,23 @@ const GRUPOS=[
   {id:'arboles',nombre:'Árboles y manglar',color:'#3f7a4f',fuente:'ESA WorldCover 2021 · CC BY 4.0',listo:true,tipo:'imagen',archivo:'arboles.webp',opacidad:.8},
   {id:'cobertura',nombre:'Cobertura del suelo',color:'#c9a227',fuente:'ESA WorldCover 2021 · CC BY 4.0',listo:true,tipo:'imagen',archivo:'cobertura.webp',opacidad:.75,nota:'Verde oscuro: árboles · verde claro: matorral · amarillo: pastizal · naranja: cultivos · rojo: urbano · morado: manglar · azul: agua'},
   {id:'anp',nombre:'Áreas protegidas federales',color:'#a0447a',fuente:'CONANP · geometría simplificada',listo:true,tipo:'zonas',archivo:'anp.geojson'},
+  {id:'rios',nombre:'Ríos y arroyos principales',color:'#2f7fc0',fuente:'INEGI, Red Hidrográfica 1:250 000, vía IDEFOR-CONAFOR',listo:true,tipo:'lineas',archivo:'rios.geojson',nota:'Escala 1:250 000: muestra los cauces principales, no todos los arroyos.'},
+  {id:'advc',nombre:'Áreas voluntarias de conservación (ADVC)',color:'#5c8a3a',fuente:'CONANP vía IDEFOR: sin ADVC registradas en Colima (corte abril 2022)'},
   {id:'manglar',nombre:'Manglares detallados',color:'#2f8a80',fuente:'CONABIO · por confirmar'}]},
  {id:'perd',nombre:'Lo que se está perdiendo',resumen:'Pérdida de bosque, incendios y costa',c:'#f2a98e',t:'#4a1b0c',capas:[
   {id:'perdida',nombre:'Pérdida de cobertura arbórea',color:'#d9542c',fuente:'Global Forest Watch · por confirmar'},
-  {id:'incendios',nombre:'Incendios',color:'#b4400c',fuente:'NASA FIRMS · por confirmar'},
+  {id:'incendios',nombre:'Incendios forestales 2024 y 2025',color:'#b4400c',fuente:'CONAFOR, polígonos de incendios forestales, vía IDEFOR',listo:true,tipo:'puntos',archivo:'incendios.geojson',nota:'Cada círculo es un incendio registrado; el tamaño indica las hectáreas afectadas. Oscuro: 2024 · claro: 2025.'},
   {id:'bajas',nombre:'Zonas bajas de la costa (hasta 20 m)',color:'#5b4fc4',fuente:'Relieve de AWS Terrain Tiles · no indica riesgo de inundación',listo:true,tipo:'imagen',archivo:'zonas-bajas.webp',opacidad:.85}]},
  {id:'cont',nombre:'Contaminación',resumen:'Fuentes registradas y denuncias',c:'#f4cf6e',t:'#412402',capas:[
   {id:'retc',nombre:'Fuentes registradas de contaminantes',color:'#8a5a2b',fuente:'RETC, SEMARNAT · por confirmar'},
   {id:'denuncias',nombre:'Denuncias del mapeo',color:'#d0603f',fuente:'Problemáticas del tema Residuos',listo:true},
   {id:'aire',nombre:'Calidad del aire',color:'#8f8f8f',fuente:'Sin monitoreo local publicado'}]},
- {id:'clima',nombre:'El clima que viene',resumen:'Nivel del mar, sequía y emisiones',c:'#a9c8ec',t:'#042c53',capas:[
+ {id:'clima',nombre:'El clima que viene',resumen:'Vulnerabilidad, temperatura y nivel del mar',c:'#a9c8ec',t:'#042c53',capas:[
+  {id:'v-inundacion',nombre:'Vulnerabilidad por inundaciones',color:'#3e6fb3',fuente:'INECC, Atlas Nacional de Vulnerabilidad al Cambio Climático',listo:true,tipo:'clases',campo:'inundacion',archivo:'vulnerabilidad.geojson',unica:'vul',nota:'Vulnerabilidad de los asentamientos humanos por municipio. No marca zonas que se inundan.'},
+  {id:'v-deslaves',nombre:'Vulnerabilidad por deslaves',color:'#8a5a2b',fuente:'INECC, Atlas Nacional de Vulnerabilidad al Cambio Climático',listo:true,tipo:'clases',campo:'deslaves',archivo:'vulnerabilidad.geojson',unica:'vul',nota:'Vulnerabilidad de los asentamientos humanos por municipio.'},
+  {id:'v-dengue',nombre:'Vulnerabilidad de la población al dengue',color:'#b4400c',fuente:'INECC, Atlas Nacional de Vulnerabilidad al Cambio Climático',listo:true,tipo:'clases',campo:'dengue',archivo:'vulnerabilidad.geojson',unica:'vul',nota:'Ante el aumento de la distribución potencial del dengue, por municipio.'},
+  {id:'temperatura',nombre:'Temperatura media y cambio proyectado',color:'#d9542c',fuente:'WorldClim o CONABIO · por preparar'},
+  {id:'zonas-inundables',nombre:'Zonas inundables',color:'#2f7fc0',fuente:'CENAPRED, Atlas Nacional de Riesgos · por confirmar'},
   {id:'mar',nombre:'Nivel del mar 2050 · 2100',color:'#3e6fb3',fuente:'IPCC AR6 · por preparar'},
   {id:'sequia',nombre:'Sequía histórica',color:'#c28e00',fuente:'Monitor de Sequía · por confirmar'},
   {id:'emisiones',nombre:'Emisiones por fuente',color:'#6c5a4a',fuente:'Por definir'}]},
@@ -142,15 +149,30 @@ async function capaDeDatos(c){
   if(c.tipo==='imagen'){mapa.addSource(id,{type:'image',url:'./datos/'+c.archivo,coordinates:RECTANGULO});mapa.addLayer({id,type:'raster',source:id,paint:{'raster-opacity':c.opacidad??.8,'raster-resampling':'nearest'}},debajo)}
   else{
    const datos=await fetch('./datos/'+c.archivo).then(r=>r.json());mapa.addSource(id,{type:'geojson',data:datos});
-   mapa.addLayer({id,type:'fill',source:id,paint:{'fill-color':c.color,'fill-opacity':.35}},debajo);
-   mapa.addLayer({id:id+'-borde',type:'line',source:id,paint:{'line-color':c.color,'line-width':2}},debajo);
-   mapa.on('click',id,e=>{new maplibregl.Popup({offset:6}).setLngLat(e.lngLat).setDOMContent(nodo('div',{class:'vv-globo'},nodo('strong',{},e.features[0].properties.nombre),nodo('small',{},c.nombre+' · '+c.fuente))).addTo(mapa)});
+   const globo=(e,...lineas)=>new maplibregl.Popup({offset:6}).setLngLat(e.lngLat).setDOMContent(nodo('div',{class:'vv-globo'},...lineas,nodo('small',{},'Fuente: '+c.fuente))).addTo(mapa);
+   if(c.tipo==='lineas'){
+    mapa.addLayer({id,type:'line',source:id,layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':c.color,'line-opacity':.85,'line-width':['interpolate',['linear'],['zoom'],8,['match',['get','orden'],5,1.8,4,1.3,.7],12,['match',['get','orden'],5,4,4,3,1.6]]}},debajo);
+    mapa.on('click',id,e=>{const p=e.features[0].properties;if(p.nombre)globo(e,nodo('strong',{},p.nombre))});
+   }else if(c.tipo==='puntos'){
+    mapa.addLayer({id,type:'circle',source:id,paint:{'circle-color':['match',['get','anio'],2025,'#e0632a','#9b2f0a'],'circle-opacity':.7,'circle-stroke-color':'#fff','circle-stroke-width':1,'circle-radius':['interpolate',['linear'],['sqrt',['get','ha']],0,3,10,7,52,20]}});
+    mapa.on('click',id,e=>{const p=e.features[0].properties;globo(e,nodo('strong',{},'Incendio forestal · '+p.fecha),nodo('span',{},p.municipio+' · '+p.ha+' ha'),nodo('span',{},'Vegetación: '+p.vegetacion),nodo('span',{},'Causa registrada: '+p.causa))});
+   }else if(c.tipo==='clases'){
+    const COL=['match',['get',c.campo],'Muy bajo','#f3ecc9','Bajo','#f2d58a','Medio','#eba25a','Alto','#d7603a','Muy alto','#9b2f2a','#cccccc'];
+    mapa.addLayer({id,type:'fill',source:id,paint:{'fill-color':COL,'fill-opacity':.7}},debajo);
+    mapa.on('click',id,e=>{const p=e.features[0].properties;globo(e,nodo('strong',{},p.nombre),nodo('span',{},c.nombre+': '+p[c.campo]),nodo('span',{},'Escenario 2041–2060 (SSP2-4.5): '+p[c.campo+'_2050']))});
+   }else{
+    mapa.addLayer({id,type:'fill',source:id,paint:{'fill-color':c.color,'fill-opacity':.35}},debajo);
+    mapa.addLayer({id:id+'-borde',type:'line',source:id,paint:{'line-color':c.color,'line-width':2}},debajo);
+    mapa.on('click',id,e=>globo(e,nodo('strong',{},e.features[0].properties.nombre)));
+   }
   }
  }
  for(const l of [id,id+'-borde'])if(mapa.getLayer(l))mapa.setLayoutProperty(l,'visibility',c.on?'visible':'none');
 }
 async function cambiar(c){
  c.on=!c.on;
+ // Las capas de vulnerabilidad se tapan entre sí: solo una a la vez.
+ if(c.on&&c.unica)for(const o of GRUPOS.flatMap(g=>g.capas))if(o!==c&&o.unica===c.unica&&o.on){o.on=false;await capaDeDatos(o)}
  if(c.tipo)await capaDeDatos(c);
  else if(c.id==='municipios')for(const l of ['municipios-relleno','municipios-borde'])mapa.setLayoutProperty(l,'visibility',c.on?'visible':'none');
  else{await cargarAportes();filtroAportes()}
@@ -158,7 +180,9 @@ async function cambiar(c){
 }
 function pintarLeyenda(){
  const l=$('vv-leyenda');const on=GRUPOS.flatMap(g=>g.capas).filter(c=>c.on&&c.id!=='municipios');
- l.replaceChildren(...on.map(c=>nodo('span',{},nodo('span',{class:'vv-punto',style:'background:'+c.color}),c.nombre)));
+ l.replaceChildren(...on.filter(c=>c.tipo!=='clases').map(c=>nodo('span',{},nodo('span',{class:'vv-punto',style:'background:'+c.color}),c.nombre)));
+ const vul=on.find(c=>c.tipo==='clases');
+ if(vul)l.append(nodo('span',{},vul.nombre+':'),...[['Muy bajo','#f3ecc9'],['Bajo','#f2d58a'],['Medio','#eba25a'],['Alto','#d7603a'],['Muy alto','#9b2f2a']].map(([t,col])=>nodo('span',{},nodo('span',{class:'vv-punto',style:'background:'+col}),t)));
  if(on.some(c=>['lugar','problematica','accion','denuncias'].includes(c.id)))l.append(nodo('span',{},nodo('span',{class:'vv-punto',style:'background:rgba(208,96,63,.25);width:22px;height:22px'}),'Ubicación aproximada'));
 }
 const plegar=document.querySelector('.vv-panel-plegar');

@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><meta name="vv-version" content="3fa2b157e22b"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="googlebot" content="noindex,nofollow"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#26215c"><link rel="apple-touch-icon" href="icono-180.png"><link rel="icon" type="image/png" href="icono-192.png"><title>Mi espacio · Volcán Vivo</title>
+<!doctype html><html lang="es"><meta name="vv-version" content="2e1d4b635555"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="googlebot" content="noindex,nofollow"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#26215c"><link rel="apple-touch-icon" href="icono-180.png"><link rel="icon" type="image/png" href="icono-192.png"><title>Mi espacio · Volcán Vivo</title>
 <style>/* Tipografías libres (licencia SIL OFL 1.1, vía Fontsource) para el editor visual y las páginas publicadas.
    Solo caracteres latinos (incluye acentos, ñ, ¿ y ¡). El navegador las descarga únicamente si una página las usa. */
 @font-face{font-family:'Montserrat';src:url(assets/e66bcd2761ab6924.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
@@ -1680,6 +1680,24 @@ body.vv-acceso #screen .trabajo30 .vv-acceso-opcion.cgInicio31{background:#ffdda
 #vv-tablero .cg31 .vv-tab-dos{align-items:center}
 #vv-tablero .areas31 button{min-height:44px}
 #vv-tablero .cg31 .vv-web27{margin-top:12px}
+
+#vv-tablero .panel32{background:#efe9ff;color:#302657;border-radius:20px;padding:16px 20px;margin:12px 0;overflow-wrap:anywhere}
+#vv-tablero .panel32 summary{font-weight:700;cursor:pointer;min-height:36px;padding-top:8px}
+#vv-tablero .panel32 p{white-space:pre-wrap;margin:8px 0}
+#vv-tablero .etapas32{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0}
+#vv-tablero .etapas32 button{font-size:15px;min-height:44px;padding:8px 12px}
+#vv-tablero .etapas32 button[aria-pressed=true]{background:#342b65;color:white}
+#vv-tablero .fila31.post32{grid-template-columns:145px minmax(0,1fr) minmax(170px,26%)}
+#vv-tablero .post32 .fase32{font-size:16px;font-weight:700;padding:9px 12px;background:#efe8fe;border-radius:15px}
+#vv-tablero .post32 .fase32 small{font-weight:400}
+#vv-tablero .post32 .fase32.aprobada{background:#d6ecae}
+#vv-tablero .post32 .fase32.espera{background:#ffe8ac}
+#vv-tablero .post32 .fase32.convertida{background:#cde2f6}
+#vv-tablero .post32 .fase32.no_seleccionada{background:#eee9e3}
+#vv-tablero .vv-tab-ventana>.vv-tab-primario{border-radius:25px;padding:10px 15px;min-height:44px}
+#vv-tablero .campos32{display:grid;gap:10px}
+#vv-tablero .campos32[hidden]{display:none!important}
+@media(max-width:740px){#vv-tablero .fila31.post32{grid-template-columns:1fr}#vv-tablero .campos32 .vv-tab-dos{grid-template-columns:minmax(0,1fr)}}
 
 </style>
 <header><b><img class=vv-logo src="assets/logo-volcan-vivo-claro.svg" alt="Volcán Vivo"><img class=vv-logo-oscuro hidden src="assets/logo-volcan-vivo-oscuro.svg" alt="Volcán Vivo"></b><div id=account></div></header>
@@ -5456,6 +5474,78 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
  function campoEnlace31(f,url){
   const u=campo(f,'Enlace de referencia (opcional)','url',url);u.maxLength=1800;u.placeholder='https://…';u.pattern='https://.+';return u
  }
+ const etapas32={preparacion:'Preparando la propuesta',enviada:'Ya aplicamos',espera:'Esperando resultados',aprobada:'Aprobada',no_seleccionada:'No seleccionada',convertida:'Convertida en proyecto'}
+ const opciones32=Object.entries(etapas32).filter(([id])=>id!=='convertida')
+ function fechas32(d,x){
+  for(const [nombre,fecha] of [['Cierre para postular',x.plazo_postulacion],['Envío',x.fecha_envio],['Resultados',x.fecha_resultado]])if(fecha)nodo('p',nombre+' · '+vvDM28(fecha),null,d)
+ }
+ function ficha32(x,d){
+  const caja=nodo('div','','panel32',d)
+  nodo('strong',etapas32[x.etapa],null,caja)
+  fechas32(caja,x)
+  if(x.descripcion)nodo('p',x.descripcion,null,d)
+  enlace31(d,x.enlace)
+  nodo('p','Responsable de la propuesta · '+(x.asignado_a?personas.get(x.asignado_a)||'Integrante':'Sin asignar'),'vv-tab-gris',d)
+  nodo('p',ver31,'vv-tab-gris',d)
+  if(x.proyecto_destino){
+   const p=proyectos.find(p=>p.id===x.proyecto_destino)
+   if(p)boton(d,'Abrir proyecto · '+p.nombre,()=>{d.close();ir32(p.id)},'vv-tab-primario')
+   else nodo('p','La propuesta ya es un proyecto. Para abrirlo necesitas acceso a su equipo.',null,d)
+   return
+  }
+  calendarioDe(d,x,'tarea')
+  if(!general31){nodo('p','Coordinación General actualiza la etapa de la propuesta.',null,d);return}
+  const acciones=nodo('div','','vv-tab-acciones',d)
+  if(x.etapa==='aprobada'&&x.estado!=='cancelada')boton(acciones,'Convertir en proyecto',()=>{d.close();convertir32(x)},'vv-tab-primario')
+  boton(acciones,'Actualizar etapa y datos',()=>{d.close();formCG31(x)},'vv-tab-subvista')
+ }
+ function ir32(id){
+  estado.vista='misproyectos';estado.proyectoAbierto=id;estado.pestanaProyecto='avance';pintar()
+ }
+ function convertir32(t){
+  const d=ventana('Convertir en proyecto'),f=nodo('form','','vv-tab-form',d)
+  nodo('p','Convocatoria aprobada · '+t.titulo,null,f)
+  const nombre=campo(f,'Nombre del proyecto','text',t.titulo)
+  nombre.minLength=3;nombre.maxLength=160;nombre.required=true
+  nodo('p','Quedarás como coordinación y recibirás las plantillas del colectivo. La ficha original conservará las fechas, la descripción, el enlace y la persona responsable.','vv-tab-gris',f)
+  nodo('p','Solo quienes ya pueden ver la postulación tendrán acceso a esa ficha. Puedes sumar personas después desde Administración. No se publicará nada.','vv-tab-gris',f)
+  const msg=nodo('p','','',f);msg.setAttribute('role','status')
+  const fila=nodo('div','','vv-tab-acciones pegado28',f)
+  const cancel=boton(fila,'Cancelar',()=>d.close(),'vv-tab-subvista')
+  const enviar=nodo('button','Crear y abrir proyecto','vv-tab-primario',fila);enviar.type='submit'
+  f.onsubmit=async e=>{
+   e.preventDefault();if(enviar.disabled)return
+   if(nombre.value.trim().length<3){msg.textContent='Escribe al menos tres caracteres.';return}
+   enviar.disabled=cancel.disabled=true;nombre.readOnly=true;msg.textContent='Preparando el proyecto…'
+   let nuevo
+   try{
+    const r=await client.rpc('vv_convertir_convocatoria',{p_id:t.id,p_version:t.actualizado,p_nombre:nombre.value.trim()})
+    if(r.error||!r.data)throw r.error||new Error()
+    nuevo=r.data
+   }catch(err){
+    enviar.disabled=cancel.disabled=false;nombre.readOnly=false
+    msg.textContent=err.code==='23505'?'Ya existe un proyecto con ese nombre. Elige otro.':err.code==='42501'?'Solo Coordinación General puede convertir una convocatoria.':err.code==='P0001'?'Actualiza el panel y revisa si cambió la aprobación.':'No se pudo confirmar la conversión. Puedes reintentar sin duplicar el proyecto.'
+    return
+   }
+   if(!app.isConnected||real!==window.__vvAccesoReal)return
+   try{
+    await vvAccesoEntrar(real.user)
+    d.close();vvNav30.abrir('proyecto',()=>vvTablero('misproyectos',{proyecto:nuevo}))
+   }catch{msg.textContent='Proyecto creado. Recarga el panel para verlo en Mis proyectos.';cancel.disabled=false;cancel.textContent='Cerrar'}
+  }
+ }
+ function origen32(p){
+  const t=tareas.find(t=>t.colectivo&&t.proyecto_destino===p.id)
+  if(!t)return
+  const box=nodo('details','','panel32',contenido)
+  nodo('summary','Convocatoria de origen · '+t.titulo,null,box)
+  nodo('p','Ficha privada de la postulación. '+ver31,'vv-tab-gris',box)
+  if(t.descripcion)nodo('p',t.descripcion,null,box)
+  fechas32(box,t);enlace31(box,t.enlace)
+  nodo('p','Responsable de la propuesta · '+(t.asignado_a?personas.get(t.asignado_a)||'Integrante':'Sin asignar'),null,box)
+ }
+
+
  function colectivo(){
   if(!general31)return
   titulo.textContent='Coordinación general'
@@ -5466,18 +5556,30 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   const todas=tareas.filter(t=>t.colectivo)
   const menu=nodo('div','','areas31',hero)
   for(const a of ['Todas',...areas31]){
-   const n=todas.filter(t=>(a==='Todas'||t.area===a)&&!['completada','cancelada'].includes(t.estado)).length
-   const b=boton(menu,a+' · '+n,()=>{estado.area31=a;pintar()},'vv-tab-subvista')
+   const n=todas.filter(t=>(a==='Todas'||t.area===a)&&(a==='Convocatorias'||!['completada','cancelada'].includes(t.estado))).length
+   const b=boton(menu,a+' · '+n,()=>{estado.area31=a;estado.etapa32='todas';estado.filtro31='abiertas';pintar()},'vv-tab-subvista')
    b.setAttribute('aria-pressed',String((estado.area31||'Todas')===a))
+  }
+  const conv=estado.area31==='Convocatorias'
+  if(conv){
+   const grupo=nodo('div','','etapas32',hero)
+   const propuestas=todas.filter(t=>t.area==='Convocatorias')
+   for(const [id,txt] of [['todas','Todas las etapas'],...Object.entries(etapas32)]){
+    const cantidad=propuestas.filter(t=>id==='todas'||t.etapa===id).length
+    const b=boton(grupo,txt+' · '+cantidad,()=>{estado.etapa32=id;pintar()},'vv-tab-subvista')
+    b.setAttribute('aria-pressed',String((estado.etapa32||'todas')===id))
+   }
   }
   const filtros=nodo('div','','vv-tab-dos',hero)
   const filtro=elegir(filtros,'Mostrar',[['abiertas','Pendientes'],['libres','Sin asignar'],['atraso','Vencidas'],['bloqueada','Bloqueadas'],['completada','Completadas'],['cancelada','Canceladas'],['todas','Todos los estados']],estado.filtro31||'abiertas')
   filtro.onchange=()=>{estado.filtro31=filtro.value;pintar()}
+  if(conv){filtro.parentElement.hidden=true;nodo('p','Elige una propuesta para actualizarla. Si ya fue aprobada, podrás crear el proyecto desde su ficha.','vv-tab-gris',filtros)}
   boton(filtros,estado.area31==='Convocatorias'?'＋ Nueva convocatoria':'＋ Tarea del colectivo',()=>formCG31(),'vv-tab-primario')
   const hoy=vvTabIso(new Date())
   const lista=tareasVisibles31().sort(ordenEnfoque)
   function tareasVisibles31(){return todas.filter(t=>{
    if(estado.area31&&estado.area31!=='Todas'&&t.area!==estado.area31||estado.soloMio&&t.asignado_a!==persona?.id||estado.buscar&&!t.titulo.toLowerCase().includes(estado.buscar))return false
+   if(conv)return !estado.etapa32||estado.etapa32==='todas'||t.etapa===estado.etapa32
    const activa=!['completada','cancelada'].includes(t.estado)
    return filtro.value==='todas'||filtro.value===t.estado||activa&&(filtro.value==='abiertas'||filtro.value==='libres'&&!t.asignado_a||filtro.value==='atraso'&&t.fecha_limite&&t.fecha_limite<hoy)
   })}
@@ -5488,6 +5590,13 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
    const info=nodo('span','','',row);nodo('strong',t.titulo,null,info)
    nodo('small',(t.asignado_a?personas.get(t.asignado_a)||'Integrante':'Sin asignar')+' · Prioridad '+vvTabPrioridad[t.prioridad].toLowerCase(),null,info)
    const fecha=nodo('span',vvTabEstadosTarea[t.estado],null,row)
+   if(t.etapa){
+    row.classList.add('post32');fecha.className='fase32 '+t.etapa;fecha.textContent=etapas32[t.etapa]
+    if(t.etapa==='aprobada')nodo('small','Convertir en proyecto →',null,fecha)
+    if(t.etapa==='convertida')nodo('small','Ver ficha →',null,fecha)
+    if(t.fecha_limite)nodo('small',(t.etapa==='preparacion'?'Cierre · ':'Resultados · ')+vvDM28(t.fecha_limite),t.fecha_limite<hoy?'err28':'',fecha)
+    continue
+   }
    const tarde=t.fecha_limite&&t.fecha_limite<hoy&&!['completada','cancelada'].includes(t.estado)
    nodo('small',t.fecha_limite?(tarde?'Venció el ':'')+vvDM28(t.fecha_limite):'Sin fecha',tarde?'err28':'',fecha)
   }
@@ -5500,7 +5609,13 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   const par=nodo('div','','vv-tab-dos',f)
   const quien=elegir(par,'Persona responsable',[['','Sin asignar'],...directorio31.map(e=>[e.id,e.nombre+(e.sinCuenta?' · Sin cuenta vinculada':'')])],t.asignado_a||'')
   if(t.asignado_a&&!quien.value)quien.append(new Option('Responsable actual',t.asignado_a,true,true))
-  const fecha=campo(par,'Fecha límite','date',t.fecha_limite)
+  const fecha=campo(par,'Fecha límite','date',t.etapa?t.plazo_postulacion:t.fecha_limite)
+  const post=nodo('div','','campos32',f)
+  const etapa=elegir(post,'Etapa de la convocatoria',opciones32,t.etapa||'preparacion')
+  const fechas=nodo('div','','vv-tab-dos',post)
+  const envio=campo(fechas,'Fecha de envío (opcional)','date',t.fecha_envio);envio.max=vvTabIso(new Date())
+  const resultado=campo(fechas,'Fecha de resultados (opcional)','date',t.fecha_resultado)
+  nodo('p','Después del envío, el calendario usará la fecha de resultados. Se conserva el cierre de la convocatoria.','vv-tab-gris',post)
   nodo('p',ver31+' Si aún no tiene cuenta vinculada, verá la tarea cuando se le dé acceso.','vv-tab-gris',f)
   const dos=nodo('div','','vv-tab-dos',f)
   const pr=elegir(dos,'Prioridad',Object.entries(vvTabPrioridad),t.prioridad||'media')
@@ -5511,18 +5626,35 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   const acc=nodo('div','','vv-tab-acciones pegado28',f)
   boton(acc,'Cancelar',()=>d.close(),'vv-tab-subvista')
   const b=nodo('button','Guardar tarea','vv-tab-primario',acc);b.type='submit'
+  const presentar32=()=>{
+   const es=area.value==='Convocatorias'
+   nombre.closest('label').firstChild.textContent=es?'Nombre de la propuesta':'Tarea'
+   desc.closest('label').firstChild.textContent=es?'Descripción de la propuesta y siguientes pasos':'Descripción y siguientes pasos'
+   post.hidden=!es
+   for(const c of [etapa,envio,resultado]){c.disabled=!es;if(c.parentElement.classList.contains('fechas28'))for(const i of c.parentElement.children)i.disabled=!es}
+   fecha.closest('label').firstChild.textContent=es?'Cierre para postular':'Fecha límite'
+   const h=d.querySelector('h2')
+   if(es)h.textContent=t.id?'Actualizar convocatoria':'Nueva convocatoria'
+   else h.textContent=t.id?'Editar tarea del colectivo':'Nueva tarea del colectivo'
+   d.setAttribute('aria-label',h.textContent)
+   b.textContent=es?'Guardar convocatoria':'Guardar tarea'
+  }
+  area.addEventListener('change',presentar32);presentar32()
   vvRecuperar28(f,'colectivo|'+(t.id||'nueva'))
   f.onsubmit=async e=>{
    e.preventDefault();if(b.disabled)return
    const datos={area:area.value,titulo:nombre.value.trim(),asignado_a:quien.value||null,fecha_limite:fecha.value||null,prioridad:pr.value,energia:en.value||null,descripcion:desc.value.trim(),enlace:enlace.value.trim()||null,duracion_min:+dur.value||null}
+   const es=datos.area==='Convocatorias'
+   if(es&&envio.value&&resultado.value&&envio.value>resultado.value){aviso('Los resultados no pueden ser anteriores al envío.');b.disabled=false;return}
+   Object.assign(datos,{etapa:es?etapa.value:null,plazo_postulacion:es?fecha.value||null:null,fecha_envio:es?envio.value||null:null,fecha_resultado:es?resultado.value||null:null})
    if(datos.asignado_a!==(t.asignado_a||null)&&!confirm('¿Guardar «'+datos.titulo+'» en '+datos.area+' · '+vvSel28(quien)+'?'+(t.id?' Volverá a Pendiente.':'')))return
    b.disabled=true
    try{
     const tabla=client.from('vv_tareas_colectivo')
     const r=await (t.id?tabla.update(datos).eq('id',t.id).eq('actualizado',t.actualizado):tabla.insert(datos)).select('id').single()
     if(r.error)throw r.error
-    d.close();estado.area31=datos.area;estado.filtro31='todas';estado.soloMio=false;estado.buscar='';buscar.value=''
-    await cargar();aviso('Tarea guardada · '+datos.area+' · '+vvSel28(quien))
+    d.close();estado.area31=datos.area;estado.etapa32='todas';estado.filtro31='todas';estado.soloMio=false;estado.buscar='';buscar.value=''
+    await cargar();aviso((es?'Convocatoria guardada · '+etapas32[datos.etapa]:'Tarea guardada · '+datos.area)+' · '+vvSel28(quien))
    }catch{aviso('No se pudo confirmar el guardado. Revisa la conexión, la persona y si alguien modificó la tarea.')}finally{b.disabled=false}
   }
  }
@@ -6363,6 +6495,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   titulo.textContent=p.nombre;
  }
  function avance(p){
+  origen32(p)
   if(!archivos31.has(p.id)&&coordinaProyecto(p.id))bienvenida(p)
   accionesWeb(p,contenido);
   const hoy=vvTabIso(new Date()),hace7=vvTabIso(vvTabSumar(new Date(),-7)),en14=vvTabIso(vvTabSumar(new Date(),14));
@@ -6564,6 +6697,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
  // Cambiar el estado de una tarea: gestión lo cambia directo; quien la tiene asignada reporta su avance.
  async function cambiarEstado(t,nuevo,comentario=''){
   if(t.estado===nuevo)return;
+  if(t.etapa&&(t.proyecto_destino||t.etapa==='no_seleccionada'||nuevo==='completada'))throw Error('Abre la convocatoria para revisar su etapa y resultado.')
   if(t.colectivo){
    if(!general31&&nuevo==='pendiente')nuevo='aceptada'
    const r=await client.from('vv_tareas_colectivo').update({estado:nuevo}).eq('id',t.id).eq('actualizado',t.actualizado).select('estado,actualizado').single()
@@ -6737,7 +6871,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   boton(reloj,'■ Parar',()=>{clearInterval(int);tiempo.textContent='25:00'});
   d.addEventListener('close',()=>clearInterval(int));
   const acc=nodo('div','','vv-tab-acciones',d);
-  if(persona&&t.asignado_a===persona.id||puedeGestionar(t.proyecto_id))boton(acc,'✓ Terminé',async()=>{await cambiarEstado(t,'completada');d.close();pintar()},'vv-tab-primario');
+  if(t.etapa)boton(acc,'Ver convocatoria',()=>{d.close();detalle(t,'tarea')});else if(persona&&t.asignado_a===persona.id||puedeGestionar(t.proyecto_id))boton(acc,'✓ Terminé',async()=>{await cambiarEstado(t,'completada');d.close();pintar()},'vv-tab-primario');
   boton(acc,'Siguiente tarea →',()=>{d.close();const sig=mias().filter(x=>x.estado!=='completada'&&x.id!==t.id).sort(ordenEnfoque)[0];if(sig)enfoque(sig)});
  }
  function pintarPasos(padre,t){
@@ -6931,6 +7065,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
  function detalle(x,tipo){
   const d=ventana(x.titulo),gest=puedeGestionar(x.proyecto_id);
   const et=nodo('span',nombreProyecto(x.proyecto_id),'vv-tab-etiqueta',d);et.style.background=colorDe(x.proyecto_id);
+  if(x.colectivo&&x.etapa){ficha32(x,d);return}
   if(tipo==='actividad'){
    const i=vvTabFecha(x.fecha_inicio),f=vvTabFecha(x.fecha_fin);
    nodo('p',(i?vvTabCorta(i):'Sin fecha')+(f&&f>i?' a '+vvTabCorta(f):'')+(x.ubicacion?' · '+x.ubicacion:'')+' · '+vvTabEstadosActividad[x.estado],'vv-tab-gris',d);

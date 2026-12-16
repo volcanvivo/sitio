@@ -68,3 +68,12 @@ button{font-family:inherit;cursor:pointer}
 .vv-calle:hover{background:#0d2c25}
 .vv-globo{display:flex;flex-direction:column;gap:6px;font-family:Inter,system-ui,sans-serif;max-width:220px}.vv-globo .vv-calle{margin-top:0}.vv-globo small{font-size:12px;color:var(--gris)}
 .maplibregl-popup-content{border-radius:16px;padding:12px 14px}
+/* Capas de contexto: separador, botón de información y ficha de fuente */
+.vv-contexto{margin:18px 2px 8px;padding-top:14px;border-top:2px dashed rgba(0,0,0,.12)}
+.vv-contexto strong{display:block;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--verde)}
+.vv-contexto p{margin:4px 0 0;font-size:13px;color:var(--gris);line-height:1.4}
+.vv-info{align-self:flex-start;margin:2px 0;padding:2px 8px;border:1px solid rgba(0,0,0,.15);border-radius:999px;background:#fff;font:inherit;font-size:12px;color:var(--verde);cursor:pointer}
+.vv-info:hover,.vv-info:focus-visible{background:var(--verde);color:#fff}
+.vv-ficha dd{margin:0 0 6px}
+.vv-fuentes{margin:14px 0 0;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--gris)}
+.vv-enlaces{display:flex;flex-wrap:wrap;gap:8px}.vv-enlaces .vv-calle{margin-top:6px}

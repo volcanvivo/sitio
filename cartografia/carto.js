@@ -3,6 +3,9 @@
 import * as maplibregl from './vendor/maplibre-gl.mjs';
 
 const SUPA='https://ivbaydrnnjqrsljzjhkd.supabase.co',CLAVE='sb_publishable_EKXVsBZuxJd3Y0pdiwnYbA_xjWe6DAb';
+// Versión de los datos: cámbiala al actualizar un archivo para que los navegadores no usen la copia vieja.
+const V='20261215b';
+const MAX_CONTEXTO=3;
 const COLIMA=[[-104.72,18.66],[-103.47,19.52]];
 const $=id=>document.getElementById(id);
 const aviso=(t,ms=5000)=>{const a=$('vv-aviso');a.textContent=t;a.hidden=!t;clearTimeout(aviso.t);if(t)aviso.t=setTimeout(()=>a.hidden=true,ms)};
@@ -20,41 +23,54 @@ const ICONOS={voces:'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z',vv:'
  cont:'M4 20V10l5 3V10l5 3V6h4v14z',clima:'M3 14c3-3 5 3 9 0s6 3 9 0M3 19c3-3 5 3 9 0s6 3 9 0M12 3v6',terr:'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z'};
 
 // listo:false = la capa está diseñada pero sus datos aún no se preparan; se ve desactivada con su fuente.
+// info = ficha de contexto: qué muestra, cómo se hizo, qué no dice y enlaces a la fuente original.
+const INECC={como:'INECC combina tres componentes por municipio: exposición (clima actual y proyectado), sensibilidad y capacidad adaptativa, calculados con datos oficiales. Es un índice modelado, no una medición en campo.',limite:'Asigna un solo nivel a todo el municipio, aunque dentro haya zonas muy distintas. La plataforma del Atlas indica que está en revisión metodológica.',fecha:'Actualización publicada en 2024; consultado en diciembre de 2026.',enlaces:[['Atlas Nacional de Vulnerabilidad al Cambio Climático (INECC)','https://atlasvulnerabilidad.inecc.gob.mx/atlas/mapa']]};
+const INECC19={...INECC,fecha:'Edición 2019; consultado en diciembre de 2026.',limite:'Asigna un solo nivel a todo el municipio y solo muestra la condición actual. La plataforma del Atlas indica que está en revisión metodológica.'};
 const GRUPOS=[
- {id:'voces',nombre:'Mapeo colectivo',resumen:'Lugares, problemáticas y acciones, por tema',c:'#cfe3a8',t:'#27500a',abierto:true,temas:true,capas:[
+ {id:'voces',nombre:'Mapeo colectivo',resumen:'Lo que las personas ubican en sus talleres: lugares, problemáticas y acciones',c:'#cfe3a8',t:'#27500a',abierto:true,temas:true,capas:[
   {id:'lugar',nombre:'Lugares que cuidamos',color:'#4f7a4a',fuente:'Talleres, lona y mapeo virtual',listo:true,on:true},
   {id:'problematica',nombre:'Problemáticas',color:'#d0603f',fuente:'Talleres, lona y mapeo virtual',listo:true,on:true},
   {id:'accion',nombre:'Acciones y propuestas',color:'#7a68c4',fuente:'Talleres, lona y mapeo virtual',listo:true,on:true}]},
  {id:'vv',nombre:'Proyectos en el territorio',resumen:'De colectivos y organizaciones',c:'#d9cff3',t:'#3c3489',capas:[
   {id:'proyectos',nombre:'Proyectos de colectivos y organizaciones',color:'#6a5bb8',fuente:'Registro de proyectos · próximamente'},
   {id:'talleres',nombre:'Talleres y actividades próximas',color:'#b58a1c',fuente:'Calendario de las organizaciones · próximamente'}]},
- {id:'nat',nombre:'Naturaleza y biodiversidad',resumen:'Árboles, manglares y áreas protegidas',c:'#9cc7c0',t:'#04342c',capas:[
-  {id:'arboles',nombre:'Árboles y manglar',color:'#3f7a4f',fuente:'ESA WorldCover 2021 · CC BY 4.0',listo:true,tipo:'imagen',archivo:'arboles.webp',opacidad:.8},
-  {id:'cobertura',nombre:'Cobertura del suelo',color:'#c9a227',fuente:'ESA WorldCover 2021 · CC BY 4.0',listo:true,tipo:'imagen',archivo:'cobertura.webp',opacidad:.75,nota:'Verde oscuro: árboles · verde claro: matorral · amarillo: pastizal · naranja: cultivos · rojo: urbano · morado: manglar · azul: agua'},
-  {id:'anp',nombre:'Áreas protegidas federales',color:'#a0447a',fuente:'CONANP · geometría simplificada',listo:true,tipo:'zonas',archivo:'anp.geojson'},
-  {id:'rios',nombre:'Ríos y arroyos principales',color:'#2f7fc0',fuente:'INEGI, Red Hidrográfica 1:250 000, vía IDEFOR-CONAFOR',listo:true,tipo:'lineas',archivo:'rios.geojson',nota:'Escala 1:250 000: muestra los cauces principales, no todos los arroyos.'},
+ {id:'nat',contexto:true,nombre:'Naturaleza y agua',resumen:'Árboles, cobertura, áreas protegidas y ríos',c:'#9cc7c0',t:'#04342c',capas:[
+  {id:'arboles',nombre:'Árboles y manglar',color:'#3f7a4f',fuente:'ESA WorldCover 2021 · CC BY 4.0',listo:true,tipo:'imagen',archivo:'arboles.webp',opacidad:.8,
+   info:{que:'Dónde hay cubierta de árboles (verde) y manglar (morado) en 2021.',como:'Clasificación automática de imágenes de satélite Sentinel-1 y Sentinel-2 hecha por la Agencia Espacial Europea, con píxeles de 10 m. Aquí se muestra simplificada a unos 150 m para que el mapa cargue rápido.',limite:'Es un solo año. No distingue bosque nativo de huertas o plantaciones, y puede confundir clases parecidas.',fecha:'2021.',enlaces:[['ESA WorldCover','https://esa-worldcover.org/']]}},
+  {id:'cobertura',nombre:'Cobertura del suelo',color:'#c9a227',fuente:'ESA WorldCover 2021 · CC BY 4.0',listo:true,tipo:'imagen',archivo:'cobertura.webp',opacidad:.75,nota:'Verde oscuro: árboles · verde claro: matorral · amarillo: pastizal · naranja: cultivos · rojo: urbano · morado: manglar · azul: agua',
+   info:{que:'Qué cubre el suelo: árboles, matorral, pastizal, cultivos, zonas urbanas, manglar y agua.',como:'Clasificación automática de imágenes de satélite Sentinel-1 y Sentinel-2, a 10 m, simplificada aquí a unos 150 m.',limite:'Es una foto de 2021, no muestra cambios en el tiempo. Las clases son generales; por ejemplo, «cultivos» no distingue milpa de monocultivo.',fecha:'2021.',enlaces:[['ESA WorldCover','https://esa-worldcover.org/']]}},
+  {id:'anp',nombre:'Áreas protegidas federales',color:'#a0447a',fuente:'CONANP · geometría simplificada',listo:true,tipo:'zonas',archivo:'anp.geojson',
+   info:{que:'Las áreas naturales protegidas federales que tocan Colima: El Jabalí, Las Huertas, Volcán Nevado de Colima, Sierra de Manantlán y Canoas.',como:'Polígonos oficiales de la CONANP, simplificados para el mapa.',limite:'No incluye áreas protegidas estatales o municipales. Los bordes son aproximados.',fecha:'Según la versión del prototipo; por actualizar con la base vigente.',enlaces:[['CONANP','https://www.gob.mx/conanp'],['Capa en IDEFOR (CONAFOR)','https://idefor.cnf.gob.mx/layers/geonode:anp_4326']]}},
+  {id:'rios',nombre:'Ríos y arroyos principales',color:'#2f7fc0',fuente:'INEGI, Red Hidrográfica 1:250 000, vía IDEFOR-CONAFOR',listo:true,tipo:'lineas',archivo:'rios.geojson',
+   info:{que:'Los cauces principales de Colima con su nombre cuando lo tienen.',como:'Red trazada por INEGI a partir de la topografía y cartografía a escala 1:250 000. Aquí se muestran los ríos de orden 3 o mayor y los que INEGI clasifica como río.',limite:'A esta escala no aparecen muchos arroyos ni canales pequeños, y el trazo puede estar corrido unos cientos de metros.',fecha:'Edición 1.0 (2010).',enlaces:[['Capa en IDEFOR (CONAFOR)','https://idefor.cnf.gob.mx/layers/geonode:red_hidrografica_250k_ll']]}},
   {id:'advc',nombre:'Áreas voluntarias de conservación (ADVC)',color:'#5c8a3a',fuente:'CONANP vía IDEFOR: sin ADVC registradas en Colima (corte abril 2022)'},
   {id:'manglar',nombre:'Manglares detallados',color:'#2f8a80',fuente:'CONABIO · por confirmar'}]},
- {id:'perd',nombre:'Lo que se está perdiendo',resumen:'Pérdida de bosque, incendios y costa',c:'#f2a98e',t:'#4a1b0c',capas:[
-  {id:'perdida',nombre:'Pérdida de cobertura arbórea',color:'#d9542c',fuente:'Global Forest Watch · por confirmar'},
-  {id:'incendios',nombre:'Incendios forestales 2024 y 2025',color:'#b4400c',fuente:'CONAFOR, polígonos de incendios forestales, vía IDEFOR',listo:true,tipo:'puntos',archivo:'incendios.geojson',nota:'Cada círculo es un incendio registrado; el tamaño indica las hectáreas afectadas. Oscuro: 2024 · claro: 2025.'},
-  {id:'bajas',nombre:'Zonas bajas de la costa (hasta 20 m)',color:'#5b4fc4',fuente:'Relieve de AWS Terrain Tiles · no indica riesgo de inundación',listo:true,tipo:'imagen',archivo:'zonas-bajas.webp',opacidad:.85}]},
- {id:'cont',nombre:'Contaminación',resumen:'Fuentes registradas y denuncias',c:'#f4cf6e',t:'#412402',capas:[
+ {id:'perd',contexto:true,nombre:'Lo que se está perdiendo',resumen:'Incendios, pérdida de bosque y costa baja',c:'#f2a98e',t:'#4a1b0c',capas:[
+  {id:'incendios',nombre:'Incendios forestales 2024 y 2025',color:'#b4400c',fuente:'CONAFOR, polígonos de incendios forestales, vía IDEFOR',listo:true,tipo:'puntos',archivo:'incendios.geojson',nota:'El tamaño indica las hectáreas. Oscuro: 2024 · claro: 2025.',
+   info:{que:'Los incendios forestales que CONAFOR registró en Colima en 2024 y 2025, con fecha, superficie, vegetación y causa registrada.',como:'CONAFOR levanta el perímetro de cada incendio atendido. Aquí cada incendio se muestra como un círculo en su centro.',limite:'Solo incluye incendios registrados en terrenos forestales. La causa es la que anotó quien atendió el incendio.',fecha:'Temporadas 2024 y 2025.',enlaces:[['Incendios 2024 en IDEFOR','https://idefor.cnf.gob.mx/layers/geonode:_2024_incendios_forestales'],['Incendios 2025 en IDEFOR','https://idefor.cnf.gob.mx/layers/geonode:poligonos_aq_2025']]}},
+  {id:'perdida',nombre:'Pérdida de cobertura arbórea',color:'#d9542c',fuente:'CONAFOR o Global Forest Watch · por preparar'},
+  {id:'bajas',nombre:'Zonas bajas de la costa (hasta 20 m)',color:'#5b4fc4',fuente:'Relieve de AWS Terrain Tiles · no indica riesgo de inundación',listo:true,tipo:'imagen',archivo:'zonas-bajas.webp',opacidad:.85,
+   info:{que:'El terreno cercano a la costa que está a 20 metros o menos sobre el nivel del mar.',como:'Se calculó con un modelo digital de elevación global (AWS Terrain Tiles, que reúne SRTM y otras fuentes).',limite:'Solo indica altura. No es un mapa de inundación ni de riesgo: no considera ríos, mareas, oleaje ni obras de protección.',fecha:'Elevación de varias fuentes, principalmente 2000.',enlaces:[['AWS Terrain Tiles','https://registry.opendata.aws/terrain-tiles/']]}}]},
+ {id:'cont',contexto:true,nombre:'Contaminación',resumen:'Fuentes registradas y denuncias',c:'#f4cf6e',t:'#412402',capas:[
   {id:'retc',nombre:'Fuentes registradas de contaminantes',color:'#8a5a2b',fuente:'RETC, SEMARNAT · por confirmar'},
   {id:'denuncias',nombre:'Denuncias del mapeo',color:'#d0603f',fuente:'Problemáticas del tema Residuos',listo:true},
   {id:'aire',nombre:'Calidad del aire',color:'#8f8f8f',fuente:'Sin monitoreo local publicado'}]},
- {id:'clima',nombre:'El clima que viene',resumen:'Vulnerabilidad, temperatura y nivel del mar',c:'#a9c8ec',t:'#042c53',capas:[
-  {id:'v-inundacion',nombre:'Vulnerabilidad por inundaciones',color:'#3e6fb3',fuente:'INECC, Atlas Nacional de Vulnerabilidad al Cambio Climático',listo:true,tipo:'clases',campo:'inundacion',archivo:'vulnerabilidad.geojson',unica:'vul',nota:'Vulnerabilidad de los asentamientos humanos por municipio. No marca zonas que se inundan.'},
-  {id:'v-deslaves',nombre:'Vulnerabilidad por deslaves',color:'#8a5a2b',fuente:'INECC, Atlas Nacional de Vulnerabilidad al Cambio Climático',listo:true,tipo:'clases',campo:'deslaves',archivo:'vulnerabilidad.geojson',unica:'vul',nota:'Vulnerabilidad de los asentamientos humanos por municipio.'},
-  {id:'v-dengue',nombre:'Vulnerabilidad de la población al dengue',color:'#b4400c',fuente:'INECC, Atlas Nacional de Vulnerabilidad al Cambio Climático',listo:true,tipo:'clases',campo:'dengue',archivo:'vulnerabilidad.geojson',unica:'vul',nota:'Ante el aumento de la distribución potencial del dengue, por municipio.'},
-  {id:'temperatura',nombre:'Temperatura media y cambio proyectado',color:'#d9542c',fuente:'WorldClim o CONABIO · por preparar'},
+ {id:'clima',contexto:true,nombre:'Clima y vulnerabilidad',resumen:'Temperatura y vulnerabilidad por municipio',c:'#a9c8ec',t:'#042c53',capas:[
+  {id:'temperatura',nombre:'Temperatura media anual',color:'#d9542c',fuente:'WorldClim 2.1, promedio 1970–2000 · CC BY 4.0',listo:true,tipo:'imagen',archivo:'temperatura.webp',opacidad:.8,nota:'Toca el mapa para ver la temperatura de ese punto. Claro: 12 °C · oscuro: 28 °C.',
+   info:{que:'La temperatura media anual, la máxima del mes más caluroso y la mínima del mes más frío, en celdas de casi 1 km.',como:'Interpolación de datos de estaciones meteorológicas con apoyo de satélites (Fick y Hijmans, 2017).',limite:'Es el clima promedio de 1970 a 2000, no el actual. Donde hay pocas estaciones, como en la sierra, el dato es menos preciso.',fecha:'Promedio 1970–2000, versión 2.1 (2020).',enlaces:[['WorldClim 2.1','https://www.worldclim.org/data/worldclim21.html']]}},
+  {id:'v-inundacion',nombre:'Vulnerabilidad por inundaciones',color:'#3e6fb3',fuente:'INECC, Atlas Nacional de Vulnerabilidad al Cambio Climático',listo:true,tipo:'clases',campo:'inundacion',futuro:true,archivo:'vulnerabilidad.geojson',unica:'vul',info:{...INECC,que:'Qué tan vulnerables son los asentamientos humanos de cada municipio ante inundaciones, hoy y en el escenario 2041–2060. No marca qué zonas se inundan.'}},
+  {id:'v-deslaves',nombre:'Vulnerabilidad por deslaves',color:'#8a5a2b',fuente:'INECC, Atlas Nacional de Vulnerabilidad al Cambio Climático',listo:true,tipo:'clases',campo:'deslaves',futuro:true,archivo:'vulnerabilidad.geojson',unica:'vul',info:{...INECC,que:'Qué tan vulnerables son los asentamientos humanos de cada municipio ante deslaves, hoy y en el escenario 2041–2060.'}},
+  {id:'v-dengue',nombre:'Vulnerabilidad de la población al dengue',color:'#b4400c',fuente:'INECC, Atlas Nacional de Vulnerabilidad al Cambio Climático',listo:true,tipo:'clases',campo:'dengue',futuro:true,archivo:'vulnerabilidad.geojson',unica:'vul',info:{...INECC,que:'Qué tan vulnerable es la población de cada municipio si aumenta la zona donde puede haber dengue, hoy y en el escenario 2041–2060.'}},
+  {id:'v-ganado-inu',nombre:'Vulnerabilidad ganadera por inundaciones',color:'#6c5a4a',fuente:'INECC, Atlas Nacional de Vulnerabilidad al Cambio Climático',listo:true,tipo:'clases',campo:'ganado_inu',archivo:'vulnerabilidad.geojson',unica:'vul',info:{...INECC19,que:'Qué tan vulnerable es la producción ganadera de cada municipio ante inundaciones.'}},
+  {id:'v-ganado-eh',nombre:'Vulnerabilidad ganadera por falta de agua',color:'#6c5a4a',fuente:'INECC, Atlas Nacional de Vulnerabilidad al Cambio Climático',listo:true,tipo:'clases',campo:'ganado_eh',archivo:'vulnerabilidad.geojson',unica:'vul',info:{...INECC19,que:'Qué tan vulnerable es la producción ganadera de cada municipio ante estrés hídrico (falta de agua).'}},
+  {id:'v-forraje-eh',nombre:'Vulnerabilidad del forraje por falta de agua',color:'#6c5a4a',fuente:'INECC, Atlas Nacional de Vulnerabilidad al Cambio Climático',listo:true,tipo:'clases',campo:'forraje_eh',archivo:'vulnerabilidad.geojson',unica:'vul',info:{...INECC19,que:'Qué tan vulnerable es la producción de forraje de cada municipio ante estrés hídrico (falta de agua).'}},
+  {id:'temp-futura',nombre:'Temperatura proyectada 2041–2060',color:'#9b2f2a',fuente:'WorldClim CMIP6 · por preparar'},
   {id:'zonas-inundables',nombre:'Zonas inundables',color:'#2f7fc0',fuente:'CENAPRED, Atlas Nacional de Riesgos · por confirmar'},
-  {id:'mar',nombre:'Nivel del mar 2050 · 2100',color:'#3e6fb3',fuente:'IPCC AR6 · por preparar'},
-  {id:'sequia',nombre:'Sequía histórica',color:'#c28e00',fuente:'Monitor de Sequía · por confirmar'},
-  {id:'emisiones',nombre:'Emisiones por fuente',color:'#6c5a4a',fuente:'Por definir'}]},
- {id:'terr',nombre:'Límites y nombres',resumen:'Municipios de Colima',c:'#ead9b4',t:'#3b3226',capas:[
+  {id:'mar',nombre:'Nivel del mar 2050 · 2100',color:'#3e6fb3',fuente:'IPCC AR6 · por preparar'}]},
+ {id:'terr',nombre:'Límites y nombres',resumen:'Municipios y relieve',c:'#ead9b4',t:'#3b3226',capas:[
   {id:'municipios',nombre:'Municipios',color:'#8a7a55',fuente:'CONABIO e INEGI, 2023',listo:true,on:true},
-  {id:'relieve',nombre:'Relieve sombreado',color:'#85b27a',fuente:'AWS Terrain Tiles',listo:true,tipo:'imagen',archivo:'relieve.webp',opacidad:.55}]}];
+  {id:'relieve',nombre:'Relieve sombreado',color:'#85b27a',fuente:'AWS Terrain Tiles',listo:true,tipo:'imagen',archivo:'relieve.webp',opacidad:.55,
+   info:{que:'Sombras que dejan ver montañas, barrancas y valles.',como:'Calculado a partir de un modelo digital de elevación global.',limite:'Es solo para orientarse; no indica pendientes exactas.',fecha:'Elevación de varias fuentes, principalmente 2000.',enlaces:[['AWS Terrain Tiles','https://registry.opendata.aws/terrain-tiles/']]}}]}];
 // Las imágenes del prototipo cubren este rectángulo (grados).
 const RECTANGULO=[[-104.7,19.53],[-103.45,19.53],[-103.45,18.63],[-104.7,18.63]];
 const capa=id=>GRUPOS.flatMap(g=>g.capas).find(c=>c.id===id);
@@ -73,7 +89,7 @@ await new Promise(ok=>mapa.loaded()?ok():mapa.once('load',ok));
 if(!conCalles)aviso('El mapa base con calles no respondió. Se muestra el mapa sencillo.',6000);
 
 // ── Municipios ──
-const municipios=await fetch('./datos/municipios.geojson').then(r=>r.json());
+const municipios=await fetch('./datos/municipios.geojson?v='+V).then(r=>r.json());
 mapa.addSource('municipios',{type:'geojson',data:municipios});
 mapa.addLayer({id:'municipios-relleno',type:'fill',source:'municipios',paint:{'fill-color':'#ecdcaa','fill-opacity':conCalles?0.18:1}});
 mapa.addLayer({id:'municipios-borde',type:'line',source:'municipios',paint:{'line-color':'#8a7a55','line-width':1.4}});
@@ -119,10 +135,21 @@ function abrirFicha(a){
  f.hidden=false;
 }
 
+function fichaCapa(c){
+ const i=c.info,f=$('vv-ficha');f.style.setProperty('--c','#e8eef7');
+ f.replaceChildren(nodo('header',{},'Sobre esta capa',nodo('button',{type:'button','aria-label':'Cerrar ficha',onclick:()=>f.hidden=true},'×')),
+  nodo('div',{},nodo('h2',{},c.nombre),
+   nodo('dl',{style:'grid-template-columns:1fr'},...[['Qué muestra',i.que],['Cómo se hizo',i.como],['Lo que no dice',i.limite],['Fecha',i.fecha]].filter(([,v])=>v).flatMap(([k,v])=>[nodo('dt',{},k),nodo('dd',{},v)])),
+   nodo('p',{class:'vv-fuentes'},'Fuente original'),nodo('div',{class:'vv-enlaces'},...i.enlaces.map(([t,u])=>nodo('a',{class:'vv-calle',href:u,target:'_blank',rel:'noopener noreferrer'},t+' ↗')))));
+ f.hidden=false;
+}
+
 // ── Panel ──
 function pintarPanel(){
  const cont=$('vv-grupos');cont.replaceChildren();
+ let separador=false;
  for(const g of GRUPOS){
+  if(g.contexto&&!separador){separador=true;cont.append(nodo('div',{class:'vv-contexto'},nodo('strong',{},'Capas de contexto'),nodo('p',{},'Datos oficiales y científicos para acompañar el mapeo. Puedes ver hasta '+MAX_CONTEXTO+' a la vez; toca ⓘ para saber de dónde vienen.')))}
   const activas=g.capas.filter(c=>c.on).length;
   const cab=nodo('button',{type:'button','aria-expanded':String(!!g.abierto),onclick:()=>{g.abierto=!g.abierto;pintarPanel()}},
    nodo('span',{class:'vv-grupo-icono','aria-hidden':'true'}),
@@ -133,7 +160,7 @@ function pintarPanel(){
   if(g.abierto){
    const lista=nodo('div',{class:'vv-capas'});
    for(const c of g.capas)lista.append(nodo('div',{class:'vv-capa'},nodo('span',{class:'vv-punto','aria-hidden':'true',style:'background:'+c.color+(c.listo?'':';opacity:.45')}),
-    nodo('span',{},c.nombre,nodo('em',{},c.fuente),c.nota&&c.on?nodo('em',{},c.nota):null),
+    nodo('span',{},c.nombre,c.info?nodo('button',{type:'button',class:'vv-info','aria-label':'Sobre la capa '+c.nombre,onclick:()=>fichaCapa(c)},'ⓘ'):null,nodo('em',{},c.fuente),c.nota&&c.on?nodo('em',{},c.nota):null),
     nodo('button',{type:'button',class:'vv-interruptor',role:'switch','aria-checked':String(!!c.on),'aria-label':'Mostrar '+c.nombre,disabled:!c.listo,title:c.listo?'':'Esta capa todavía se está preparando',onclick:()=>cambiar(c)})));
    if(g.temas)lista.append(nodo('div',{class:'vv-temas'},nodo('p',{},'Filtrar por tema'),...Object.entries(TEMAS).map(([id,t])=>nodo('button',{type:'button',class:'vv-chip','aria-pressed':String(temaElegido===id),onclick:()=>{temaElegido=temaElegido===id?'':id;filtroAportes();pintarPanel()}},t))));
    sec.append(lista);
@@ -142,13 +169,30 @@ function pintarPanel(){
  }
  pintarLeyenda();
 }
+// Temperatura: los valores viven en una imagen pequeña (rojo = media, verde = máxima, azul = mínima, en quintos de °C).
+let valoresTemp=null;
+async function cargarValoresTemp(){
+ if(valoresTemp)return valoresTemp;
+ const img=new Image();img.src='./datos/temperatura-valores.png?v='+V;await img.decode();
+ const cv=document.createElement('canvas');cv.width=img.width;cv.height=img.height;const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(img,0,0);
+ return valoresTemp={w:img.width,h:img.height,d:cx.getImageData(0,0,img.width,img.height).data};
+}
+async function tocarTemperatura(e){
+ if(!capa('temperatura').on||mapa.queryRenderedFeatures(e.point).some(f=>f.layer.id!=='municipios-relleno'&&!f.layer.id.startsWith('capa-v-')))return;
+ const t=await cargarValoresTemp(),{lng,lat}=e.lngLat;
+ const x=Math.floor((lng+104.7)/1.25*t.w),y=Math.floor((19.53-lat)/0.9*t.h);
+ if(x<0||y<0||x>=t.w||y>=t.h)return;const k=(y*t.w+x)*4;if(!t.d[k+3])return;
+ new maplibregl.Popup({offset:6}).setLngLat(e.lngLat).setDOMContent(nodo('div',{class:'vv-globo'},nodo('strong',{},'Temperatura media anual: '+(t.d[k]/5).toFixed(1)+' °C'),
+  nodo('span',{},'Máxima del mes más caluroso: '+(t.d[k+1]/5).toFixed(1)+' °C'),nodo('span',{},'Mínima del mes más frío: '+(t.d[k+2]/5).toFixed(1)+' °C'),nodo('small',{},'Promedio 1970–2000 · WorldClim 2.1'))).addTo(mapa);
+}
+mapa.on('click',tocarTemperatura);
 async function capaDeDatos(c){
  const id='capa-'+c.id;
  if(!mapa.getLayer(id)){
   const debajo=mapa.getLayer('municipios-borde')?'municipios-borde':undefined;
-  if(c.tipo==='imagen'){mapa.addSource(id,{type:'image',url:'./datos/'+c.archivo,coordinates:RECTANGULO});mapa.addLayer({id,type:'raster',source:id,paint:{'raster-opacity':c.opacidad??.8,'raster-resampling':'nearest'}},debajo)}
+  if(c.tipo==='imagen'){mapa.addSource(id,{type:'image',url:'./datos/'+c.archivo+'?v='+V,coordinates:RECTANGULO});mapa.addLayer({id,type:'raster',source:id,paint:{'raster-opacity':c.opacidad??.8,'raster-resampling':'nearest'}},debajo)}
   else{
-   const datos=await fetch('./datos/'+c.archivo).then(r=>r.json());mapa.addSource(id,{type:'geojson',data:datos});
+   const datos=await fetch('./datos/'+c.archivo+'?v='+V).then(r=>r.json());mapa.addSource(id,{type:'geojson',data:datos});
    const globo=(e,...lineas)=>new maplibregl.Popup({offset:6}).setLngLat(e.lngLat).setDOMContent(nodo('div',{class:'vv-globo'},...lineas,nodo('small',{},'Fuente: '+c.fuente))).addTo(mapa);
    if(c.tipo==='lineas'){
     mapa.addLayer({id,type:'line',source:id,layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':c.color,'line-opacity':.85,'line-width':['interpolate',['linear'],['zoom'],8,['match',['get','orden'],5,1.8,4,1.3,.7],12,['match',['get','orden'],5,4,4,3,1.6]]}},debajo);
@@ -159,7 +203,7 @@ async function capaDeDatos(c){
    }else if(c.tipo==='clases'){
     const COL=['match',['get',c.campo],'Muy bajo','#f3ecc9','Bajo','#f2d58a','Medio','#eba25a','Alto','#d7603a','Muy alto','#9b2f2a','#cccccc'];
     mapa.addLayer({id,type:'fill',source:id,paint:{'fill-color':COL,'fill-opacity':.7}},debajo);
-    mapa.on('click',id,e=>{const p=e.features[0].properties;globo(e,nodo('strong',{},p.nombre),nodo('span',{},c.nombre+': '+p[c.campo]),nodo('span',{},'Escenario 2041–2060 (SSP2-4.5): '+p[c.campo+'_2050']))});
+    mapa.on('click',id,e=>{const p=e.features[0].properties;globo(e,nodo('strong',{},p.nombre),nodo('span',{},c.nombre+': '+p[c.campo]),c.futuro?nodo('span',{},'Escenario 2041–2060 (SSP2-4.5): '+p[c.campo+'_2050']):null)});
    }else{
     mapa.addLayer({id,type:'fill',source:id,paint:{'fill-color':c.color,'fill-opacity':.35}},debajo);
     mapa.addLayer({id:id+'-borde',type:'line',source:id,paint:{'line-color':c.color,'line-width':2}},debajo);
@@ -169,10 +213,15 @@ async function capaDeDatos(c){
  }
  for(const l of [id,id+'-borde'])if(mapa.getLayer(l))mapa.setLayoutProperty(l,'visibility',c.on?'visible':'none');
 }
+// Orden en que se prendieron las capas de contexto, para apagar la más antigua al pasar del límite.
+const prendidas=[];
 async function cambiar(c){
  c.on=!c.on;
+ const esContexto=!!c.tipo&&GRUPOS.some(g=>g.contexto&&g.capas.includes(c));
+ if(esContexto){const k=prendidas.indexOf(c);if(k>=0)prendidas.splice(k,1);if(c.on)prendidas.push(c)}
  // Las capas de vulnerabilidad se tapan entre sí: solo una a la vez.
- if(c.on&&c.unica)for(const o of GRUPOS.flatMap(g=>g.capas))if(o!==c&&o.unica===c.unica&&o.on){o.on=false;await capaDeDatos(o)}
+ if(c.on&&c.unica)for(const o of GRUPOS.flatMap(g=>g.capas))if(o!==c&&o.unica===c.unica&&o.on){o.on=false;prendidas.splice(prendidas.indexOf(o),1);await capaDeDatos(o)}
+ if(esContexto&&prendidas.length>MAX_CONTEXTO){const vieja=prendidas.shift();vieja.on=false;await capaDeDatos(vieja);aviso('Para que el mapa se lea bien, se apagó «'+vieja.nombre+'». Puedes ver hasta '+MAX_CONTEXTO+' capas de contexto a la vez.',6000)}
  if(c.tipo)await capaDeDatos(c);
  else if(c.id==='municipios')for(const l of ['municipios-relleno','municipios-borde'])mapa.setLayoutProperty(l,'visibility',c.on?'visible':'none');
  else{await cargarAportes();filtroAportes()}
@@ -195,7 +244,7 @@ if(innerWidth<=760)ponerPanel(false);
 let localidades=null;
 const buscar=$('vv-buscar');
 buscar.addEventListener('focus',async()=>{
- if(localidades)return;localidades=await fetch('./datos/localidades.json').then(r=>r.json()).catch(()=>[]);
+ if(localidades)return;localidades=await fetch('./datos/localidades.json?v='+V).then(r=>r.json()).catch(()=>[]);
  $('vv-lugares').replaceChildren(...municipios.features.map(f=>nodo('option',{value:f.properties.nombre})),...localidades.map(l=>nodo('option',{value:l.n+', '+l.m})));
 },{once:true});
 buscar.addEventListener('change',()=>{

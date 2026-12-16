@@ -1435,6 +1435,26 @@ body.vv-tab-abierto{overflow:hidden}
 .vv-tab-permisos legend{font-weight:700;padding:0 6px}
 .vv-tab-permisos .vv-tab-check{display:flex;gap:10px;align-items:flex-start;padding:4px 0}
 .vv-tab-permisos .vv-tab-check input{margin-top:3px;width:18px;height:18px;flex:none}
+/* Cartografía en el panel */
+.vv-mapa .vv-tab-campo{max-width:260px}
+.vv-mapa-fila{flex-wrap:wrap}
+.vv-mapa-fila small{display:block}
+.vv-mapa-punto{width:14px;height:14px;border-radius:50%;flex:none}
+.vv-mapa-icono{display:inline-flex;flex:none;line-height:0}
+.vv-mapa-estado{padding:3px 10px;border-radius:99px;background:#f4cf6e;color:#412402;font-size:12px;font-weight:700}
+.vv-mapa-publicado{background:#cfe3a8;color:#27500a}
+.vv-mapa-subir{display:inline-flex;align-items:center;min-height:40px;padding:6px 16px;border-radius:999px;border:1px solid #c9c2e6;background:#fff;font-weight:700;cursor:pointer}
+.vv-mapa-subir:focus-within{outline:3px solid #f0997b;outline-offset:2px}
+.vv-mapa-subir input{position:absolute;width:1px;height:1px;opacity:0}
+.vv-mapa-ver{font-weight:700;color:#3c3489}
+.vv-mapa-cabeza{display:flex;align-items:center;gap:14px}.vv-mapa-cabeza h2{margin:0}
+.vv-mapa-simbolos{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:8px}
+.vv-mapa-simbolos>span{display:flex;align-items:center;gap:10px;font-size:14px}
+.vv-mapa-ayuda h3{margin:6px 0 2px;font-size:16px}.vv-mapa-ayuda p{margin:0}
+.vv-mapa-elegir{display:flex;align-items:flex-end;gap:14px}.vv-mapa-vista{line-height:0}
+.vv-tab .vv-mapa-boton{display:inline-flex;align-items:center;min-height:36px;padding:4px 14px;border-radius:999px;border:1px solid #c9c2e6;background:#fff;color:#3c3489;font-weight:700;cursor:pointer}
+.vv-tab .vv-mapa-boton:hover{background:#ece6f8}
+.vv-tab .vv-mapa-boton{align-self:flex-start}
 
 /* Perfil público: ventana para semblanza y foto */
 .vv-perfil{width:min(760px,94vw);max-height:92vh;overflow:auto;padding:26px 28px;border:0;border-radius:30px;background:#fbf7ee;color:#2b2552;font-family:Inter,Arial,sans-serif;box-shadow:0 24px 60px rgba(43,37,82,.3)}
@@ -4481,6 +4501,325 @@ function editorVisual(){
   warning.textContent='La portada y el panel siguen protegidos. Esta vista de prueba no guarda ni publica cambios si el editor no carga.';
  });
 }
+// Cartografía en el panel: captura de aportes de talleres y capas propias del colectivo.
+// Lo que se captura queda como borrador. Quien edita la cartografía (administración, coordinación general
+// o quien aprueba proyectos) lo revisa y lo publica; entonces aparece en la página /cartografia/.
+// Los dibujos (vvMapaSimbolos) deben coincidir con SIMBOLOS de frontend/cartografia/carto.js.
+const vvMapaSimbolos={
+ mina:['Mina o concesión minera','infra','M5 21V9l7-6 7 6v12M5 13h14M9 21v-4h6v4M12 3v4'],
+ fabrica:['Fábrica o industria','infra','M3 21V11l5 3v-3l5 3V5h4v16H3zM15 5V2M7 18h2M11 18h2'],
+ termoelectrica:['Termoeléctrica','infra','M6 21c1.5-5 1.5-11 0-17h12c-1.5 6-1.5 12 0 17zM13 8l-3 5h4l-3 5'],
+ gas:['Gas: planta o terminal','infra','M5 10a7 4 0 0 1 14 0v7a7 4 0 0 1-14 0zM5 10a7 4 0 0 0 14 0M12 3v3'],
+ ducto:['Ducto o gasoducto','infra','M2 9h20M2 15h20M6 9v6M18 9v6M12 9v6'],
+ puerto:['Puerto','infra','M3 16l2 5h14l2-5zM6 16V9h12v7M12 9V3M9 6h6'],
+ tiradero:['Tiradero o relleno','infra','M4 7h16M10 7V4h4v3M6 7l1 14h10l1-14M10 11v6M14 11v6'],
+ ganaderia:['Ganadería','infra','M3 21V10l9-6 9 6v11zM9 21v-6h6v6M3 10h18'],
+ monocultivo:['Monocultivo o agroquímicos','infra','M4 20h16M7 20v-6M12 20v-6M17 20v-6M7 14c-2-1-2-3 0-4 2 1 2 3 0 4zM12 14c-2-1-2-3 0-4 2 1 2 3 0 4zM17 14c-2-1-2-3 0-4 2 1 2 3 0 4z'],
+ desmonte:['Desmonte o tala','dano','M12 3l5 7h-3l4 6H6l4-6H7zM12 16v5M3 3l18 18'],
+ megaproyecto:['Megaproyecto u obra','dano','M6 21V4h2v17M8 5h13M18 5v5M3 21h8M16 10h4v3h-4z'],
+ agua:['Agua contaminada o despojada','dano','M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11zM9.5 12.5l5 5M14.5 12.5l-5 5'],
+ derrame:['Derrame','dano','M12 3s4 5 4 8a4 4 0 0 1-8 0c0-3 4-8 4-8zM3 20c3-2 6 2 9 0s6 2 9 0'],
+ incendio:['Incendio provocado','dano','M12 3c3 4 5 6 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3 0-6 1-9zM4 21h16'],
+ cuidado:['Iniciativa de cuidado','cuidado','M5 19c9 0 14-6 14-14-8 0-14 5-14 14zm0 0 7-7'],
+ otro:['Otro','otro','M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8v5M12 16v1']
+};
+// Forma y color por grupo: cuadro oscuro = infraestructura extractiva y fósil; círculo coral = daño; círculo verde = cuidado.
+const vvMapaGrupos={infra:{forma:'cuadro',fondo:'#2c2c2c',borde:'#fac775',trazo:'#fac775'},dano:{forma:'circulo',fondo:'#faece7',borde:'#993c1d',trazo:'#712b13'},cuidado:{forma:'circulo',fondo:'#eaf3de',borde:'#3b6d11',trazo:'#27500a'},otro:{forma:'circulo',fondo:'#ffffff',borde:'#5e5e5e',trazo:'#444444'}};
+const vvMapaMunicipios=['Armería','Colima','Comala','Coquimatlán','Cuauhtémoc','Ixtlahuacán','Manzanillo','Minatitlán','Tecomán','Villa de Álvarez'];
+const vvMapaTemas={agua:'Agua',naturaleza:'Naturaleza',costa:'Costa y mar',ciudad:'Ciudad y parques',residuos:'Residuos',energia:'Energía',alimentos:'Alimentos y campo',clima:'Clima y riesgos'};
+const vvMapaCapasAporte={lugar:['Lugar que cuidamos','L','#4f7a4a'],problematica:['Problemática','P','#d0603f'],accion:['Acción o propuesta','A','#7a68c4']};
+const vvMapaUbicacion={revisada:'Revisada con quien la aportó',aproximada:'Aproximada',general:'Todo Colima',sin:'Sin ubicación'};
+const vvMapaOrigen={taller:'Taller',lona:'Lona en actividad',virtual:'Mapeo virtual'};
+const vvMapaEstado={ocurre:'Ya ocurre',curso:'En curso',propuesta:'Propuesta'};
+
+// Dibujo del símbolo como SVG (para el panel). Los datos son constantes de este archivo, no texto de personas.
+function vvMapaIcono(id,tam=28,activo=false){
+ const s=vvMapaSimbolos[id]||vvMapaSimbolos.otro,g=vvMapaGrupos[s[1]];
+ const forma=g.forma==='cuadro'?'<rect x="2" y="2" width="28" height="28" rx="6" fill="'+g.fondo+'" stroke="'+g.borde+'" stroke-width="2.5"/>':'<circle cx="16" cy="16" r="14" fill="'+g.fondo+'" stroke="'+g.borde+'" stroke-width="2.5"/>';
+ const marca=activo?'<rect x="23" y="-1" width="10" height="10" transform="rotate(45 28 4)" fill="#e24b4a" stroke="#fff" stroke-width="1.5"/>':'';
+ const span=document.createElement('span');span.className='vv-mapa-icono';span.setAttribute('aria-hidden','true');
+ span.innerHTML='<svg width="'+tam+'" height="'+tam+'" viewBox="-1 -3 36 36">'+forma+'<g transform="translate(6 6) scale(.8333)"><path d="'+s[2]+'" fill="none" stroke="'+g.trazo+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>'+marca+'</svg>';
+ return span;
+}
+// Coordenadas pegadas de Google Maps («19.2433, -103.725» o un enlace con @19.24,-103.72).
+function vvMapaCoordenadas(texto){
+ const t=String(texto||'').trim();if(!t)return null;
+ const m=t.match(/@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/)||t.match(/(-?\d{1,2}(?:\.\d+)?)\s*[,;\s]\s*(-?\d{2,3}(?:\.\d+)?)/);
+ if(!m)return null;let lat=Number(m[1]),lon=Number(m[2]);
+ if(lat<0&&lon>0)[lat,lon]=[lon,lat];
+ if(!(lat>=18.3&&lat<=19.6&&lon>=-105&&lon<=-103.3))return {fuera:true};
+ return {lat,lon};
+}
+const vvMapaSinAcentos=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+function vvMapaSimboloDe(t,porDefecto){
+ const k=vvMapaSinAcentos(t);if(!k)return porDefecto;if(vvMapaSimbolos[k])return k;
+ for(const [id,[nombre]] of Object.entries(vvMapaSimbolos))if(vvMapaSinAcentos(nombre).includes(k)||k.includes(id))return id;
+ return porDefecto;
+}
+function vvMapaMunicipio(t){const k=vvMapaSinAcentos(t);return vvMapaMunicipios.find(m=>vvMapaSinAcentos(m)===k)||null}
+// CSV sencillo con comillas; separa por coma o punto y coma.
+function vvMapaCsv(texto){
+ const filas=[];let fila=[],celda='',comillas=false;const sep=(texto.split('\n')[0].match(/;/g)||[]).length>(texto.split('\n')[0].match(/,/g)||[]).length?';':',';
+ for(let i=0;i<texto.length;i++){const c=texto[i];
+  if(comillas){if(c==='"'&&texto[i+1]==='"'){celda+='"';i++}else if(c==='"')comillas=false;else celda+=c}
+  else if(c==='"')comillas=true;else if(c===sep){fila.push(celda);celda=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&texto[i+1]==='\n')i++;fila.push(celda);if(fila.some(x=>x.trim()))filas.push(fila);fila=[];celda=''}else celda+=c}
+ fila.push(celda);if(fila.some(x=>x.trim()))filas.push(fila);
+ if(!filas.length)return [];const cab=filas[0].map(vvMapaSinAcentos);
+ return filas.slice(1).map(f=>Object.fromEntries(cab.map((k,i)=>[k,(f[i]||'').trim()])));
+}
+const vvMapaCampo=(o,...nombres)=>{for(const n of nombres)if(o[n]!=null&&String(o[n]).trim()!=='')return String(o[n]).trim();return ''};
+// Elementos desde un archivo: CSV con latitud y longitud, GeoJSON con puntos o KML de Google My Maps.
+function vvMapaLeerArchivo(nombre,texto,simboloCapa){
+ const salida=[],problemas=[];
+ const agregar=(o,lat,lon,fila)=>{
+  const titulo=vvMapaCampo(o,'titulo','nombre','name','title').slice(0,120);
+  if(titulo.length<2){problemas.push(fila+': falta el nombre');return}
+  if(!(lat>=18.3&&lat<=19.6&&lon>=-105&&lon<=-103.3)){problemas.push(fila+' («'+titulo+'»): la ubicación no está en Colima');return}
+  const activo=/^(si|sí|true|1|activo|x)$/i.test(vvMapaCampo(o,'activo','activa','active'));
+  const fecha=vvMapaCampo(o,'fecha','date');
+  salida.push({titulo,descripcion:vvMapaCampo(o,'descripcion','description','notas').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,1500)||null,simbolo:vvMapaSimboloDe(vvMapaCampo(o,'simbolo','tipo','categoria','type'),simboloCapa),activo,municipio:vvMapaMunicipio(vvMapaCampo(o,'municipio')),localidad:vvMapaCampo(o,'localidad').slice(0,120)||null,lat:+lat.toFixed(6),lon:+lon.toFixed(6),ubicacion:'aproximada',fecha:/^\d{4}-\d{2}-\d{2}$/.test(fecha)?fecha:null});
+ };
+ if(/\.kml$/i.test(nombre)||/<kml[\s>]/i.test(texto)){
+  const doc=new DOMParser().parseFromString(texto,'application/xml');
+  [...doc.getElementsByTagName('Placemark')].forEach((p,i)=>{
+   const g=t=>p.getElementsByTagName(t)[0]?.textContent?.trim()||'';
+   const datos={name:g('name'),description:g('description')};
+   for(const d of p.getElementsByTagName('Data'))datos[vvMapaSinAcentos(d.getAttribute('name'))]=d.getElementsByTagName('value')[0]?.textContent||'';
+   for(const d of p.getElementsByTagName('SimpleData'))datos[vvMapaSinAcentos(d.getAttribute('name'))]=d.textContent||'';
+   const c=p.getElementsByTagName('Point')[0]?.getElementsByTagName('coordinates')[0]?.textContent?.trim().split(',');
+   if(!c){problemas.push('Lugar '+(i+1)+' («'+(datos.name||'sin nombre')+'»): no es un punto (las líneas y áreas aún no se pueden subir)');return}
+   agregar(datos,Number(c[1]),Number(c[0]),'Lugar '+(i+1));
+  });
+ }else if(/\.(geo)?json$/i.test(nombre)||/^\s*\{/.test(texto)){
+  const gj=JSON.parse(texto);
+  (gj.features||[]).forEach((f,i)=>{
+   const p=Object.fromEntries(Object.entries(f.properties||{}).map(([k,v])=>[vvMapaSinAcentos(k),v]));
+   if(f.geometry?.type!=='Point'){problemas.push('Elemento '+(i+1)+': no es un punto (las líneas y áreas aún no se pueden subir)');return}
+   agregar(p,Number(f.geometry.coordinates[1]),Number(f.geometry.coordinates[0]),'Elemento '+(i+1));
+  });
+ }else{
+  vvMapaCsv(texto).forEach((o,i)=>{
+   const coord=vvMapaCampo(o,'coordenadas');let lat=Number(vvMapaCampo(o,'latitud','lat','y')),lon=Number(vvMapaCampo(o,'longitud','lon','lng','long','x'));
+   if(coord){const c=vvMapaCoordenadas(coord);if(c&&!c.fuera){lat=c.lat;lon=c.lon}}
+   agregar(o,lat,lon,'Fila '+(i+2));
+  });
+ }
+ return {salida,problemas};
+}
+function vvMapaDescargar(nombre,texto){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+texto],{type:'text/csv;charset=utf-8'}));a.download=nombre;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+
+// h = herramientas del tablero: client, nodo, boton, ventana, campo, elegir, aviso, contenido, titulo, pintar, estado.
+async function vvTabMapa(h){
+ const {client,nodo,boton,ventana,campo,elegir,aviso,contenido,estado}=h;
+ const pintar=()=>h.pintar();
+ if(!estado.mapa){
+  nodo('p','Cargando la cartografía…','vv-tab-vacio',contenido);
+  const [a,c,e,ed]=await Promise.all([client.from('vv_mapa_aportes').select('*').order('creado',{ascending:false}),client.from('vv_mapa_capas').select('*').order('creado',{ascending:false}),client.from('vv_mapa_elementos').select('*').order('creado',{ascending:false}),client.rpc('vv_mapa_soy_editor')]);
+  const falta=[a,c,e].find(r=>r.error);
+  estado.mapa=falta?{falta:falta.error.message}:{aportes:a.data||[],capas:c.data||[],elementos:e.data||[],editor:ed.data===true};
+  if(!estado.mapaPestana)estado.mapaPestana='aportes';
+  return pintar();
+ }
+ const M=estado.mapa,recargar=()=>{estado.mapa=null;pintar()};
+ if(M.falta){nodo('p','La cartografía todavía no está activada en Supabase. Hay que correr el Paso 18 (Cartografía) en el editor SQL.','vv-tab-vacio',contenido);return}
+ const pest=nodo('div','','vv-tab-pestanas',contenido);pest.setAttribute('role','tablist');
+ for(const [id,t] of [['aportes','Aportes de talleres'],['capas','Capas propias'],['ayuda','Cómo se usa']]){const b=boton(pest,t,()=>{estado.mapaPestana=id;estado.mapaCapa='';pintar()},'vv-tab-pestana');b.setAttribute('role','tab');b.setAttribute('aria-selected',String(estado.mapaPestana===id))}
+ const caja=nodo('article','','vv-tab-caja vv-mapa',contenido);
+ const insignia=(padre,publicado)=>nodo('span',publicado?'Publicado':'Borrador','vv-mapa-estado'+(publicado?' vv-mapa-publicado':''),padre);
+ const enlaceMapa=nodo('a','Ver la página del mapa ↗','vv-mapa-ver');enlaceMapa.href=new URL('../cartografia/',location.href).href;enlaceMapa.target='_blank';enlaceMapa.rel='noopener noreferrer';
+
+ // ── Ayuda ──
+ if(estado.mapaPestana==='ayuda'){
+  nodo('h2','Cómo subir datos al mapa',null,caja);
+  for(const [t,p] of [
+   ['Aportes de talleres','Cada post-it de la lona o cada aporte de un taller se captura en «Aportes de talleres», uno por uno o con la plantilla CSV. La clave del post-it (L-12, P-3, A-7) ayuda a no repetir.'],
+   ['Capas propias','Para un tema que ustedes investigan (fábricas, minas, ecocidios, derrames, iniciativas de cuidado) creen una capa y agreguen sus lugares. Cada lugar lleva un dibujo según su tipo. Pueden subir un archivo hecho en una hoja de cálculo (CSV con latitud y longitud), en Google My Maps (KML) o en QGIS (GeoJSON).'],
+   ['Activo ahora','Marquen «Activo» en un derrame o ecocidio que sigue pasando. En el mapa aparece con un rombo rojo. Cuando termine, desmárquenlo.'],
+   ['Ubicación','Copien las coordenadas en Google Maps (clic derecho sobre el lugar) y péguenlas. En problemáticas y conflictos usen ubicación aproximada: la casilla redondea a cerca de 1 km.'],
+   ['Revisión y publicación','Todo empieza como borrador. Quien edita la cartografía revisa que no haya nombres de personas, teléfonos, domicilios ni lugares que pongan en riesgo a alguien, y lo publica. Al publicar, aparece en el mapa para cualquier persona que lo abra o lo recargue.']])
+  {const s=nodo('section','','vv-mapa-ayuda',caja);nodo('h3',t,null,s);nodo('p',p,'vv-tab-gris',s)}
+  const leyenda=nodo('div','','vv-mapa-simbolos',caja);
+  for(const [id,[nombre]] of Object.entries(vvMapaSimbolos)){const x=nodo('span','',null,leyenda);x.append(vvMapaIcono(id,26));nodo('span',nombre,null,x)}
+  const x=nodo('span','',null,leyenda);x.append(vvMapaIcono('derrame',26,true));nodo('span','Activo ahora (rombo rojo)',null,x);
+  caja.append(enlaceMapa);return;
+ }
+
+ // ── Aportes de talleres ──
+ if(estado.mapaPestana==='aportes'){
+  nodo('h2','Aportes de talleres, lona y mapeo virtual',null,caja);
+  nodo('p',M.editor?'Puedes capturar, revisar y publicar. Lo publicado aparece en el mapa.':'Lo que captures queda como borrador hasta que quien edita la cartografía lo revise y lo publique.','vv-tab-gris',caja);
+  const acc=nodo('div','','vv-tab-acciones',caja);
+  boton(acc,'＋ Nuevo aporte',()=>formularioAporte(),'vv-tab-primario');
+  boton(acc,'⤓ Plantilla para varios aportes',()=>vvMapaDescargar('Plantilla aportes cartografia.csv','clave,tipo,tema,titulo,relato,municipio,localidad,coordenadas,ubicacion,origen,fecha\r\nP-1,problematica,agua,Descarga al río,Se ve espuma y huele mal,Colima,Colima,"19.2433, -103.7250",aproximada,lona,2026-12-14\r\n'));
+  const subir=nodo('label','⤒ Cargar plantilla llena','vv-mapa-subir',acc);const archivo=nodo('input','','',subir);archivo.type='file';archivo.accept='.csv,text/csv';
+  archivo.onchange=async()=>{const f=archivo.files[0];archivo.value='';if(f)await cargarAportes(await f.text())};
+  acc.append(enlaceMapa);
+  const filtro=elegir(caja,'Mostrar',[['todos','Todos'],['borrador','Borradores'],['publicado','Publicados']],estado.mapaFiltro||'todos');filtro.onchange=()=>{estado.mapaFiltro=filtro.value;pintar()};
+  const lista=M.aportes.filter(x=>!estado.mapaFiltro||estado.mapaFiltro==='todos'||(estado.mapaFiltro==='publicado')===x.publicado);
+  if(!lista.length)nodo('p','Todavía no hay aportes aquí.','vv-tab-gris',caja);
+  for(const x of lista){
+   const r=nodo('div','','vv-tab-recurso vv-mapa-fila',caja);
+   const p=nodo('span','','vv-mapa-punto',r);p.style.background=vvMapaCapasAporte[x.capa]?.[2]||'#999';
+   const t=nodo('div','',null,r);t.style.flex='1';nodo('strong',(x.clave?x.clave+' · ':'')+x.titulo,null,t);
+   nodo('small',[vvMapaCapasAporte[x.capa]?.[0],vvMapaTemas[x.tema],[x.localidad,x.municipio].filter(Boolean).join(', ')||vvMapaUbicacion[x.ubicacion],vvMapaOrigen[x.origen],x.fecha].filter(Boolean).join(' · '),'vv-tab-gris',t);
+   insignia(r,x.publicado);
+   const puede=M.editor||(!x.publicado&&x.creado_por===h.yo);
+   if(puede)boton(r,'Editar',()=>formularioAporte(x),'vv-mapa-boton');
+   if(M.editor)boton(r,x.publicado?'Retirar':'Publicar',async()=>{const q=await client.from('vv_mapa_aportes').update({publicado:!x.publicado}).eq('id',x.id);if(q.error)return aviso('No se pudo cambiar: '+q.error.message);aviso(x.publicado?'Aporte retirado del mapa.':'Aporte publicado en el mapa.');recargar()},x.publicado?'vv-mapa-boton':'vv-tab-primario');
+  }
+  return;
+ }
+
+ // ── Capas propias ──
+ const capa=M.capas.find(c=>c.id===estado.mapaCapa);
+ if(!capa){
+  nodo('h2','Capas propias del colectivo',null,caja);
+  nodo('p','Una capa reúne lugares de un mismo tema: fábricas, minas, ecocidios, derrames o iniciativas de cuidado. Cada lugar se ve en el mapa con su dibujo.','vv-tab-gris',caja);
+  const acc=nodo('div','','vv-tab-acciones',caja);boton(acc,'＋ Nueva capa',()=>formularioCapa(),'vv-tab-primario');acc.append(enlaceMapa);
+  if(!M.capas.length)nodo('p','Todavía no hay capas propias.','vv-tab-gris',caja);
+  for(const c of M.capas){
+   const r=nodo('div','','vv-tab-recurso vv-mapa-fila',caja);r.append(vvMapaIcono(c.simbolo,30));
+   const t=nodo('div','',null,r);t.style.flex='1';nodo('strong',c.nombre,null,t);nodo('small',M.elementos.filter(e=>e.capa_id===c.id).length+' lugares'+(c.fuente?' · '+c.fuente:''),'vv-tab-gris',t);
+   insignia(r,c.publicado);boton(r,'Abrir',()=>{estado.mapaCapa=c.id;pintar()},'vv-tab-primario');
+  }
+  return;
+ }
+ const propios=M.elementos.filter(e=>e.capa_id===capa.id);
+ const puedeCapa=M.editor||(!capa.publicado&&capa.creado_por===h.yo),puedeElementos=M.editor||!capa.publicado;
+ boton(caja,'← Todas las capas',()=>{estado.mapaCapa='';pintar()},'vv-mapa-boton');
+ const cab=nodo('div','','vv-mapa-cabeza',caja);cab.append(vvMapaIcono(capa.simbolo,40));const ct=nodo('div','',null,cab);nodo('h2',capa.nombre,null,ct);insignia(ct,capa.publicado);
+ if(capa.descripcion)nodo('p',capa.descripcion,null,caja);
+ nodo('p',[capa.fuente&&'Fuente: '+capa.fuente,capa.fecha&&'Fecha: '+capa.fecha].filter(Boolean).join(' · ')||'Sin fuente registrada.','vv-tab-gris',caja);
+ const acc=nodo('div','','vv-tab-acciones',caja);
+ if(puedeElementos){
+  boton(acc,'＋ Lugar',()=>formularioElemento({},capa),'vv-tab-primario');
+  const subir=nodo('label','⤒ Subir archivo (CSV, KML o GeoJSON)','vv-mapa-subir',acc);const archivo=nodo('input','','',subir);archivo.type='file';archivo.accept='.csv,.kml,.geojson,.json';
+  archivo.onchange=async()=>{const f=archivo.files[0];archivo.value='';if(f)await subirArchivo(f,capa)};
+  boton(acc,'⤓ Plantilla',()=>vvMapaDescargar('Plantilla capa '+capa.nombre.replace(/[^\p{L}\p{N} ]/gu,'')+'.csv','titulo,descripcion,tipo,coordenadas,municipio,localidad,activo,fecha\r\nIngenio azucarero,Descarga de vinazas al río,fabrica,"19.1234, -103.9000",Tecomán,Tecomán,si,2026-12-01\r\n'));
+ }
+ if(puedeCapa)boton(acc,'Editar capa',()=>formularioCapa(capa),'vv-mapa-boton');
+ if(M.editor)boton(acc,capa.publicado?'Retirar del mapa':'Publicar en el mapa',async()=>{const q=await client.from('vv_mapa_capas').update({publicado:!capa.publicado}).eq('id',capa.id);if(q.error)return aviso('No se pudo cambiar: '+q.error.message);aviso(capa.publicado?'Capa retirada del mapa.':'Capa publicada: ya aparece en el mapa.');recargar()},capa.publicado?'vv-mapa-boton':'vv-tab-primario');
+ if(!puedeElementos)nodo('p','Esta capa ya está publicada. Para cambiarla, pide a quien edita la cartografía que la retire o que haga el cambio.','vv-tab-gris',caja);
+ if(!propios.length)nodo('p','Esta capa todavía no tiene lugares.','vv-tab-gris',caja);
+ for(const e of propios){
+  const r=nodo('div','','vv-tab-recurso vv-mapa-fila',caja);r.append(vvMapaIcono(e.simbolo,30,e.activo));
+  const t=nodo('div','',null,r);t.style.flex='1';nodo('strong',e.titulo,null,t);nodo('small',[vvMapaSimbolos[e.simbolo]?.[0],[e.localidad,e.municipio].filter(Boolean).join(', '),e.activo?'Activo ahora':'',e.fecha].filter(Boolean).join(' · '),'vv-tab-gris',t);
+  if(puedeElementos){
+   boton(r,e.activo?'Ya no está activo':'Marcar activo',async()=>{const q=await client.from('vv_mapa_elementos').update({activo:!e.activo}).eq('id',e.id);if(q.error)return aviso('No se pudo cambiar: '+q.error.message);recargar()},'vv-mapa-boton');
+   boton(r,'Editar',()=>formularioElemento(e,capa),'vv-mapa-boton');
+  }
+ }
+
+ // ── Formularios ──
+ function ubicacionCampos(f,x,redondearPorDefecto){
+  const dos=nodo('div','','vv-tab-dos',f);
+  const mu=elegir(dos,'Municipio',[['','—'],...vvMapaMunicipios.map(m=>[m,m])],x.municipio||'');
+  const lo=campo(dos,'Localidad o colonia (opcional)','text',x.localidad||'');lo.maxLength=120;
+  const co=campo(f,'Coordenadas (cópialas en Google Maps con clic derecho y pégalas aquí)','text',x.lat!=null?x.lat+', '+x.lon:'');co.placeholder='19.2433, -103.7250';
+  const rL=nodo('label','','vv-tab-mio vv-tab-check',f);const red=nodo('input','','',rL);red.type='checkbox';red.checked=redondearPorDefecto;nodo('span','Mostrar ubicación aproximada (redondea a cerca de 1 km para proteger el lugar y a las personas)',null,rL);
+  return ()=>{const c=vvMapaCoordenadas(co.value);if(co.value.trim()&&!c)throw new Error('No entendí las coordenadas. Pégalas como 19.2433, -103.7250.');if(c?.fuera)throw new Error('Esas coordenadas quedan fuera de Colima.');
+   const p=c&&red.checked?{lat:Math.round(c.lat*100)/100,lon:Math.round(c.lon*100)/100}:c;return {municipio:mu.value||null,localidad:lo.value.trim()||null,lat:p?p.lat:null,lon:p?p.lon:null,ubicacion:red.checked?'aproximada':'revisada'}};
+ }
+ function formularioAporte(x={}){
+  const d=ventana(x.id?'Editar aporte':'Nuevo aporte');const f=nodo('form','','vv-tab-form',d);
+  nodo('p','Sin nombres de personas, teléfonos, domicilios ni datos de niñas, niños o adolescentes.','vv-tab-gris',f);
+  const dos=nodo('div','','vv-tab-dos',f);
+  const cp=elegir(dos,'Tipo',Object.entries(vvMapaCapasAporte).map(([k,v])=>[k,v[0]]),x.capa||'problematica');
+  const cl=campo(dos,'Clave del post-it (opcional)','text',x.clave||'');cl.placeholder='P-12';cl.maxLength=6;
+  const tres=nodo('div','','vv-tab-dos',f);
+  const tm=elegir(tres,'Tema',[['','—'],...Object.entries(vvMapaTemas)],x.tema||'');
+  const tr=elegir(tres,'Tema relacionado (opcional)',[['','—'],...Object.entries(vvMapaTemas)],x.tema_relacionado||'');
+  const ti=campo(f,'¿Qué pasa? (título corto)','text',x.titulo||'');ti.required=true;ti.maxLength=120;
+  const re=campo(f,'Relato (opcional)','textarea',x.relato||'');re.maxLength=1500;
+  const ub=elegir(f,'Ubicación',[['punto','Un lugar en el mapa'],['general','Todo Colima'],['sin','No sé dónde']],x.ubicacion==='general'||x.ubicacion==='sin'?x.ubicacion:'punto');
+  const leerUbicacion=ubicacionCampos(f,x,x.id?x.ubicacion==='aproximada':(x.capa||'problematica')==='problematica');
+  const cuatro=nodo('div','','vv-tab-tres',f);
+  const es=elegir(cuatro,'Si es acción: estado',[['','—'],...Object.entries(vvMapaEstado)],x.estado_accion||'');
+  const or=elegir(cuatro,'Origen',Object.entries(vvMapaOrigen),x.origen||'taller');
+  const fe=campo(cuatro,'Fecha','date',x.fecha||'');
+  let pub=null;if(M.editor){const l=nodo('label','','vv-tab-mio vv-tab-check',f);pub=nodo('input','','',l);pub.type='checkbox';pub.checked=!!x.publicado;nodo('span','Publicado en el mapa',null,l)}
+  const acc=nodo('div','','vv-tab-acciones',f);nodo('button','Guardar','vv-tab-primario',acc).type='submit';
+  if(x.id)boton(acc,'Borrar aporte',async()=>{if(!confirm('¿Borrar «'+x.titulo+'»? No se puede deshacer.'))return;const q=await client.from('vv_mapa_aportes').delete().eq('id',x.id);if(q.error)return aviso('No se pudo borrar: '+q.error.message);d.close();aviso('Aporte borrado.');recargar()},'vv-mapa-boton');
+  f.onsubmit=async ev=>{ev.preventDefault();
+   let lugar;try{lugar=leerUbicacion()}catch(err){return aviso(err.message)}
+   const clave=cl.value.trim().toUpperCase().replace(/\s/g,'');if(clave&&!/^[LPA]-[0-9]{1,4}$/.test(clave))return aviso('La clave debe verse como L-12, P-3 o A-7.');
+   let ubicacion=ub.value==='punto'?lugar.ubicacion:ub.value;if(ub.value==='punto'&&lugar.lat==null)return aviso('Pega las coordenadas del lugar o elige «Todo Colima» o «No sé dónde».');
+   const datos={capa:cp.value,clave:clave||null,tema:tm.value||null,tema_relacionado:tr.value||null,titulo:ti.value.trim(),relato:re.value.trim()||null,municipio:lugar.municipio,localidad:lugar.localidad,lat:ub.value==='punto'?lugar.lat:null,lon:ub.value==='punto'?lugar.lon:null,ubicacion,estado_accion:cp.value==='accion'?(es.value||null):null,origen:or.value,fecha:fe.value||null};
+   if(pub)datos.publicado=pub.checked;
+   const q=x.id?await client.from('vv_mapa_aportes').update(datos).eq('id',x.id):await client.from('vv_mapa_aportes').insert(datos);
+   if(q.error)return aviso('No se pudo guardar: '+q.error.message);
+   d.close();aviso(x.id?'Aporte actualizado.':datos.publicado?'Aporte guardado y publicado.':'Aporte guardado como borrador.');recargar()};
+ }
+ async function cargarAportes(texto){
+  const filas=vvMapaCsv(texto),ok=[],mal=[];
+  filas.forEach((o,i)=>{const n='Fila '+(i+2);
+   const tipo=vvMapaSinAcentos(vvMapaCampo(o,'tipo','capa')).replace('accion','accion');const capaA=['lugar','problematica','accion'].find(k=>tipo.startsWith(k.slice(0,4)));
+   const titulo=vvMapaCampo(o,'titulo','que pasa','nombre').slice(0,120);
+   if(!capaA)return mal.push(n+': el tipo debe ser lugar, problemática o acción');if(titulo.length<2)return mal.push(n+': falta el título');
+   const clave=vvMapaCampo(o,'clave').toUpperCase().replace(/\s/g,'');if(clave&&!/^[LPA]-[0-9]{1,4}$/.test(clave))return mal.push(n+': la clave «'+clave+'» no tiene la forma P-12');
+   const tema=Object.keys(vvMapaTemas).find(k=>vvMapaSinAcentos(vvMapaCampo(o,'tema')).startsWith(k.slice(0,4)))||null;
+   const c=vvMapaCoordenadas(vvMapaCampo(o,'coordenadas')||(vvMapaCampo(o,'latitud','lat')+', '+vvMapaCampo(o,'longitud','lon','lng')));
+   let ubic=vvMapaSinAcentos(vvMapaCampo(o,'ubicacion'));ubic=['revisada','aproximada','general','sin'].find(k=>ubic.startsWith(k))||(c&&!c.fuera?'aproximada':'sin');
+   if(c?.fuera)return mal.push(n+': las coordenadas quedan fuera de Colima');
+   if(['revisada','aproximada'].includes(ubic)&&!c)return mal.push(n+': falta la ubicación (o escribe «general» o «sin» en ubicación)');
+   const p=c&&ubic==='aproximada'?{lat:Math.round(c.lat*100)/100,lon:Math.round(c.lon*100)/100}:c;
+   const origen=['taller','lona','virtual'].find(k=>vvMapaSinAcentos(vvMapaCampo(o,'origen')).startsWith(k))||'taller';
+   const fecha=vvMapaCampo(o,'fecha');
+   ok.push({capa:capaA,clave:clave||null,tema,titulo,relato:vvMapaCampo(o,'relato').slice(0,1500)||null,municipio:vvMapaMunicipio(vvMapaCampo(o,'municipio')),localidad:vvMapaCampo(o,'localidad').slice(0,120)||null,lat:['revisada','aproximada'].includes(ubic)?p.lat:null,lon:['revisada','aproximada'].includes(ubic)?p.lon:null,ubicacion:ubic,origen,fecha:/^\d{4}-\d{2}-\d{2}$/.test(fecha)?fecha:null});
+  });
+  if(!ok.length)return aviso('No encontré aportes válidos. '+mal.slice(0,3).join(' · '));
+  if(ok.length>300)return aviso('Son '+ok.length+' aportes; sube como máximo 300 por archivo.');
+  if(!confirm('Se guardarán '+ok.length+' aportes como borrador.'+(mal.length?'\n\nNo se guardarán '+mal.length+' filas:\n'+mal.slice(0,8).join('\n'):'')))return;
+  const q=await client.from('vv_mapa_aportes').insert(ok);if(q.error)return aviso('No se pudo guardar: '+q.error.message);
+  aviso(ok.length+' aportes guardados como borrador.'+(mal.length?' '+mal.length+' filas tenían problemas.':''));recargar();
+ }
+ function formularioCapa(c={}){
+  const d=ventana(c.id?'Editar capa':'Nueva capa');const f=nodo('form','','vv-tab-form',d);
+  const n=campo(f,'Nombre de la capa','text',c.nombre||'');n.required=true;n.maxLength=80;n.placeholder='Fábricas que contaminan';
+  const de=campo(f,'¿Qué muestra y por qué la hicieron?','textarea',c.descripcion||'');de.maxLength=1500;
+  const dos=nodo('div','','vv-tab-dos',f);const fu=campo(dos,'Fuente','text',c.fuente||'');fu.maxLength=300;fu.placeholder='Recorridos de Volcán Vivo, 2026';const fe=campo(dos,'Fecha','date',c.fecha||'');
+  const si=elegir(f,'Dibujo por defecto (cada lugar puede llevar otro)',Object.entries(vvMapaSimbolos).map(([k,v])=>[k,v[0]]),c.simbolo||'fabrica');
+  const vista=nodo('div','','vv-mapa-vista',f);const ver=()=>vista.replaceChildren(vvMapaIcono(si.value,40));si.onchange=ver;ver();
+  const acc=nodo('div','','vv-tab-acciones',f);nodo('button','Guardar','vv-tab-primario',acc).type='submit';
+  if(c.id)boton(acc,'Borrar capa',async()=>{if(!confirm('¿Borrar la capa «'+c.nombre+'» y sus '+M.elementos.filter(e=>e.capa_id===c.id).length+' lugares? No se puede deshacer.'))return;const q=await client.from('vv_mapa_capas').delete().eq('id',c.id);if(q.error)return aviso('No se pudo borrar: '+q.error.message);d.close();estado.mapaCapa='';aviso('Capa borrada.');recargar()},'vv-mapa-boton');
+  f.onsubmit=async ev=>{ev.preventDefault();
+   const datos={nombre:n.value.trim(),descripcion:de.value.trim()||null,fuente:fu.value.trim()||null,fecha:fe.value||null,simbolo:si.value};
+   const q=c.id?await client.from('vv_mapa_capas').update(datos).eq('id',c.id):await client.from('vv_mapa_capas').insert(datos).select().single();
+   if(q.error)return aviso('No se pudo guardar: '+q.error.message);
+   d.close();if(!c.id&&q.data?.id)estado.mapaCapa=q.data.id;aviso(c.id?'Capa actualizada.':'Capa creada. Ahora agrega sus lugares.');recargar()};
+ }
+ function formularioElemento(e,capaE){
+  const d=ventana(e.id?'Editar lugar':'Nuevo lugar en «'+capaE.nombre+'»');const f=nodo('form','','vv-tab-form',d);
+  nodo('p','Sin nombres de personas, teléfonos ni domicilios particulares.','vv-tab-gris',f);
+  const ti=campo(f,'Nombre','text',e.titulo||'');ti.required=true;ti.maxLength=120;ti.placeholder='Ingenio, mina, tiradero…';
+  const de=campo(f,'Qué pasa ahí (opcional)','textarea',e.descripcion||'');de.maxLength=1500;
+  const fila=nodo('div','','vv-mapa-elegir',f);const si=elegir(fila,'Dibujo',Object.entries(vvMapaSimbolos).map(([k,v])=>[k,v[0]]),e.simbolo||capaE.simbolo);
+  const aL=nodo('label','','vv-tab-mio vv-tab-check',f);const ac=nodo('input','','',aL);ac.type='checkbox';ac.checked=!!e.activo;nodo('span','Activo ahora (derrame o ecocidio que sigue pasando)',null,aL);
+  const vista=nodo('div','','vv-mapa-vista',fila);const ver=()=>vista.replaceChildren(vvMapaIcono(si.value,40,ac.checked));si.onchange=ac.onchange=ver;ver();
+  const leerUbicacion=ubicacionCampos(f,e,e.id?e.ubicacion==='aproximada':['dano','otro'].includes(vvMapaSimbolos[capaE.simbolo]?.[1]));
+  const fe=campo(f,'Fecha (opcional)','date',e.fecha||'');
+  const acc=nodo('div','','vv-tab-acciones',f);nodo('button','Guardar','vv-tab-primario',acc).type='submit';
+  if(e.id)boton(acc,'Borrar lugar',async()=>{if(!confirm('¿Borrar «'+e.titulo+'»?'))return;const q=await client.from('vv_mapa_elementos').delete().eq('id',e.id);if(q.error)return aviso('No se pudo borrar: '+q.error.message);d.close();aviso('Lugar borrado.');recargar()},'vv-mapa-boton');
+  f.onsubmit=async ev=>{ev.preventDefault();
+   let lugar;try{lugar=leerUbicacion()}catch(err){return aviso(err.message)}
+   if(lugar.lat==null)return aviso('Pega las coordenadas del lugar.');
+   const datos={titulo:ti.value.trim(),descripcion:de.value.trim()||null,simbolo:si.value,activo:ac.checked,...lugar,fecha:fe.value||null};
+   const q=e.id?await client.from('vv_mapa_elementos').update(datos).eq('id',e.id):await client.from('vv_mapa_elementos').insert({...datos,capa_id:capaE.id});
+   if(q.error)return aviso('No se pudo guardar: '+q.error.message);
+   d.close();aviso(e.id?'Lugar actualizado.':'Lugar agregado.');recargar()};
+ }
+ async function subirArchivo(f,capaE){
+  if(f.size>5e6)return aviso('El archivo pesa más de 5 MB. Divídelo en partes.');
+  let r;try{r=vvMapaLeerArchivo(f.name,await f.text(),capaE.simbolo)}catch(err){return aviso('No pude leer el archivo: '+(err.message||'revisa el formato'))}
+  if(!r.salida.length)return aviso('No encontré lugares que se puedan subir. '+r.problemas.slice(0,3).join(' · '));
+  if(r.salida.length>500)return aviso('Son '+r.salida.length+' lugares; sube como máximo 500 por archivo.');
+  const tipos=Object.entries(r.salida.reduce((o,x)=>(o[x.simbolo]=(o[x.simbolo]||0)+1,o),{})).map(([k,n])=>n+' '+vvMapaSimbolos[k][0].toLowerCase()).join(', ');
+  if(!confirm('Se agregarán '+r.salida.length+' lugares a «'+capaE.nombre+'» ('+tipos+'). Su ubicación se guarda como aproximada.'+(r.problemas.length?'\n\nNo se agregarán '+r.problemas.length+':\n'+r.problemas.slice(0,8).join('\n'):'')))return;
+  const q=await client.from('vv_mapa_elementos').insert(r.salida.map(x=>({...x,capa_id:capaE.id})));
+  if(q.error)return aviso('No se pudo subir: '+q.error.message);
+  aviso(r.salida.length+' lugares agregados.'+(r.problemas.length?' '+r.problemas.length+' no se pudieron leer.':''));recargar();
+ }
+}
 // Tablero de actividades y tareas del colectivo, a pantalla completa.
 // Vistas: Resumen, Semana, Mes, Tablero (por estado), Lista y Gantt. Usa vv_actividades_proyecto, vv_tareas_proyecto
 // y vv_avances_tarea con los permisos de Supabase: cada persona ve los proyectos y tareas que le corresponden.
@@ -4496,7 +4835,7 @@ const vvTabFecha=s=>{if(!s)return null;const [y,m,d]=String(s).slice(0,10).split
 const vvTabSumar=(d,n)=>{const x=vvTabDia(d);x.setDate(x.getDate()+n);return x};
 const vvTabLunes=d=>{const x=vvTabDia(d),w=(x.getDay()+6)%7;return vvTabSumar(x,-w)};
 const vvTabCorta=d=>d.toLocaleDateString('es-MX',{day:'numeric',month:'short'});
-const vvTabVistas=[['mio','🌱','Mi espacio'],['resumen','◉','Resumen'],['semana','▦','Semana'],['mes','▤','Mes'],['tablero','▥','Tablero'],['lista','☰','Lista'],['gantt','▬','Gantt'],['disponibilidad','🕊','Disponibilidad'],['enlaces','📁','Carpetas y calendario'],['documentos','📚','Documentos'],['proyectos','🌱','Proyectos nuevos'],['equipo','👥','Equipo y cuidados']];
+const vvTabVistas=[['mio','🌱','Mi espacio'],['resumen','◉','Resumen'],['semana','▦','Semana'],['mes','▤','Mes'],['tablero','▥','Tablero'],['lista','☰','Lista'],['gantt','▬','Gantt'],['disponibilidad','🕊','Disponibilidad'],['enlaces','📁','Carpetas y calendario'],['documentos','📚','Documentos'],['proyectos','🌱','Proyectos nuevos'],['mapa','🗺','Cartografía'],['equipo','👥','Equipo y cuidados']];
 // Energía que pide una actividad o tarea, y su tipo: ayudan a repartir la carga y a cuidarnos en colectivo.
 // Colores de la barra izquierda: [nombre, fondo, ¿es claro?]. Todos con contraste alto con su texto y su logo.
 const vvTabTemas={noche:['Noche','#2f2a5c',false],morado:['Morado','#4a3d96',false],oceano:['Océano','#1d3b57',false],bosque:['Bosque','#28483a',false],lavanda:['Lavanda','#e4dcf7',true],papel:['Papel','#f3ecdf',true],durazno:['Durazno','#f7dccf',true]};
@@ -4654,6 +4993,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   const escribiendo=document.activeElement&&app.contains(document.activeElement)&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)&&document.activeElement!==buscar;
   if(!manual&&(document.querySelector('dialog[open]')||ocupada||escribiendo||document.hidden))return;
   const y=principal.scrollTop,yc=contenido.scrollTop;
+  if(manual)estado.mapa=null;
   try{await cargar();ultimoRefresco=Date.now();pintarHora();principal.scrollTop=y;contenido.scrollTop=yc;if(manual)aviso('Listo: ves los cambios más recientes del equipo.')}
   catch(err){if(manual)aviso('No se pudo actualizar: '+(err.message||'revisa tu conexión'))}
  }
@@ -5032,7 +5372,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
    boton(navFechas,'›',()=>mover(1)).setAttribute('aria-label','Siguiente');
   }
   contenido.replaceChildren();contenido.dataset.vista=estado.vista;
-  ({mio,resumen,semana,mes,tablero,lista,gantt,disponibilidad,enlaces,documentos,proyectos:proyectosNuevos,equipo})[estado.vista]();
+  ({mio,resumen,semana,mes,tablero,lista,gantt,disponibilidad,enlaces,documentos,proyectos:proyectosNuevos,equipo,mapa:()=>{titulo.textContent='Cartografía';return vvTabMapa({client,nodo,boton,ventana,campo,elegir,aviso,contenido,estado,pintar,yo:real?.user?.id})}})[estado.vista]();
  }
  const chip=(padre,item,tipo)=>{
   const c=nodo('button','','vv-tab-chip vv-tab-chip-'+tipo,padre);c.type='button';c.style.setProperty('--c',colorDe(item.proyecto_id));

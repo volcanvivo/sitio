@@ -4,7 +4,7 @@ import * as maplibregl from './vendor/maplibre-gl.mjs';
 
 const SUPA='https://ivbaydrnnjqrsljzjhkd.supabase.co',CLAVE='sb_publishable_EKXVsBZuxJd3Y0pdiwnYbA_xjWe6DAb';
 // Versión de los datos: cámbiala al actualizar un archivo para que los navegadores no usen la copia vieja.
-const V='20261215d';
+const V='20261215e';
 const MAX_CONTEXTO=3;
 const COLIMA=[[-104.72,18.66],[-103.47,19.52]];
 const $=id=>document.getElementById(id);
@@ -17,8 +17,38 @@ const UBICACION={revisada:'Revisada con quien la aportó',aproximada:'Aproximada
 const ESTADO={ocurre:'Ya ocurre',curso:'En curso',propuesta:'Propuesta'};
 const ORIGEN={taller:'Taller de mapeo',lona:'Lona en actividad',virtual:'Mapeo virtual'};
 
+// Dibujos de las capas propias: deben coincidir con vvMapaSimbolos de frontend/panel/mapa-panel.js.
+const SIMBOLOS={
+ mina:['Mina o concesión minera','infra','M5 21V9l7-6 7 6v12M5 13h14M9 21v-4h6v4M12 3v4'],
+ fabrica:['Fábrica o industria','infra','M3 21V11l5 3v-3l5 3V5h4v16H3zM15 5V2M7 18h2M11 18h2'],
+ termoelectrica:['Termoeléctrica','infra','M6 21c1.5-5 1.5-11 0-17h12c-1.5 6-1.5 12 0 17zM13 8l-3 5h4l-3 5'],
+ gas:['Gas: planta o terminal','infra','M5 10a7 4 0 0 1 14 0v7a7 4 0 0 1-14 0zM5 10a7 4 0 0 0 14 0M12 3v3'],
+ ducto:['Ducto o gasoducto','infra','M2 9h20M2 15h20M6 9v6M18 9v6M12 9v6'],
+ puerto:['Puerto','infra','M3 16l2 5h14l2-5zM6 16V9h12v7M12 9V3M9 6h6'],
+ tiradero:['Tiradero o relleno','infra','M4 7h16M10 7V4h4v3M6 7l1 14h10l1-14M10 11v6M14 11v6'],
+ ganaderia:['Ganadería','infra','M3 21V10l9-6 9 6v11zM9 21v-6h6v6M3 10h18'],
+ monocultivo:['Monocultivo o agroquímicos','infra','M4 20h16M7 20v-6M12 20v-6M17 20v-6M7 14c-2-1-2-3 0-4 2 1 2 3 0 4zM12 14c-2-1-2-3 0-4 2 1 2 3 0 4zM17 14c-2-1-2-3 0-4 2 1 2 3 0 4z'],
+ desmonte:['Desmonte o tala','dano','M12 3l5 7h-3l4 6H6l4-6H7zM12 16v5M3 3l18 18'],
+ megaproyecto:['Megaproyecto u obra','dano','M6 21V4h2v17M8 5h13M18 5v5M3 21h8M16 10h4v3h-4z'],
+ agua:['Agua contaminada o despojada','dano','M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11zM9.5 12.5l5 5M14.5 12.5l-5 5'],
+ derrame:['Derrame','dano','M12 3s4 5 4 8a4 4 0 0 1-8 0c0-3 4-8 4-8zM3 20c3-2 6 2 9 0s6 2 9 0'],
+ incendio:['Incendio provocado','dano','M12 3c3 4 5 6 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3 0-6 1-9zM4 21h16'],
+ cuidado:['Iniciativa de cuidado','cuidado','M5 19c9 0 14-6 14-14-8 0-14 5-14 14zm0 0 7-7'],
+ otro:['Otro','otro','M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8v5M12 16v1']
+};
+const GRUPOS_SIMBOLO={infra:{forma:'cuadro',fondo:'#2c2c2c',borde:'#fac775',trazo:'#fac775'},dano:{forma:'circulo',fondo:'#faece7',borde:'#993c1d',trazo:'#712b13'},cuidado:{forma:'circulo',fondo:'#eaf3de',borde:'#3b6d11',trazo:'#27500a'},otro:{forma:'circulo',fondo:'#ffffff',borde:'#5e5e5e',trazo:'#444444'}};
+// Dibuja un símbolo en un lienzo (64 px, se muestra a 32 px). activo = rombo rojo arriba a la derecha.
+function lienzoSimbolo(id,activo){
+ const s=SIMBOLOS[id]||SIMBOLOS.otro,g=GRUPOS_SIMBOLO[s[1]],cv=document.createElement('canvas');cv.width=cv.height=72;const c=cv.getContext('2d');
+ c.scale(2,2);c.translate(1,3);c.lineWidth=2.5;c.fillStyle=g.fondo;c.strokeStyle=g.borde;
+ if(g.forma==='cuadro'){c.beginPath();c.roundRect(2,2,28,28,6);c.fill();c.stroke()}else{c.beginPath();c.arc(16,16,14,0,Math.PI*2);c.fill();c.stroke()}
+ c.save();c.translate(6,6);c.scale(.8333,.8333);c.strokeStyle=g.trazo;c.lineWidth=2.2;c.lineCap=c.lineJoin='round';c.stroke(new Path2D(s[2]));c.restore();
+ if(activo){c.save();c.translate(28,4);c.rotate(Math.PI/4);c.fillStyle='#e24b4a';c.strokeStyle='#fff';c.lineWidth=1.5;c.fillRect(-5,-5,10,10);c.strokeRect(-5,-5,10,10);c.restore()}
+ return cv;
+}
+
 // Íconos de trazo sencillos para los encabezados de grupo.
-const ICONOS={voces:'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z',vv:'M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z',
+const ICONOS={propias:'M3 7l9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4',voces:'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z',vv:'M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z',
  nat:'M5 19c9 0 14-6 14-14-8 0-14 5-14 14zm0 0 7-7',perd:'M12 3c3 4 5 6 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3 0-6 1-9z',
  cont:'M4 20V10l5 3V10l5 3V6h4v14z',clima:'M3 14c3-3 5 3 9 0s6 3 9 0M3 19c3-3 5 3 9 0s6 3 9 0M12 3v6',terr:'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z'};
 
@@ -138,7 +168,7 @@ function fichaCapa(c){
  f.replaceChildren(nodo('header',{},'Sobre esta capa',nodo('button',{type:'button','aria-label':'Cerrar ficha',onclick:()=>f.hidden=true},'×')),
   nodo('div',{},nodo('h2',{},c.nombre),
    nodo('dl',{style:'grid-template-columns:1fr'},...[['Qué muestra',i.que],['Cómo se hizo',i.como],['Lo que no dice',i.limite],['Fecha',i.fecha]].filter(([,v])=>v).flatMap(([k,v])=>[nodo('dt',{},k),nodo('dd',{},v)])),
-   nodo('p',{class:'vv-fuentes'},'Fuente original'),nodo('div',{class:'vv-enlaces'},...i.enlaces.map(([t,u])=>nodo('a',{class:'vv-calle',href:u,target:'_blank',rel:'noopener noreferrer'},t+' ↗')))));
+   i.enlaces?.length?nodo('p',{class:'vv-fuentes'},'Fuente original'):null,nodo('div',{class:'vv-enlaces'},...(i.enlaces||[]).map(([t,u])=>nodo('a',{class:'vv-calle',href:u,target:'_blank',rel:'noopener noreferrer'},t+' ↗')))));
  f.hidden=false;
 }
 
@@ -190,9 +220,14 @@ async function capaDeDatos(c){
   const debajo=mapa.getLayer('municipios-borde')?'municipios-borde':undefined;
   if(c.tipo==='imagen'){mapa.addSource(id,{type:'image',url:'./datos/'+c.archivo+'?v='+V,coordinates:RECTANGULO});mapa.addLayer({id,type:'raster',source:id,paint:{'raster-opacity':c.opacidad??.8,'raster-resampling':'nearest'}},debajo)}
   else{
-   const datos=await fetch('./datos/'+c.archivo+'?v='+V).then(r=>r.json());mapa.addSource(id,{type:'geojson',data:datos});
+   const datos=c.datos||await fetch('./datos/'+c.archivo+'?v='+V).then(r=>r.json());mapa.addSource(id,{type:'geojson',data:datos});
    const globo=(e,...lineas)=>new maplibregl.Popup({offset:6}).setLngLat(e.lngLat).setDOMContent(nodo('div',{class:'vv-globo'},...lineas,nodo('small',{},'Fuente: '+c.fuente))).addTo(mapa);
-   if(c.tipo==='lineas'){
+   if(c.tipo==='propia'){
+    for(const f of datos.features)for(const k of [f.properties.simbolo+(f.properties.activo?'-activo':'')]){const n='sim-'+k;if(!mapa.hasImage(n)){const cv=lienzoSimbolo(f.properties.simbolo,f.properties.activo);mapa.addImage(n,cv.getContext('2d').getImageData(0,0,72,72),{pixelRatio:2})}}
+    mapa.addLayer({id,type:'symbol',source:id,layout:{'icon-image':['concat','sim-',['get','simbolo'],['case',['get','activo'],'-activo','']],'icon-allow-overlap':true,'icon-size':['interpolate',['linear'],['zoom'],8,.8,13,1.1],'symbol-sort-key':['case',['get','activo'],1,0]}});
+    mapa.on('click',id,e=>{const p=e.features[0].properties;globo(e,nodo('strong',{},p.titulo),p.activo?nodo('span',{class:'vv-activo'},'Activo ahora'):null,nodo('span',{},(SIMBOLOS[p.simbolo]||SIMBOLOS.otro)[0]+(p.municipio?' · '+[p.localidad,p.municipio].filter(Boolean).join(', '):'')),p.descripcion?nodo('span',{},p.descripcion):null,nodo('span',{},p.ubicacion==='aproximada'?'Ubicación aproximada':'Ubicación revisada'),p.fecha?nodo('span',{},'Registrado: '+p.fecha):null)});
+    mapa.on('mouseenter',id,()=>mapa.getCanvas().style.cursor='pointer');mapa.on('mouseleave',id,()=>mapa.getCanvas().style.cursor='');
+   }else if(c.tipo==='lineas'){
     mapa.addLayer({id,type:'line',source:id,layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':c.color,'line-opacity':.85,'line-width':['interpolate',['linear'],['zoom'],8,['match',['get','orden'],5,1.8,4,1.3,.7],12,['match',['get','orden'],5,4,4,3,1.6]]}},debajo);
     mapa.on('click',id,e=>{const p=e.features[0].properties;if(p.nombre)globo(e,nodo('strong',{},p.nombre))});
    }else if(c.tipo==='puntos'){
@@ -232,6 +267,7 @@ function pintarLeyenda(){
  for(const c of on.filter(c=>c.leyenda)){
   const z=c.leyenda,fila=nodo('div',{class:'vv-ley-fila'},nodo('strong',{},c.nombre));
   if(z.gradiente)fila.append(nodo('span',{class:'vv-ley-escala'},nodo('small',{},z.de),nodo('span',{class:'vv-ley-barra',style:'background:linear-gradient(90deg,'+z.gradiente.join(',')+')'}),nodo('small',{},z.a)));
+  if(z.iconos)fila.append(...z.iconos.map(([t,id,act])=>{const img=nodo('img',{src:lienzoSimbolo(id,act).toDataURL(),alt:'',width:'22',height:'22',class:'vv-ley-icono'});return nodo('span',{},img,t)}));
   if(z.clases)fila.append(...z.clases.map(([t,col])=>nodo('span',{},nodo('span',{class:'vv-punto',style:'background:'+col}),t)));
   if(z.linea)fila.append(nodo('span',{},nodo('span',{class:'vv-ley-linea',style:'background:'+z.linea}),'Cauce'));
   if(z.texto)fila.append(nodo('small',{},z.texto));
@@ -278,5 +314,23 @@ mapa.on('contextmenu',e=>abrirGlobo(e.lngLat));
 let presion=null;
 mapa.on('touchstart',e=>{clearTimeout(presion);if(e.originalEvent.touches.length!==1)return;const ll=e.lngLat;presion=setTimeout(()=>abrirGlobo(ll),600)});
 for(const ev of ['touchend','touchmove','touchcancel','movestart'])mapa.on(ev,()=>clearTimeout(presion));
+// ── Capas propias del colectivo (publicadas desde el panel) ──
+async function cargarPropias(){
+ try{
+  const h={headers:{apikey:CLAVE}};
+  const [rc,re]=await Promise.all([fetch(SUPA+'/rest/v1/vv_mapa_capas_publicas?select=*&order=nombre',h),fetch(SUPA+'/rest/v1/vv_mapa_elementos_publicos?select=*',h)]);
+  if(!rc.ok||!re.ok)return;const capas=await rc.json(),elementos=await re.json();
+  if(!capas.length)return;
+  GRUPOS.splice(GRUPOS.findIndex(g=>g.id==='vv')+1,0,{id:'propias',nombre:'Registro del colectivo',resumen:'Lo que documenta Volcán Vivo: industria, ecocidios y cuidados',c:'#e9e2d0',t:'#2c2c2c',capas:capas.map(k=>{
+   const suyos=elementos.filter(e=>e.capa_id===k.id),usados=[...new Set(suyos.map(e=>e.simbolo))],activos=suyos.filter(e=>e.activo).length;
+   return {id:'propia-'+k.id,nombre:k.nombre,color:'#2c2c2c',fuente:(k.fuente||'Volcán Vivo')+' · '+suyos.length+' lugares'+(activos?' · '+activos+' activos':''),listo:true,tipo:'propia',
+    datos:{type:'FeatureCollection',features:suyos.map(e=>({type:'Feature',properties:e,geometry:{type:'Point',coordinates:[e.lon,e.lat]}}))},
+    leyenda:{iconos:[...usados.map(s=>[(SIMBOLOS[s]||SIMBOLOS.otro)[0],s,false]),...(activos?[['Activo ahora',usados[0]||'otro',true]]:[])]},
+    info:{que:k.descripcion||'Capa elaborada por Volcán Vivo.',como:'Registro propio del colectivo: recorridos, talleres, denuncias e investigación documental, revisado por el equipo antes de publicarse.',limite:'Las ubicaciones suelen ser aproximadas para proteger a las personas y los lugares. Puede no incluir todos los casos.',fecha:k.fecha||'Sin fecha registrada.',enlaces:[]}};
+  })});
+  pintarPanel();
+ }catch{}
+}
 pintarPanel();
+cargarPropias();
 await cargarAportes();filtroAportes();

@@ -84,3 +84,5 @@ button{font-family:inherit;cursor:pointer}
 .vv-ley-escala{display:inline-flex;align-items:center;gap:8px}
 .vv-ley-barra{display:inline-block;width:160px;height:12px;border-radius:6px}
 .vv-ley-linea{display:inline-block;width:22px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.vv-ley-icono{width:22px;height:22px;vertical-align:middle;margin-right:4px}
+.vv-activo{align-self:flex-start;padding:2px 10px;border-radius:99px;background:#e24b4a;color:#fff;font-size:12px;font-weight:600}

@@ -4,7 +4,7 @@ import * as maplibregl from './vendor/maplibre-gl.mjs';
 
 const SUPA='https://ivbaydrnnjqrsljzjhkd.supabase.co',CLAVE='sb_publishable_EKXVsBZuxJd3Y0pdiwnYbA_xjWe6DAb';
 // Versión de los datos: cámbiala al actualizar un archivo para que los navegadores no usen la copia vieja.
-const V='20261215f';
+const V='20261215g';
 const MAX_CONTEXTO=3;
 const COLIMA=[[-104.72,18.66],[-103.47,19.52]];
 const $=id=>document.getElementById(id);
@@ -112,7 +112,15 @@ async function estiloBase(){
 }
 const {estilo,conCalles}=await estiloBase();
 const mapa=new maplibregl.Map({container:'mapa',style:estilo,bounds:COLIMA,fitBoundsOptions:{padding:{top:30,bottom:30,left:innerWidth>760?400:20,right:30}},attributionControl:{compact:true}});
+// Quiénes hacen la cartografía: cada logo por separado (CCJ conserva su identidad propia).
+mapa.addControl({onAdd(){const c=nodo('div',{class:'maplibregl-ctrl vv-logos'},nodo('small',{},'Cartografía en colaboración'),nodo('div',{},
+ nodo('a',{href:'../',title:'Volcán Vivo'},nodo('img',{src:'./img/volcan-vivo.svg',alt:'Volcán Vivo',height:'48'})),
+ nodo('img',{src:'./img/ccj-colima.webp?v='+V,alt:'CCJ Colima, Cumbres Climáticas Juveniles',height:'42'})));return c},onRemove(){}},'top-right');
 mapa.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
+// El norte siempre arriba: sin rotar el mapa, con flecha de norte y barra de escala.
+mapa.dragRotate.disable();mapa.touchZoomRotate.disableRotation();mapa.keyboard.disableRotation?.();
+mapa.addControl({onAdd(){const c=nodo('div',{class:'maplibregl-ctrl vv-norte',role:'img','aria-label':'El norte está hacia arriba'});c.innerHTML='<svg width="30" height="40" viewBox="0 0 30 40" aria-hidden="true"><path d="M15 3 23 30 15 24 7 30z" fill="#17463B"/><path d="M15 3 15 24 7 30z" fill="#6f8f85"/><text x="15" y="39" text-anchor="middle" font-size="10" font-weight="700" fill="#17463B" font-family="Inter,system-ui,sans-serif">N</text></svg>';return c},onRemove(){}},'top-right');
+mapa.addControl(new maplibregl.ScaleControl({unit:'metric',maxWidth:110}),'top-right');
 await new Promise(ok=>mapa.loaded()?ok():mapa.once('load',ok));
 if(!conCalles)aviso('El mapa base con calles no respondió. Se muestra el mapa sencillo.',6000);
 

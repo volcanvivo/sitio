@@ -1466,6 +1466,18 @@ body.vv-tab-abierto{overflow:hidden}
 .vv-tab .vv-mapa-boton{display:inline-flex;align-items:center;min-height:36px;padding:4px 14px;border-radius:999px;border:1px solid #c9c2e6;background:#fff;color:#3c3489;font-weight:700;cursor:pointer}
 .vv-tab .vv-mapa-boton:hover{background:#ece6f8}
 .vv-tab .vv-mapa-boton{align-self:flex-start}
+.vv-tab-mis-vistas{display:grid;gap:6px;margin-top:10px}.vv-tab-mis-vistas .vv-tab-mio{margin:0;border-color:#d9d4ee;color:inherit}.vv-tab-mis-vistas .vv-tab-mio input{accent-color:#5b4fb3}
+.vv-tab-mis-vistas .vv-tab-mio{padding:7px 12px;font-size:15px}
+.vv-tab-avisos .vv-tab-mio{margin:0;border-color:#d9d4ee;color:inherit;padding:8px 12px}.vv-tab-avisos .vv-tab-mio input{accent-color:#5b4fb3}.vv-tab-avisos-opciones{display:grid;gap:8px;border:1.5px solid #e4def5;border-radius:16px;padding:12px 14px;margin:0}.vv-tab-avisos-opciones legend{font-weight:700;padding:0 6px}.vv-tab-avisos-opciones:disabled{opacity:.5}
+.vv-tab-config{width:min(640px,94vw)}
+.vv-tab-config-pestanas{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px;padding-bottom:10px;border-bottom:1.5px solid #e4def5}
+.vv-tab-config-pestana{border:1.5px solid #d9d4ee;background:#fff;border-radius:99px;padding:8px 14px;font:600 14px Inter,sans-serif;color:#26215c;cursor:pointer}
+.vv-tab-config-pestana[aria-selected=true]{background:#26215c;color:#fff;border-color:#26215c}
+.vv-tab-config-sub{margin:14px 0 4px;font:700 18px Fraunces,Georgia,serif}
+.vv-tab-config-sub:first-child{margin-top:0}
+.vv-tab-config-lista .vv-tab-mio{margin:0;border-color:#d9d4ee;color:inherit;padding:8px 12px}
+.vv-tab-config-lista .vv-tab-mio input{accent-color:#5b4fb3}
+.vv-tab-config-estado{margin:0;font-weight:600;color:#2d6a3e;min-height:1.2em}
 
 /* Perfil público: ventana para semblanza y foto */
 .vv-perfil{width:min(760px,94vw);max-height:92vh;overflow:auto;padding:26px 28px;border:0;border-radius:30px;background:#fbf7ee;color:#2b2552;font-family:Inter,Arial,sans-serif;box-shadow:0 24px 60px rgba(43,37,82,.3)}
@@ -5043,13 +5055,14 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
  const mioEtiqueta=nodo('label','','vv-tab-mio',lateral);const mioCaja=nodo('input','','',mioEtiqueta);mioCaja.type='checkbox';mioCaja.checked=estado.soloMio;nodo('span','Solo lo mío',null,mioEtiqueta);
  mioCaja.disabled=!persona;mioCaja.onchange=()=>{estado.soloMio=mioCaja.checked;pintar()};
  // Modo calma: menos color y sin movimiento, letra más grande. Se recuerda en este navegador.
- const calma=nodo('label','','vv-tab-mio',lateral);const calmaCaja=nodo('input','','',calma);calmaCaja.type='checkbox';nodo('span','Modo calma',null,calma);
+ const calma=nodo('label','','vv-tab-mio');const calmaCaja=nodo('input','','',calma);calmaCaja.type='checkbox';nodo('span','Modo calma',null,calma);
  try{calmaCaja.checked=localStorage.getItem('vv-tab-calma')==='1'}catch{}
  app.classList.toggle('vv-tab-calma',calmaCaja.checked);
  calmaCaja.onchange=()=>{app.classList.toggle('vv-tab-calma',calmaCaja.checked);try{localStorage.setItem('vv-tab-calma',calmaCaja.checked?'1':'0')}catch{}};
  const pie=nodo('div','','vv-tab-pie',lateral);
- const colorBoton=boton(pie,'🎨 Color de la barra',()=>{
-  const d=ventana('Color de la barra');
+ // ── Configuración: color, modo calma, vistas y avisos por correo, todo en una ventana ──
+ const seccionApariencia=d=>{
+  nodo('h3','Color de la barra','vv-tab-config-sub',d);
   nodo('p','Elige el color que prefieras. Se guarda en tu cuenta y se abre así en cualquier computadora.','vv-tab-gris',d);
   const grupo=nodo('div','','vv-tab-temas',d);grupo.setAttribute('role','radiogroup');grupo.setAttribute('aria-label','Color de la barra');
   const actual=temaGuardado();
@@ -5065,7 +5078,82 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
    const m=nodo('span','','vv-tab-tema-muestra',b);m.style.background=fondo;m.style.color=claro?'#26215c':'#fff';m.textContent='Aa';
    nodo('span',nombre,null,b);
   }
- },'vv-tab-enlace');colorBoton.setAttribute('aria-label','Cambiar el color de la barra');
+   nodo('h3','Modo calma','vv-tab-config-sub',d);
+  nodo('p','Menos color, sin movimiento y letra más grande. Se recuerda en este navegador.','vv-tab-gris',d);
+  const cajaCalma=nodo('div','','vv-tab-config-lista',d);cajaCalma.append(calma);
+ };
+ // Mis vistas: cada persona elige qué pestañas ve. Se guarda en su cuenta, como el color.
+ // «Mi espacio» siempre queda, porque es su punto de partida.
+ const ocultasGuardadas=()=>{const m=real?.user?.user_metadata?.vistas_ocultas;if(Array.isArray(m))return m;try{return JSON.parse(localStorage.getItem('vv-vistas-ocultas')||'[]')}catch{return []}};
+ estado.vistasOcultas=new Set(ocultasGuardadas());
+ if(estado.vistasOcultas.has(estado.vista)&&estado.vista!=='mio')estado.vista=persona?'mio':'resumen';
+ const seccionVistas=d=>{
+  nodo('p','Elige las vistas que quieres ver en la barra. Las demás siguen ahí; puedes volver a activarlas cuando quieras. Se guarda en tu cuenta.','vv-tab-gris',d);
+  const lista=nodo('div','','vv-tab-mis-vistas',d);
+  for(const [id,icono,texto] of vvTabVistas){
+   if(!disponible(id))continue;
+   const l=nodo('label','','vv-tab-mio',lista);const c=nodo('input','','',l);c.type='checkbox';c.checked=!estado.vistasOcultas.has(id);
+   nodo('span',icono+' '+texto,null,l);
+   if(id==='mio'){c.checked=true;c.disabled=true;nodo('small',' (siempre visible)','vv-tab-gris',l);continue}
+   c.onchange=async()=>{
+    if(c.checked)estado.vistasOcultas.delete(id);else estado.vistasOcultas.add(id);
+    const arr=[...estado.vistasOcultas];try{localStorage.setItem('vv-vistas-ocultas',JSON.stringify(arr))}catch{}
+    if(estado.vistasOcultas.has(estado.vista))estado.vista=persona?'mio':'resumen';
+    pintar();
+    const r=await client.auth.updateUser({data:{vistas_ocultas:arr}});
+    if(r.error){aviso('Se usará en esta computadora, pero no se pudo guardar en tu cuenta.');return}
+    if(real?.user)real.user.user_metadata={...(real.user.user_metadata||{}),vistas_ocultas:arr};
+   };
+  }
+ };
+ // Avisos por correo: cada persona decide si los quiere, cada cuánto y qué incluyen. Empiezan apagados.
+ const seccionAvisos=async d=>{
+  const correo=real?.user?.email||'';
+  nodo('p','Recibe en tu correo lo que tienes pendiente, para no tener que entrar al panel a revisarlo. Tú decides si los quieres y cada cuánto; puedes apagarlos cuando quieras.','vv-tab-gris',d);
+  // Quitar esta nota cuando el envío con Brevo esté activo.
+  nodo('p','Puedes elegir desde ya. Los correos empezarán a llegar cuando coordinación active el envío.','vv-tab-gris',d);
+  const {data,error}=await client.from('vv_avisos_correo').select('*').maybeSingle();
+  if(error){nodo('p','Todavía no se pueden configurar los avisos. Pide a quien administra el panel que active esta opción.','vv-tab-gris',d);return}
+  const v={activo:false,frecuencia:'semanal',dia_semana:1,hora:8,incluye_tareas:true,incluye_actividades:true,incluye_informe:false,...(data||{})};
+  const f=nodo('form','','vv-tab-form vv-tab-avisos',d);
+  const caja=(texto,val)=>{const l=nodo('label','','vv-tab-mio',f);const c=nodo('input','','',l);c.type='checkbox';c.checked=!!val;nodo('span',texto,null,l);return c};
+  const activo=caja('Quiero recibir avisos por correo'+(correo?' en '+correo:''),v.activo);
+  const opciones=nodo('fieldset','','vv-tab-avisos-opciones',f);nodo('legend','Cada cuánto',null,opciones);
+  const frec=elegir(opciones,'Frecuencia',[['diario','Cada día'],['semanal','Una vez por semana']],v.frecuencia);
+  const dia=elegir(opciones,'Qué día',[['1','Lunes'],['2','Martes'],['3','Miércoles'],['4','Jueves'],['5','Viernes'],['6','Sábado'],['7','Domingo']],String(v.dia_semana));
+  const hora=elegir(opciones,'A qué hora',[6,7,8,9,10,12,14,16,18,20,21].map(h=>[String(h),(h<12?h+':00 a. m.':h===12?'12:00 p. m.':(h-12)+':00 p. m.')]),String(v.hora));
+  const que=nodo('fieldset','','vv-tab-avisos-opciones',f);nodo('legend','Qué incluye',null,que);
+  const cajaEn=(padre,texto,val)=>{const l=nodo('label','','vv-tab-mio',padre);const c=nodo('input','','',l);c.type='checkbox';c.checked=!!val;nodo('span',texto,null,l);return c};
+  const tareas=cajaEn(que,'Mis tareas pendientes y sus fechas límite',v.incluye_tareas);
+  const acts=cajaEn(que,'Actividades próximas de mis proyectos',v.incluye_actividades);
+  const informe=cajaEn(que,'Informe de mis proyectos (avances, tareas hechas y bloqueadas)',v.incluye_informe);
+  const ajustar=()=>{opciones.disabled=que.disabled=!activo.checked;dia.closest('label').hidden=frec.value!=='semanal'};
+  activo.onchange=frec.onchange=ajustar;ajustar();
+  nodo('p','Los avisos solo muestran lo que ya puedes ver en el panel. Nunca incluyen la disponibilidad ni los cuidados de otras personas.','vv-tab-gris',f);
+  const estadoAvisos=nodo('p','','vv-tab-config-estado',f);estadoAvisos.setAttribute('role','status');
+  const guardar=nodo('button','Guardar','vv-tab-primario',f);guardar.type='submit';
+  f.onsubmit=async e=>{e.preventDefault();
+   if(activo.checked&&!tareas.checked&&!acts.checked&&!informe.checked){estadoAvisos.textContent=('Elige al menos una cosa para incluir en el correo.');return}
+   const fila={activo:activo.checked,frecuencia:frec.value,dia_semana:Number(dia.value),hora:Number(hora.value),incluye_tareas:tareas.checked,incluye_actividades:acts.checked,incluye_informe:informe.checked,actualizado:new Date().toISOString()};
+   const r=await client.from('vv_avisos_correo').upsert(fila,{onConflict:'usuario'});
+   if(r.error){estadoAvisos.textContent='No se pudo guardar: '+r.error.message;return}
+   estadoAvisos.textContent=(activo.checked?'Listo: recibirás avisos '+(frec.value==='diario'?'cada día':'cada '+dia.selectedOptions[0].textContent.toLowerCase())+' a las '+hora.selectedOptions[0].textContent.replace(/\.$/,'')+'.':'Listo: no recibirás avisos por correo.');
+  };
+ };
+ const secciones=[['apariencia','🎨 Apariencia',seccionApariencia],['vistas','☰ Mis vistas',seccionVistas],['avisos','✉ Avisos por correo',seccionAvisos]];
+ const abrirConfiguracion=(inicial='apariencia')=>{
+  const d=ventana('Configuración');d.classList.add('vv-tab-config');
+  const pestanas=nodo('div','','vv-tab-config-pestanas',d);pestanas.setAttribute('role','tablist');pestanas.setAttribute('aria-label','Secciones de configuración');
+  const cuerpo=nodo('div','','vv-tab-config-cuerpo',d);cuerpo.setAttribute('role','tabpanel');
+  const mostrar=id=>{
+   pestanas.querySelectorAll('button').forEach(b=>{const si=b.dataset.id===id;b.setAttribute('aria-selected',String(si));b.tabIndex=si?0:-1});
+   cuerpo.replaceChildren();calma.remove();secciones.find(s=>s[0]===id)[2](cuerpo);
+  };
+  for(const [id,texto] of secciones){const b=nodo('button',texto,'vv-tab-config-pestana',pestanas);b.type='button';b.dataset.id=id;b.setAttribute('role','tab');b.onclick=()=>mostrar(id)}
+  pestanas.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const bs=[...pestanas.children],i=bs.indexOf(document.activeElement);if(i<0)return;const n=bs[(i+(e.key==='ArrowRight'?1:bs.length-1))%bs.length];n.focus();n.click()});
+  mostrar(inicial);
+ };
+ const configBoton=boton(pie,'⚙ Configuración',()=>abrirConfiguracion(),'vv-tab-enlace');configBoton.setAttribute('aria-label','Configuración: color, modo calma, vistas y avisos por correo');
  boton(pie,'⌂ Mi inicio',()=>{cerrar();if(typeof vvAccesoInicio==='function')vvAccesoInicio()},'vv-tab-enlace');
  if(typeof vvAccesoSalir==='function')boton(pie,'⏻ Salir',()=>{cerrar();vvAccesoSalir()},'vv-tab-enlace');
  const principal=nodo('div','','vv-tab-principal',app);
@@ -5459,9 +5547,10 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
  }
 
  // ── Pintar ──
+ function disponible(id){return !(id==='equipo'&&!gestionables().length)&&!(id==='mio'&&!persona)&&!(esAliada&&!vistasAliada.has(id))}
  function pintar(){
   menu.replaceChildren();
-  for(const [id,icono,texto] of vvTabVistas){if(id==='equipo'&&!gestionables().length)continue;if(id==='mio'&&!persona)continue;if(esAliada&&!vistasAliada.has(id))continue;const b=nodo('button','','vv-tab-vista',menu);b.type='button';nodo('span',icono,'vv-tab-icono',b);nodo('span',texto,null,b);if(id==='proyectos'&&estado.solicitudesPendientes){const n=nodo('span',String(estado.solicitudesPendientes),'vv-tab-contador',b);n.setAttribute('aria-label',estado.solicitudesPendientes+' solicitudes por revisar')}if(id===estado.vista)b.setAttribute('aria-current','page');b.onclick=()=>{estado.vista=id;pintar()}}
+  for(const [id,icono,texto] of vvTabVistas){if(!disponible(id))continue;if(estado.vistasOcultas?.has(id)&&id!=='mio'&&id!==estado.vista)continue;const b=nodo('button','','vv-tab-vista',menu);b.type='button';nodo('span',icono,'vv-tab-icono',b);nodo('span',texto,null,b);if(id==='proyectos'&&estado.solicitudesPendientes){const n=nodo('span',String(estado.solicitudesPendientes),'vv-tab-contador',b);n.setAttribute('aria-label',estado.solicitudesPendientes+' solicitudes por revisar')}if(id===estado.vista)b.setAttribute('aria-current','page');b.onclick=()=>{estado.vista=id;pintar()}}
   crearActividad.hidden=crearTarea.hidden=!gestionables().length;
   navFechas.replaceChildren();
   const conFechas=['semana','mes','gantt','disponibilidad'].includes(estado.vista);

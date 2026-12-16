@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><meta name="vv-version" content="bf0de07d06c8"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="googlebot" content="noindex,nofollow"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#26215c"><link rel="apple-touch-icon" href="icono-180.png"><link rel="icon" type="image/png" href="icono-192.png"><title>Mi espacio · Volcán Vivo</title>
+<!doctype html><html lang="es"><meta name="vv-version" content="78c9179a3d8e"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="googlebot" content="noindex,nofollow"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#26215c"><link rel="apple-touch-icon" href="icono-180.png"><link rel="icon" type="image/png" href="icono-192.png"><title>Mi espacio · Volcán Vivo</title>
 <style>/* Tipografías libres (licencia SIL OFL 1.1, vía Fontsource) para el editor visual y las páginas publicadas.
    Solo caracteres latinos (incluye acentos, ñ, ¿ y ¡). El navegador las descarga únicamente si una página las usa. */
 @font-face{font-family:'Montserrat';src:url(assets/e66bcd2761ab6924.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
@@ -1573,6 +1573,56 @@ body .vv-tab-ventana .vv-tab-campo .ob28{margin:0}
 body .vv-tab-ventana .vv-tab-campo .fechas28{width:100%}
 body .vv-tab-ventana .vv-tab-campo .fechas28 .fecha28{padding:8px}
 body .vv-tab-ventana .vv-tab-campo .fechas28 button{font-size:14px}
+
+body.vv-visual-shell #screen.vv-visual-app .vv-page-manager{overflow:visible!important;max-height:none;position:relative;z-index:12}
+body.vv-visual-shell #screen.vv-visual-app .vv-mas-caja{position:fixed!important;left:auto;right:3vw;top:15vh;max-height:74dvh;overflow:auto;max-width:92vw;min-width:min(300px,90vw)}
+body.vv-visual-shell #screen .vv-visual-sidebar :is(button,.gjs-block-label,.gjs-sm-label,.gjs-sm-property,.gjs-sm-icon){white-space:normal!important;overflow-wrap:anywhere;height:auto!important;line-height:1.35!important;text-overflow:clip!important}
+body.vv-visual-shell #screen .vv-visual-sidebar .vv-image-add-button{width:100%;padding:10px!important}
+body.vv-visual-shell #screen .vv-visual-sidebar{overflow-y:auto!important}
+body.vv-visual-shell #screen.compact29 .vv-visual-toolbar{display:none!important}
+body.vv-visual-shell #screen .vv-visual-toolbar{max-height:19dvh;overflow:auto!important;gap:4px!important;padding:4px 8px!important}
+body.vv-visual-shell #screen .vv-visual-topbar{flex-wrap:wrap;gap:6px!important;min-height:0!important}
+body.vv-visual-shell #screen :is(.vv-page-manager,.vv-visual-toolbar,.vv-visual-topbar) :is(button,select){font-size:14px!important;min-height:34px!important;padding:5px 9px!important}
+body.vv-visual-shell #screen .vv-visual-status{padding-right:12px!important;color:#322a5c!important;max-height:15vh;overflow:auto;white-space:normal}
+body.vv-visual-shell #screen .retry29:not([hidden]){position:fixed;bottom:48px;right:16px;z-index:99;color:white;background:#46389c;padding:12px 18px;border-radius:24px}
+body .nueva29{background:#fff9ef;color:#302955;width:min(430px,94vw);max-height:92dvh;padding:24px;border:0;border-radius:26px;box-sizing:border-box}
+.nueva29::backdrop{background:#231b4c99}
+.nueva29 h2{font:700 30px Georgia;margin:0 0 18px}
+.nueva29 form,.nueva29 label{display:grid;gap:10px;font:600 16px/1.4 system-ui}
+.nueva29 input,.nueva29 select{box-sizing:border-box;width:100%;background:white;border:1px solid #7569a9;border-radius:12px;padding:12px;color:#312953;font-size:16px}
+.nueva29 p{margin:4px 0;font-weight:400}
+.nueva29 form>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+.nueva29 button{border-radius:24px;padding:12px;background:#5644ad;color:white;font-weight:700}
+.nueva29 button:first-child{background:#e4dafa;color:#312953}
+.unidades29{font-size:15px;line-height:1.4;padding:10px 4px;color:#322a5c}
+.unidades29 summary{cursor:pointer;font-weight:bold}
+@media(max-width:980px),(max-height:620px){
+body.vv-visual-shell #screen.vv-visual-app .vv-page-manager,body.vv-visual-shell #screen .vv-visual-topbar,body.vv-visual-shell #screen .vv-visual-toolbar{flex-wrap:nowrap!important;overflow-x:auto!important;max-width:100%;box-sizing:border-box}
+body.vv-visual-shell #screen :is(.vv-page-manager,.vv-visual-toolbar,.vv-visual-topbar)>*{flex-shrink:0!important}
+body.vv-visual-shell #screen .vv-visual-layout{min-height:0!important;overflow:auto}
+body.vv-visual-shell #screen .vv-visual-center{min-height:0!important}
+}
+body.vv-visual-shell #screen.vv-visual-app:not(.compact29) .vv-visual-toolbar{display:grid!important;grid-template-columns:minmax(0,1fr) max-content;grid-template-rows:auto auto;max-height:none!important;overflow:visible!important;align-items:center}
+body.vv-visual-shell #screen .vv-visual-toolbar>:is(.vv-text-tools,.vv-toolbar-group){display:flex!important;min-width:0;flex-wrap:nowrap!important;white-space:nowrap;overflow:auto;max-width:100%;scrollbar-width:thin;gap:4px!important}
+body.vv-visual-shell #screen .vv-visual-toolbar>:is(.vv-text-tools,.vv-toolbar-group)>*{flex-shrink:0!important}
+body.vv-visual-shell #screen .vv-visual-toolbar>.vv-toolbar-file{grid-area:1/2}
+body.vv-visual-shell #screen .vv-visual-toolbar>.vv-toolbar-publish{grid-area:2/2;justify-content:flex-end}
+body.vv-visual-shell #screen .vv-visual-toolbar>.vv-toolbar-edit{grid-area:2/1}
+body.vv-visual-shell #screen .vv-visual-toolbar>.vv-text-tools{grid-area:1/1}
+body.vv-visual-shell #screen .vv-page-manager .vv-publish-state{max-width:280px;line-height:1.15;font-size:13px;margin-left:auto}
+body.vv-visual-shell #screen .vv-visual-sidebar .vv-forma-tools{display:grid!important;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
+body.vv-visual-shell #screen .vv-visual-sidebar .vv-forma-tools select{width:100%;min-width:0;font-size:14px;padding:6px 2px}
+@media(max-width:940px){
+body.vv-visual-shell #screen.vv-visual-app:not(.compact29) .vv-visual-toolbar{grid-template-columns:minmax(0,1fr) 135px}
+body.vv-visual-shell #screen.vv-visual-app:not(.compact29) .vv-visual-toolbar>.vv-toolbar-group{justify-content:flex-start}
+body.vv-visual-shell #screen.vv-visual-app .vv-visual-layout{display:grid!important;grid-template-columns:220px minmax(320px,1fr) 250px!important}
+body.vv-visual-shell #screen.vv-visual-app.vv-sin-paneles .vv-visual-layout{grid-template-columns:minmax(0,1fr)!important}
+body.vv-visual-shell #screen.vv-visual-app:not(.vv-sin-paneles) .vv-visual-sidebar{display:block!important}
+}
+body.vv-visual-shell #screen .vv-visual-sidebar .vv-forma-tools select:nth-of-type(5){grid-column:1/-1;width:100%;max-width:100%!important}
+body.vv-visual-shell #screen.vv-visual-app .vv-visual-sidebar .vv-forma-tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.vv-visual-shell #screen .vv-visual-toolbar button[disabled]{opacity:.6!important}
+body.vv-visual-shell #screen .vv-visual-toolbar :is(button,select){scroll-margin:8px}
 
 </style>
 <header><b><img class=vv-logo src="assets/logo-volcan-vivo-claro.svg" alt="Volcán Vivo"><img class=vv-logo-oscuro hidden src="assets/logo-volcan-vivo-oscuro.svg" alt="Volcán Vivo"></b><div id=account></div></header>
@@ -3289,16 +3339,25 @@ const vvGrapesVersion='0.23.9';
 const vvSupabaseVersion='2.120.0';
 const vvPageColumns='id,slug,titulo,datos,estado,actualizado,actualizado_por,alcance,proyecto_id';
 
+// Al cerrar el editor, interrumpe la limpieza diferida del lienzo temporal de GrapesJS.
+function vvDesmontar29(editor){
+ const temporal=editor.Components?.shallow
+ if(temporal){
+  for(const grupo of Object.values(temporal._events||{}))for(const ev of grupo)ev.callback?.cancel?.()
+  temporal.off()
+ }
+ editor.destroy()
+}
 function destroyVisualEditor(){
  vvVisualToken++;
  if(window.__vvEditorCloudChannel){try{window.__vvEditorClient?.removeChannel(window.__vvEditorCloudChannel)}catch{}window.__vvEditorCloudChannel=null}
  if(window.__vvEditorPresenceChannel){try{window.__vvEditorClient?.removeChannel(window.__vvEditorPresenceChannel)}catch{}window.__vvEditorPresenceChannel=null}
  window.vvEditorPageActions=null;window.vvOpenPublicPreview=null;
  document.body.classList.remove('vv-visual-shell');
- document.getElementById('screen')?.classList.remove('vv-visual-app');
+ document.getElementById('screen')?.classList.remove('vv-visual-app','vv-sin-paneles','vv-sin-barras','compact29');
  clearTimeout(vvVisualAutosaveTimer);
  if(vvVisualEditor){
-  try{vvVisualEditor.destroy()}catch{}
+  try{vvDesmontar29(vvVisualEditor)}catch{}
   vvVisualEditor=null;
  }
 }
@@ -3590,7 +3649,7 @@ function editorVisual(contextoWeb=null){
  const layout=add(root,'div','','vv-visual-layout')
  const left=add(layout,'aside','','vv-visual-sidebar')
  add(left,'h3','Añadir elementos')
- add(left,'p','1. Elige una pieza. 2. Arrástrala a la página. 3. Haz clic para editarla.')
+ add(left,'p','Haz clic para añadir al final o arrastra la pieza al lugar que quieras.')
  const blocks=add(left,'div','','vv-visual-blocks');blocks.id='vv-gjs-blocks';blocks.setAttribute('aria-label','Biblioteca de elementos para añadir')
  const center=add(layout,'div','','vv-visual-center')
  const actions=add(center,'div','','vv-device-actions')
@@ -3608,6 +3667,7 @@ function editorVisual(contextoWeb=null){
  const traitSummary=document.createElement('summary');traitSummary.textContent='Contenido y enlaces'
  traitDetails.append(traitSummary);const traits=add(traitDetails,'div');traits.id='vv-gjs-traits';right.append(traitDetails)
  const status=add(root,'p','Preparando el editor…','vv-visual-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite')
+ new MutationObserver(()=>{if(/TypeError|failed to fetch|networkerror|load failed|Postgrest|permission denied|undefined|cannot read|violates |duplicate key|invalid input|\bError:|JWT|PGRST/i.test(status.textContent))status.textContent='No se pudo completar la acción. Revisa tu conexión y tus permisos e inténtalo de nuevo.'}).observe(status,{childList:true,characterData:true,subtree:true})
  const token=++vvVisualToken;
  const reintentar28=button(pagebar,'Intentar de nuevo',()=>{window.__vvGrapesPromise=null;destroyVisualEditor();editorVisual(contextoWeb)},'soft');reintentar28.hidden=true
  status.textContent='Preparando el editor… Nueva página y Publicar dependen de la carga y de tus permisos.'
@@ -3682,6 +3742,7 @@ function editorVisual(contextoWeb=null){
    assetManager:{upload:false,assets:[]}
   });
   vvVisualEditor=ed;
+  ed.on('run:core:component-delete:before',opts=>{if(!confirm('¿Borrar el elemento seleccionado del borrador?'))opts.abort=true})
   let vvRestoring=false;
   let vvCloudPage=null,vvCloudDirty=false,vvCloudChannel=null;
   // Protección contra pérdida de cambios cuando dos personas editan la misma página.
@@ -3830,12 +3891,83 @@ function editorVisual(contextoWeb=null){
    c.addStyle({position:'absolute',top:top.toFixed(2)+'%',left:left.toFixed(2)+'%',right:'auto',bottom:'auto',transform:'none','z-index':(c.getStyle()||{})['z-index']||'2'});
    ed.select(c);
   }catch{}},0)});
-  ed.on('component:selected',()=>{
-   const style=ed.getSelected()?.getStyle?.()||{};
-   if(style['font-family'])fontPicker.value=style['font-family'];
-   if(style['font-size'])sizePicker.value=style['font-size'];
-   if(style.color&&/^#[0-9a-f]{6}$/i.test(style.color))textColor.value=style.color;
-  });
+  const units=add(right,'details','','unidades29')
+  add(units,'summary','¿Qué significan las medidas?')
+  add(units,'p','px mide píxeles. % toma una parte del espacio disponible. 1 vw y 1 vh equivalen al 1 % del ancho y alto de la ventana. rem usa el tamaño de letra base de la página y em el del elemento. deg indica grados de giro.')
+  const dic29={'Min width':'Ancho mínimo','Max width':'Ancho máximo','Min height':'Alto mínimo','Max height':'Alto máximo','Aspect ratio':'Proporción','Font weight':'Grosor de letra','Font style':'Estilo de letra','Text decoration':'Decoración','Line height':'Interlineado','Letter spacing':'Espaciado entre letras','Text align':'Alineación','Text transform':'Mayúsculas y minúsculas','Background color':'Color de fondo','Background image':'Imagen de fondo','Background size':'Tamaño del fondo','Background position':'Posición del fondo','Background repeat':'Repetición del fondo','Background':'Fondo','Opacity':'Opacidad','Border width':'Grosor del borde','Border style':'Estilo del borde','Border color':'Color del borde','Border radius':'Esquinas','Box shadow':'Sombra','Object fit':'Ajuste de imagen','Object position':'Posición de imagen','Padding':'Espacio interior','Margin':'Margen','Gap':'Separación','Position':'Posición','Top':'Arriba','Bottom':'Abajo','Right':'Derecha','Left':'Izquierda','Text':'Texto','Link':'Enlace','Image':'Imagen','Wrapper':'Página','Body':'Página','Box':'Caja','Heading':'Título','Section':'Sección','Bold':'Negrita','Italic':'Cursiva','Underline':'Subrayar','Strikethrough':'Tachar','Insert link':'Insertar enlace','Wrap for style':'Agrupar para dar estilo','Select Parent':'Seleccionar contenedor','Move':'Mover','Delete':'Borrar','Clone':'Duplicar','None':'Ninguno','Default':'Predeterminado','Solid':'Continuo','Dashed':'Guiones','Dotted':'Puntos','Center':'Centro','Normal':'Normal','Justify':'Justificar','Uppercase':'Mayúsculas','Lowercase':'Minúsculas','Capitalize':'Inicial mayúscula','Float':'Flotación','Overflow':'Desbordamiento','Direction':'Dirección','Display':'Distribución','Flex wrap':'Ajustar filas','Justify content':'Distribuir contenido','Align items':'Alinear elementos','Align content':'Alinear contenido'}
+  const traducir29=n=>{
+   if(n.nodeType===3){
+    const t=n.data.trim();if(Object.hasOwn(dic29,t)&&dic29[t]!==t)n.data=n.data.replace(t,dic29[t])
+   }else if(n.nodeType===1){
+    for(const k of ['title','aria-label','data-tooltip']){const x=n.getAttribute(k);if(x&&Object.hasOwn(dic29,x)&&dic29[x]!==x)n.setAttribute(k,dic29[x])}
+    for(const c of n.childNodes)traducir29(c)
+   }
+  }
+  const obs29=new MutationObserver(ms=>{for(const m of ms){if(m.type==='childList'){for(const n of m.addedNodes)traducir29(n)}else traducir29(m.target)}})
+  for(const el of [right,canvas]){traducir29(el);obs29.observe(el,{childList:true,subtree:true,attributes:true,attributeFilter:['title','aria-label','data-tooltip']})}
+  ed.on('destroy',()=>obs29.disconnect())
+  const medir29=()=>{
+   const x=ed.getSelected()?.getEl?.()
+   if(!x?.ownerDocument?.defaultView)return
+   const s=x.ownerDocument.defaultView.getComputedStyle(x)
+   for(const [p,v,t] of [[fontPicker,s.fontFamily,s.fontFamily.split(',')[0].replaceAll('"','')],[sizePicker,s.fontSize,parseFloat(parseFloat(s.fontSize).toFixed(2))+' px']]){
+    p.querySelector('[data-real]')?.remove()
+    if(![...p.options].some(o=>o.value===v)){const o=new Option(t,v);o.dataset.real='1';p.prepend(o)}p.value=v
+   }
+   const rgb=s.color.match(/\d+/g);if(rgb)textColor.value='#'+rgb.slice(0,3).map(n=>(+n).toString(16).padStart(2,'0')).join('')
+  }
+  ed.on('component:selected component:styleUpdate device:select',()=>requestAnimationFrame(medir29))
+  let lastDrag29=0
+  ed.on('block:drag:stop',(_,b)=>{lastDrag29=Date.now()})
+  const pieces29=document.getElementById('vv-gjs-blocks')
+  const clickable29=()=>pieces29.querySelectorAll('.gjs-block').forEach(n=>{n.tabIndex=0;n.setAttribute('role','button');n.title='Añadir al final o arrastrar a la página'})
+  const ob29=new MutationObserver(clickable29);ob29.observe(pieces29,{childList:true,subtree:true});clickable29();ed.on('destroy',()=>ob29.disconnect())
+  const insertar29=e=>{
+   const n=e.target.closest('.gjs-block');if(!n||e.type==='keydown'&&!['Enter',' '].includes(e.key))return
+   if(e.type==='click'&&Date.now()-lastDrag29<300)return
+   e.preventDefault();e.stopPropagation()
+   if(!vvCloudPage||changing29||publishing29)return
+   const block=ed.BlockManager.getAll().find(b=>b.view?.el===n||b.get('label')===n.querySelector('.gjs-block-label')?.textContent.trim())
+   if(!block)return
+   const c=(ed.getWrapper().find('main')[0]||ed.getWrapper()).append(block.get('content'))[0]
+   if(c){ed.select(c);c.getEl()?.scrollIntoView({block:'center'});status.textContent='Se añadió «'+block.get('label')+'» al final del contenido.'}
+  }
+  pieces29.addEventListener('click',insertar29,true);pieces29.addEventListener('keydown',insertar29,true)
+  if(matchMedia('(max-width: 980px), (max-height: 620px)').matches&&!root.classList.contains('vv-sin-paneles')){root.classList.add('vv-sin-paneles');panelesBtn.textContent='◨ Ver paneles';panelesBtn.setAttribute('aria-pressed','true')}
+  const compact=add(vista,'button','Ocultar herramientas','soft')
+  compact.type='button';compact.onclick=()=>{const on=root.classList.toggle('compact29');compact.textContent=on?'Ver herramientas':'Ocultar herramientas';compact.setAttribute('aria-expanded',String(!on))}
+  function menu29(doc){
+   if(!doc?.head||doc.getElementById('vv-mobile29'))return
+   const style=doc.createElement('style');style.id='vv-mobile29'
+   style.textContent='.menu29{display:none!important}@media(max-width:620px){header:has(.menu29){flex-wrap:wrap!important;height:auto!important}header .menu29{display:inline-flex!important;padding:10px 16px;border-radius:24px;background:#31295d;color:white;font:bold 16px sans-serif}header:has(.menu29) nav{display:none!important}header:has(.menu29[aria-expanded=true]) nav{display:flex!important;width:100%!important;flex-direction:column!important}}'
+   doc.head.append(style)
+   const actualizar=()=>{for(const nav of doc.querySelectorAll('header nav')){
+    const h=nav.closest('header');if(h.querySelector('.menu29,button[aria-controls]'))continue
+    const b=doc.createElement('button');b.type='button';b.contentEditable='false';b.className='menu29';b.textContent='☰ Menú';b.setAttribute('aria-expanded','false')
+    b.onclick=e=>{e.preventDefault();e.stopPropagation();b.setAttribute('aria-expanded',String(b.getAttribute('aria-expanded')!=='true'))}
+    nav.before(b)
+   }}
+   actualizar();new MutationObserver(actualizar).observe(doc.body,{childList:true,subtree:true})
+  }
+  const resumen29=(old,html,css)=>{
+   if(!old)return 'No hay una versión publicada disponible para comparar.'
+   const datos=v=>{const t=document.createElement('template');t.innerHTML=v;return [t.content.textContent.trim().replace(/\\s+/g,' '),...['h1,h2,h3','img','a'].map(k=>t.content.querySelectorAll(k).length)]}
+   const a=datos(old.html),b=datos(html)
+   return [a[0]===b[0]?'Texto sin cambios':'Texto modificado',...['Títulos','Imágenes','Enlaces'].map((x,i)=>x+' '+a[i+1]+' → '+b[i+1]),old.css===css?'Estilos sin cambios':'Estilos modificados'].join(' · ')
+  }
+  const giro29=()=>{
+   const h=[...ed.Canvas.getDocument().querySelectorAll('h1,h2')].find(x=>/somos volcán vivo/i.test(x.textContent))
+   for(let n=h;n;n=n.parentElement){const s=n.ownerDocument.defaultView.getComputedStyle(n)
+    if(s.rotate&&s.rotate!=='none'&&parseFloat(s.rotate)||s.transform!=='none'&&Math.abs(new DOMMatrix(s.transform).b)>.001)return 'El título «Somos Volcán Vivo» se ve girado. Confirma con el equipo si es intencional antes de publicar.\n'}
+   return ''
+  }
+
+
+
+
+
+
+
   const blocks=[
    ['vv-site-header','Cabecera del sitio','Identidad y marca','<header class="vv-page-header"><div class="vv-site-brand"><div class="vv-logo-placeholder">AÑADIR LOGO</div><strong>VOLCÁN VIVO</strong></div><nav class="vv-site-nav"><a href="#">Inicio</a><a href="#">Proyectos</a><a href="#">Participa</a></nav></header>'],
    ['vv-logo','Logotipo oscuro','Identidad y marca','<img src="assets/logo-volcan-vivo-oscuro.svg" alt="Volcán Vivo" style="display:block;width:180px;height:auto;object-fit:contain">'],
@@ -3907,24 +4039,59 @@ function editorVisual(contextoWeb=null){
    if(!vvCloudPage)return;
    vvCloudChannel=cloudClient.channel('vv-editor-page-'+vvCloudPage.id)
     .on('postgres_changes',{event:'UPDATE',schema:'public',table:'vv_diseno_paginas',filter:'id=eq.'+vvCloudPage.id},payload=>{
-     const incoming=payload.new;if(incoming.actualizado_por===cloudUser.id)return;
+     const incoming=payload.new;if(token!==vvVisualToken||incoming.id!==vvCloudPage?.id||changing29||publishing29||incoming.actualizado_por===cloudUser.id)return;
      if((vvCloudDirty&&hasRealChanges())||vvConflict){status.textContent='Otra persona guardó cambios. Al guardar los tuyos se conservarán ambas versiones.';return}
      vvRestoring=true;ed.loadProjectData(incoming.datos||{});vvRestoring=false;markSynced();vvCloudPage=incoming;status.textContent='Se actualizaron los cambios compartidos.';
     }).subscribe();
    window.__vvEditorCloudChannel=vvCloudChannel;
   };
+  let changing29=false, saving29=null, publishing29=false
+  const retry29=add(status.parentNode,'button','Intentar de nuevo','retry29')
+  retry29.hidden=true;retry29.type='button'
+  const lock29=on=>{toolbar.inert=on;layout.inert=on;pagebar.inert=on;topbar.inert=on;pageSelect.disabled=on;root.setAttribute('aria-busy',String(on))}
   const switchCloudPage=async page=>{
-   if(!page||page.id===vvCloudPage?.id)return;
-   clearTimeout(vvVisualAutosaveTimer);
-   if(vvCloudDirty&&await saveCloudPage(false)===false)return;
-   const {data:fresh,error:freshError}=await cloudClient.from('vv_diseno_paginas').select(vvPageColumns).eq('id',page.id).single();
-   if(freshError)throw freshError;
-   page=fresh;vvCloudPages=vvCloudPages.map(item=>item.id===page.id?page:item);
-   vvCloudPage=page;vvCloudDirty=false;hideConflict();
-   vvRestoring=true;ed.loadProjectData(page.datos||{});vvRestoring=false;markSynced();
-   renderPageSelect();subscribeCurrentPage();
-   status.textContent='Editando “'+page.titulo+'”. Los cambios se guardan automáticamente.';
+   pageSelect.value=vvCloudPage?.id||''
+   if(!page||changing29||publishing29||page.id===vvCloudPage?.id)return false
+   changing29=true;lock29(true);retry29.hidden=true
+   let previous,backup
+   try{
+    ed.Canvas.getDocument()?.activeElement?.blur();clearTimeout(vvVisualAutosaveTimer)
+    if(saving29&&await saving29===false)return false
+    if(vvConflict){status.textContent='Resuelve la edición simultánea antes de cambiar de página.';return false}
+    if(vvCloudPage&&hasRealChanges()&&await saveCloudPage(false)===false)return false
+    status.textContent='Abriendo «'+page.titulo+'»…'
+    const {data:fresh,error}=await cloudClient.from('vv_diseno_paginas').select(vvPageColumns).eq('id',page.id).single()
+    if(token!==vvVisualToken)return false
+    if(error||!fresh?.datos||fresh.id!==page.id||!fresh.datos.pages?.length)throw Error()
+    previous=vvCloudPage;backup=structuredClone(ed.getProjectData())
+    vvRestoring=true
+    ed.loadProjectData(fresh.datos)
+    vvCloudPage=fresh;vvCloudPages=vvCloudPages.map(x=>x.id===fresh.id?fresh:x)
+    markSynced();vvCloudDirty=false;hideConflict()
+    renderPageSelect();subscribeCurrentPage()
+    status.textContent='Editando «'+fresh.titulo+'». Los cambios se guardan automáticamente.'
+    return true
+   }catch{
+    if(token!==vvVisualToken)return false
+    if(backup){vvCloudPage=previous;ed.loadProjectData(backup);markSynced();renderPageSelect();subscribeCurrentPage()}
+    pageSelect.value=vvCloudPage?.id||''
+    status.textContent='No se pudo cargar la página. Revisa tu conexión e inténtalo de nuevo.'
+    retry29.hidden=false;retry29.onclick=()=>switchCloudPage(page)
+    return false
+   }finally{vvRestoring=false;changing29=false;lock29(false)}
   };
+
+
+
+
+
+
+
+
+
+
+
+
   const refreshCloudPages=async()=>{
    let listaWeb=cloudClient.from('vv_diseno_paginas').select(vvPageColumns)
    if(alcanceWeb)listaWeb=listaWeb.eq('alcance','proyecto').eq('proyecto_id',alcanceWeb.id).neq('estado','archivado')
@@ -3961,7 +4128,8 @@ function editorVisual(contextoWeb=null){
    renderPageSelect();subscribeCurrentPage();
    status.textContent='Borrador conectado. Estás editando “'+vvCloudPage.titulo+'”.';
   };
-  const saveCloudPage=async(makeVersion=false,forceOverServer=null)=>{
+  const saveCloudPage=(...args)=>{if(saving29)return saving29;return saving29=save29(...args).finally(()=>{saving29=null})}
+  const save29=async(makeVersion=false,forceOverServer=null)=>{
    if(!vvCloudPage)throw Error('Todavía no se ha cargado la página.');
    if(vvConflict&&!forceOverServer){status.textContent='Hay una edición simultánea sin resolver. Elige una opción en el aviso para seguir guardando.';return false}
    const snapshot=ed.getProjectData(),base=forceOverServer||vvCloudPage;
@@ -3982,7 +4150,7 @@ function editorVisual(contextoWeb=null){
     showConflict(server);
     return false;
    }
-   vvCloudPage=data;vvCloudDirty=false;vvSyncedJson=JSON.stringify(snapshot);hideConflict();vvTrasPagina();
+   if(token!==vvVisualToken||base.id!==vvCloudPage?.id)return false;vvCloudPage=data;vvSyncedJson=JSON.stringify(snapshot);vvCloudDirty=hasRealChanges();hideConflict();vvTrasPagina();
    vvCloudPages=vvCloudPages.map(page=>page.id===data.id?data:page);
    if(makeVersion)await saveVersion(vvCloudPage.id,snapshot,'Guardado manual desde el editor');
    status.textContent=makeVersion?'Página guardada. Se creó una copia de seguridad.':'Cambios guardados automáticamente.';
@@ -4018,7 +4186,7 @@ function editorVisual(contextoWeb=null){
     // descargado, donde Chrome no deja abrir direcciones blob: en otra pestaña.
     const opened=window.open('','_blank');
     if(!opened){status.textContent='El navegador bloqueó la ventana. Permite ventanas emergentes para este archivo y vuelve a intentarlo.';return}
-    try{opened.document.open();opened.document.write(html);opened.document.close()}
+    try{opened.document.open();opened.document.write(html);opened.document.close();menu29(opened.document)}
     catch{const url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));opened.location.href=url;setTimeout(()=>URL.revokeObjectURL(url),60000)}
     status.textContent=ruta&&(route||'index')===ruta?'Se abrió el sitio completo con tu borrador de «'+vvCloudPage.titulo+'» en su lugar. No se publicó nada.':'Se abrió el sitio completo tal como está publicado.';
    }catch(error){status.textContent='No se pudo abrir el sitio: '+(error.message||'intenta de nuevo')}
@@ -4032,7 +4200,7 @@ function editorVisual(contextoWeb=null){
     clearTimeout(vvVisualAutosaveTimer);
     if(vvCloudDirty&&await saveCloudPage(false)===false)return;
     const existing=vvCloudPages.find(page=>page.slug===slug);
-    if(existing){await switchCloudPage(existing);status.textContent='Esta página ya estaba importada. Se abrió su borrador.';return}
+    if(existing){if(!await switchCloudPage(existing))return;status.textContent='Esta página ya estaba importada. Se abrió su borrador.';return}
     const previousData=ed.getProjectData();
     vvRestoring=true;
     try{ed.setStyle(vvPublicCss);ed.setComponents(markup);var importedData=ed.getProjectData()}
@@ -4040,26 +4208,69 @@ function editorVisual(contextoWeb=null){
     const {data,error}=await cloudClient.from('vv_diseno_paginas').insert({slug,titulo:title,datos:importedData,estado:'borrador'}).select(vvPageColumns).single();
     if(error)throw error;
     vvCloudPages.push(data);
-    await switchCloudPage(data);
+    if(!await switchCloudPage(data))return;
     status.textContent='«'+title+'» se importó desde la página pública y ahora es un borrador editable. La versión pública no cambió.';
    }catch(error){vvRestoring=false;status.textContent='No se pudo importar la página: '+(error.message||'revisa los permisos')}
   };
   const makePageSlug=title=>String(title||'pagina').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'pagina';
   const createCloudPage=async plantilla=>{
-   const title=plantilla==='inicio'?'Inicio · propuesta':prompt(plantilla==='proyecto'?'¿Cómo se llama el proyecto?':'¿Cómo se llamará la nueva página?',plantilla==='proyecto'?'Nombre del proyecto':'Nueva página');if(!title||!title.trim())return;
-   try{
-    clearTimeout(vvVisualAutosaveTimer);if(vvCloudDirty&&await saveCloudPage(false)===false)return;
-    const base=makePageSlug(title.trim());let slug=base,n=2;while(vvCloudPages.some(page=>page.slug===slug)){slug=base+'-'+n++}
-       let starter='<main style="max-width:1100px;margin:0 auto;padding:64px 6%;color:#183f37"><h1 style="font-size:48px">'+title.trim().replace(/[<>]/g,'')+'</h1><p>Comienza a diseñar esta página agregando elementos desde el panel izquierdo.</p></main>';
-    const starterCss='body{margin:0;background:#fcf6e7;color:#183f37;font-family:Inter,Arial,sans-serif}';
-    const nombre=title.trim().replace(/[<>&]/g,'');
-    if(plantilla==='proyecto')starter='<main>'+vvPlantillaProyecto.replace('Nombre del proyecto',nombre)+'</main>';
-    if(plantilla==='inicio')starter=vvPlantillaInicio;
-    const previousData=ed.getProjectData();vvRestoring=true;ed.setStyle(starterCss);ed.setComponents(starter);const starterData=ed.getProjectData();ed.loadProjectData(previousData);vvRestoring=false;markSynced();
-    const {data,error}=await cloudClient.from('vv_diseno_paginas').insert({slug,titulo:title.trim(),datos:starterData,estado:'borrador',alcance:accesoWeb.rol==='proyecto'?'proyecto':'general',proyecto_id:accesoWeb.rol==='proyecto'?(pageProjectSelect?.value||null):null}).select(vvPageColumns).single();
-    if(error)throw error;vvCloudPages.push(data);await switchCloudPage(data);
-   }catch(error){status.textContent='No se pudo crear la página: '+(error.message||'revisa los permisos')}
+   if(alcanceWeb||changing29||publishing29)return
+   const d=add(document.body,'dialog','','nueva29')
+   d.setAttribute('aria-label','Crear página')
+   add(d,'h2','Nueva página')
+   const f=add(d,'form'),l=add(f,'label','Nombre de la página'),nombre=add(l,'input')
+   nombre.required=true;nombre.maxLength=100;nombre.autofocus=true
+   const t=add(f,'label','Punto de partida'),tipo=add(t,'select')
+   tipo.append(new Option('Página en blanco','blanco'),new Option('Plantilla de proyecto','proyecto'),new Option('Propuesta de Inicio','inicio'))
+   tipo.value=plantilla||'blanco'
+   add(f,'p','Se guardará un borrador privado. El sitio público seguirá igual.')
+   const aviso=add(f,'p');aviso.setAttribute('role','alert')
+   const botones=add(f,'div'),cancel=add(botones,'button','Cancelar'),ok=add(botones,'button','Crear borrador')
+   cancel.type='button';cancel.onclick=()=>d.close();ok.type='submit'
+   d.onclose=()=>d.remove();d.oncancel=e=>{if(ok.disabled)e.preventDefault()}
+   f.onsubmit=async e=>{
+    e.preventDefault();if(ok.disabled)return
+    const title=nombre.value.trim();plantilla=tipo.value
+    if(!title||!makePageSlug(title)){aviso.textContent='Escribe un nombre con letras o números.';return}
+    if(accesoWeb.rol==='proyecto'&&!pageProjectSelect?.value){aviso.textContent='Elige primero el proyecto en la barra de páginas.';return}
+    cancel.disabled=ok.disabled=true;aviso.textContent='Creando el borrador…'
+    try{
+     clearTimeout(vvVisualAutosaveTimer)
+     if(saving29)await saving29
+     if(vvConflict||vvCloudPage&&hasRealChanges()&&await saveCloudPage(false)===false){d.close();return}
+     const base=makePageSlug(title);let slug=base,n=2
+     while(vvCloudPages.some(page=>page.slug===slug)||['inicio','encabezado','pie','quienes-somos','proyectos'].includes(slug))slug=base+'-'+n++
+     const tmp=document.createElement('div')
+     const temp=grapesjs.init({container:tmp,headless:true,storageManager:false,telemetry:false})
+     let starterData
+     try{
+      temp.setStyle('body{margin:0;background:#fcf6e7;color:#183f37;font-family:Inter,Arial,sans-serif}')
+      temp.setComponents(plantilla==='inicio'?vvPlantillaInicio:plantilla==='proyecto'?'<main>'+vvPlantillaProyecto.replaceAll('Nombre del proyecto',()=>title.replace(/[<>&]/g,''))+'</main>':'<main style="min-height:60vh;padding:5%"></main>')
+      starterData=temp.getProjectData()
+     }finally{vvDesmontar29(temp)}
+     const {data,error}=await cloudClient.from('vv_diseno_paginas').insert({slug,titulo:title,datos:starterData,estado:'borrador',alcance:accesoWeb.rol==='proyecto'?'proyecto':'general',proyecto_id:accesoWeb.rol==='proyecto'?pageProjectSelect.value:null}).select(vvPageColumns).single()
+     if(error||!data)throw Error()
+     vvCloudPages.push(data);renderPageSelect();d.close()
+     if(await switchCloudPage(data))status.textContent='Borrador creado · '+title
+    }catch{aviso.textContent='No se pudo crear el borrador. Revisa tu conexión, el nombre y tus permisos.';cancel.disabled=ok.disabled=false}
+   }
+   d.showModal();nombre.focus()
   };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   const renameCloudPage=async()=>{
    if(!vvCloudPage)return;const title=prompt('Nuevo nombre para esta página:',vvCloudPage.titulo);if(!title||!title.trim()||title.trim()===vvCloudPage.titulo)return;
    const base=makePageSlug(title.trim());let slug=base,n=2;while(vvCloudPages.some(page=>page.id!==vvCloudPage.id&&page.slug===slug)){slug=base+'-'+n++}
@@ -4076,7 +4287,7 @@ function editorVisual(contextoWeb=null){
     const title=prompt('Nombre de la copia:',vvCloudPage.titulo+' (copia)');if(!title||!title.trim())return;
     const base=makePageSlug(title.trim());let slug=base,n=2;while(vvCloudPages.some(page=>page.slug===slug)){slug=base+'-'+n++}
     const {data,error}=await cloudClient.from('vv_diseno_paginas').insert({slug,titulo:title.trim(),datos:ed.getProjectData(),estado:'borrador',alcance:vvCloudPage.alcance||'general',proyecto_id:vvCloudPage.proyecto_id||null}).select(vvPageColumns).single();
-    if(error)throw error;vvCloudPages.push(data);await switchCloudPage(data);
+    if(error)throw error;vvCloudPages.push(data);if(!await switchCloudPage(data))return;
    }catch(error){status.textContent='No se pudo duplicar: '+(error.message||'revisa los permisos')}
   };
   const deleteCloudPage=async()=>{
@@ -4084,20 +4295,21 @@ function editorVisual(contextoWeb=null){
    if(!confirm('¿Eliminar la página “'+vvCloudPage.titulo+'”? Esta acción no se puede deshacer.'))return;
    try{
     clearTimeout(vvVisualAutosaveTimer);if(vvCloudDirty&&await saveCloudPage(false)===false)return;
-    const deleting=vvCloudPage;const {error}=await cloudClient.from('vv_diseno_paginas').delete().eq('id',deleting.id);if(error)throw error;
-    vvCloudPages=vvCloudPages.filter(page=>page.id!==deleting.id);const home=vvCloudPages.find(page=>page.slug==='inicio')||vvCloudPages[0];
-    vvCloudPage=null;await switchCloudPage(home);renderPageSelect();status.textContent='Página eliminada.';
-   }catch(error){status.textContent='No se pudo eliminar: '+(error.message||'revisa los permisos')}
+    const deleting=vvCloudPage;const home=vvCloudPages.find(x=>x.slug==='inicio'&&x.id!==deleting.id)||vvCloudPages.find(x=>x.id!==deleting.id);if(!home||!await switchCloudPage(home))return;const {data:removed,error}=await cloudClient.from('vv_diseno_paginas').delete().eq('id',deleting.id).eq('actualizado',deleting.actualizado).select('id').single();if(error||!removed)throw error;
+    vvCloudPages=vvCloudPages.filter(page=>page.id!==deleting.id)
+    renderPageSelect();status.textContent='Página eliminada.'
+   }catch{status.textContent='No se pudo eliminar la página. Comprueba si alguien la actualizó y revisa tus permisos.'}
   };
-  pageSelect.onchange=()=>switchCloudPage(vvCloudPages.find(page=>page.id===pageSelect.value)).catch(error=>{status.textContent='No se pudo cambiar de página: '+error.message});
+  pageSelect.onchange=()=>switchCloudPage(vvCloudPages.find(page=>page.id===pageSelect.value))
   if(alcanceWeb){
    pageAdd.hidden=pageDuplicate.hidden=true
    salirWeb=async()=>{if(!vvCloudPage||!vvCloudDirty)return true;try{return await saveCloudPage(false)!==false}catch{status.textContent='No se guardaron los cambios. Revisa tu conexión antes de salir.';return false}}
   }
-  loadCloudPage().then(()=>{pageAdd.disabled=!!alcanceWeb;pageRename.disabled=pageDuplicate.disabled=!vvCloudPage;pageImport.disabled=accesoWeb.rol==='proyecto';sitePreviewButton.disabled=false;reintentar28.hidden=true;if(alcanceWeb)pageAdd.title='Para crear una página, vuelve a Administración del proyecto.';}).catch(error=>{reintentar28.hidden=false;status.textContent='No se pudo abrir el borrador: '+(error.message||'revisa la conexión y los permisos')});
+  loadCloudPage().then(()=>{pageAdd.disabled=!!alcanceWeb;pageRename.disabled=pageDuplicate.disabled=!vvCloudPage;pageImport.disabled=accesoWeb.rol==='proyecto';sitePreviewButton.disabled=false;reintentar28.hidden=true;if(alcanceWeb)pageAdd.title='Para crear una página, vuelve a Administración del proyecto.';}).catch(error=>{reintentar28.hidden=false;status.textContent='No se pudo cargar la página. Revisa tu conexión e inténtalo de nuevo.'});
   // Los botones de la barra de páginas se crean antes de cargar GrapesJS; llegan a estas funciones por aquí.
   window.vvEditorPageActions={createCloudPage,renameCloudPage,duplicateCloudPage,deleteCloudPage,importPublicPage};
-  ed.on('update',()=>{if(vvRestoring)return;vvCloudDirty=true;status.textContent='Cambios pendientes de guardar en la nube…';clearTimeout(vvVisualAutosaveTimer);vvVisualAutosaveTimer=setTimeout(()=>{if(!vvConflict&&!hasRealChanges()){vvCloudDirty=false;if(status.textContent.startsWith('Cambios pendientes'))status.textContent='Todo está guardado.';return}saveCloudPage(false).catch(error=>{status.textContent='No se pudo guardar en la nube: '+(error.message||'intenta de nuevo')})},900);});
+  pageAdd.onclick=()=>createCloudPage()
+  ed.on('update',()=>{if(token!==vvVisualToken||vvRestoring||changing29||publishing29||!vvCloudPage||!hasRealChanges())return;vvCloudDirty=true;status.textContent='Cambios pendientes de guardar en la nube…';clearTimeout(vvVisualAutosaveTimer);vvVisualAutosaveTimer=setTimeout(()=>{if(token!==vvVisualToken)return;if(!vvConflict&&!hasRealChanges()){vvCloudDirty=false;if(status.textContent.startsWith('Cambios pendientes'))status.textContent='Todo está guardado.';return}saveCloudPage(false).catch(error=>{status.textContent='No se pudo guardar. Revisa tu conexión y vuelve a pulsar Guardar.'})},900);});
   const tamanos=add(actions,'div','','vv-tamanos');tamanos.setAttribute('role','group');tamanos.setAttribute('aria-label','Ver la página como en');
   const botonesTamano=[['Computadora','🖥'],['Tableta','▭'],['Celular','📱']].map(([nombre,icono])=>{
    const b=button(tamanos,icono,()=>{ed.setDevice(nombre);botonesTamano.forEach(x=>x.setAttribute('aria-pressed',String(x===b)))},'soft');
@@ -4224,7 +4436,7 @@ function editorVisual(contextoWeb=null){
    const fuentes=[ed.Canvas.getDocument()?.getElementById('vv-fuentes')?.textContent||'',document.getElementById('vv-fuentes-propias')?.textContent||''];
    w.document.open();
    w.document.write('<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vista previa · '+titulo+'</title><style>'+fuentes.join('')+'body{margin:0}'+VV_CSS_ANCLAS+ed.getCss()+'</style></head><body><div style="position:sticky;top:0;z-index:99;background:#ffd177;color:#13261f;font:600 15px/1.4 Inter,system-ui,sans-serif;padding:8px 16px;border-bottom:2px solid #17463b">Vista previa del borrador «'+titulo+'». Todavía no está publicado.</div>'+ed.getHtml()+'</body></html>');
-   w.document.close();
+   w.document.close();menu29(w.document);
    status.textContent='Se abrió la vista previa del borrador en otra pestaña.';
   },'soft');
   // Guardar muestra en qué estado está: cambios por guardar, guardando o guardado.
@@ -4264,6 +4476,8 @@ function editorVisual(contextoWeb=null){
    const enMarco=['encabezado','pie'].includes(vvCloudPage?.slug);
    for(const [ruta,tag,id] of [['encabezado','header','vv-encabezado-sitio'],['pie','footer','vv-pie-sitio']]){
     const viejo=doc.getElementById(id);if(viejo)viejo.remove();if(enMarco)continue;
+    menu29(doc)
+    if(tag==='header'&&doc.querySelector('header nav,.vv-page-header,.site-header,nav[aria-label*="principal" i]')||tag==='footer'&&doc.querySelector('footer'))continue;
     const caja=doc.createElement('div');caja.id=id;caja.setAttribute('aria-hidden','true');caja.contentEditable='false';
     caja.style.cssText='position:relative;pointer-events:none;user-select:none';
     const sombra=caja.attachShadow({mode:'open'}),pub=window.vvMarcoPublicado[ruta];
@@ -4273,6 +4487,11 @@ function editorVisual(contextoWeb=null){
     sombra.append(estilo);
     const t=doc.createElement('template');t.innerHTML=pub?.html||vvMarcoBase(tag);sombra.append(t.content);
     const nav=sombra.querySelector('nav');if(ruta==='encabezado'&&nav){nav.replaceChildren(...menu.map(x=>{const a=doc.createElement('a');a.textContent=x;return a}))}
+    if(ruta==='encabezado'&&nav){
+     const menu=doc.createElement('button');menu.type='button';menu.textContent='☰ Menú';menu.setAttribute('aria-expanded','false');menu.className='menu29';menu.style.pointerEvents='auto';caja.removeAttribute('aria-hidden')
+     menu.onclick=()=>menu.setAttribute('aria-expanded',String(menu.getAttribute('aria-expanded')!=='true'));nav.before(menu)
+     estilo.textContent+='.menu29{display:none}@media(max-width:620px){.menu29{display:block;padding:10px 18px;border-radius:24px;background:#31295d;color:white}.menu29[aria-expanded=false]+nav{display:none!important}nav{flex-direction:column;width:100%}}'
+    }
     const nota=doc.createElement('span');nota.className='vv-nota';nota.textContent=(ruta==='encabezado'?'Encabezado':'Pie')+' del sitio · se edita en ⋯ Más';sombra.append(nota);
     if(ruta==='encabezado')doc.body.prepend(caja);else doc.body.append(caja);
    }
@@ -4291,11 +4510,11 @@ function editorVisual(contextoWeb=null){
     ed.setStyle('header,footer{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:14px 5%;font-family:Inter,Arial,sans-serif}header{background:#fff;color:#2b2552}footer{background:#2b2552;color:#f3ecdf}header nav{display:flex;gap:22px;font-weight:600}header nav a,footer a{color:inherit;text-decoration:none}.marca{display:flex;align-items:center;gap:10px;font:800 18px Fraunces,Georgia,serif;color:inherit;text-decoration:none}');
     ed.setComponents(base+nota);const datos=ed.getProjectData();ed.loadProjectData(previo);vvRestoring=false;markSynced();
     const {data,error}=await cloudClient.from('vv_diseno_paginas').insert({slug:ruta,titulo,datos,estado:'borrador',alcance:'general'}).select(vvPageColumns).single();
-    if(error)throw error;vvCloudPages.push(data);await switchCloudPage(data);
+    if(error)throw error;vvCloudPages.push(data);if(!await switchCloudPage(data))return;
     status.textContent=ruta==='encabezado'?'Diseña el encabezado: cambia letras, colores y logo. El menú se llena solo con las páginas de ☰ Menú del sitio. Publica para que se vea en todas las páginas.':'Diseña el pie del sitio. Publica para que se vea en todas las páginas.';
    }catch(error){status.textContent='No se pudo abrir: '+(vvNetworkHint(error)||error.message||'intenta de nuevo')}
   };
-  const vvFuentesCanvas=()=>{try{
+  const vvFuentesCanvas=()=>{if(token!==vvVisualToken)return;try{
    const doc=ed.Canvas.getDocument();if(!doc||!doc.head||doc.getElementById('vv-fuentes'))return;
    const st=doc.createElement('style');st.id='vv-fuentes';
    st.textContent=([...document.querySelectorAll('style')].map(x=>x.textContent).join('\n').match(/@font-face\{[^}]*\}/g)||[]).join('')
@@ -4377,12 +4596,13 @@ function editorVisual(contextoWeb=null){
   const publishState=add(publishTools,'span','','vv-publish-state');publishState.setAttribute('role','status');
   publishButton.title='Cualquier persona que abra el sitio verá este diseño';
   retireButton.title='El sitio vuelve a mostrar su versión original';
+  pagebar.append(publishState);right.prepend(formaTools);right.prepend(units)
   const pintarEstadoPublicacion=()=>{
    const ruta=vvRutaDe(vvCloudPage),pub=ruta&&vvPublicadas[ruta+'|'+vvVersionDe(vvCloudPage)];
    publishButton.hidden=!vvPuedePublicar;retireButton.hidden=!vvPuedePublicar||!pub;
-   publishButton.disabled=!ruta;retireButton.disabled=!pub;
+   publishButton.disabled=!ruta||publishing29||!!vvConflict||!!(pub&&pub.pagina_id===vvCloudPage?.id&&!vvCloudDirty&&vvCloudPage.actualizado&&new Date(vvCloudPage.actualizado)<=new Date(pub.publicado));retireButton.disabled=!pub;
    publishState.className='vv-publish-state';
-   publishState.title='💾 Guardar: guarda tu avance en el panel; solo el equipo lo ve. 🌐 Publicar: lo muestra en el sitio público para todo el mundo.';
+   publishButton.title=publishButton.disabled?'No hay cambios pendientes o esta página no está disponible para publicación.':'Revisar cambios y confirmar publicación';publishState.title='💾 Guardar: guarda tu avance en el panel; solo el equipo lo ve. 🌐 Publicar: lo muestra en el sitio público para todo el mundo.';
    if(!ruta){publishState.textContent=vvCloudPage?'📝 Borrador del panel (no es parte del sitio)':'';return}
    if(!pub){publishState.classList.add('vv-estado-borrador');publishState.textContent='📝 Solo en el panel · aún no está en el sitio';return}
    const fecha=new Date(pub.publicado).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'});
@@ -4398,30 +4618,40 @@ function editorVisual(contextoWeb=null){
    pintarEstadoPublicacion();
   };
   const publicar=async()=>{
-   const ruta=vvRutaDe(vvCloudPage);if(!ruta||!vvPuedePublicar)return;
+   ed.Canvas.getDocument()?.activeElement?.blur();const ruta=vvRutaDe(vvCloudPage);if(!ruta||!vvPuedePublicar||changing29||publishing29||vvConflict)return;
    // Aviso de piezas de plantilla sin completar, para que nada se publique a medias.
    const borrador=ed.getHtml(),pendientes=[];
    if(borrador.includes("NDIwIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iNDAiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMyYjI1NTIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlR1IGZvdG8gYXF1w608L3RleHQ+PC9zdmc+")||vvBloquesProyecto.some(b=>{const m=b[3].match(/src="(data:image\/svg\+xml;base64,[^"]{40})/);return m&&borrador.includes(m[1])}))pendientes.push('fotos de ejemplo («Foto del taller»)');
    if(/vv-logo-placeholder/.test(borrador))pendientes.push('recuadros de «Logotipo» vacíos');
    if(/Nombre de la actividad|En una o dos frases, qué hacemos|escribe aquí otro resultado|Primer paso, en una frase|Escribe aquí la respuesta|Nombre del taller/.test(borrador))pendientes.push('textos de ejemplo');
    if(pendientes.length&&!confirm('Esta página todavía tiene '+pendientes.join(', ')+'. Lo mejor es completarlos o borrarlos antes de publicar. ¿Publicar de todos modos?'))return;
-   if(!confirm('Se publicará «'+vvCloudPage.titulo+'», versión para '+vvVersiones[vvVersionDe(vvCloudPage)].toLowerCase()+', en el sitio de Volcán Vivo. Cualquier persona que abra el sitio verá este diseño. La versión publicada anterior queda guardada. ¿Publicar ahora?'))return;
+   publishing29=true;lock29(true)
    publishButton.disabled=true;status.textContent='Publicando…';
    try{
     clearTimeout(vvVisualAutosaveTimer);
-    if(vvCloudDirty&&await saveCloudPage(false)===false){status.textContent='Antes de publicar, resuelve el aviso de edición simultánea.';return}
+    if(saving29&&await saving29===false)return
+    if((vvCloudDirty||hasRealChanges())&&await saveCloudPage(false)===false){status.textContent='Antes de publicar, resuelve el aviso de edición simultánea.';return}
     vvArreglarStickers();
     let {html,css}=await vvParaPublicar(ed.getHtml(),ed.getCss());
     const usadas=vvFuentesPropias.filter(f=>(html+css).includes(f.familia));
     if(usadas.length)css=usadas.map(vvCaraDe).join('')+css;
     if(html.length+css.length>5500000)throw Error('la página pesa demasiado. Usa imágenes más ligeras e inténtalo de nuevo.');
+    const pagina=vvCloudPage
+    const {data:pub,error:errPub}=await cloudClient.from('vv_sitio_publicado').select('html,css,publicado').eq('ruta',ruta).eq('version',vvVersionDe(pagina)).maybeSingle()
+    if(errPub)throw errPub
+    const {data:actual,error:errActual}=await cloudClient.from('vv_diseno_paginas').select('actualizado').eq('id',pagina.id).single()
+    if(errActual||!actual||actual.actualizado!==pagina.actualizado||vvCloudPage!==pagina||vvConflict){status.textContent='El borrador cambió. Revisa la última versión antes de publicar.';return}
+    if(pub&&pub.html===html&&pub.css===css){status.textContent='El borrador coincide con la página publicada. No hay nada nuevo que publicar.';return}
+    const aviso=giro29()+resumen29(pub,html,css)
+    if(!confirm('¿Publicar «'+pagina.titulo+'» para '+vvVersiones[vvVersionDe(pagina)].toLowerCase()+'?\n\n'+aviso+'\n\nCualquier persona podrá ver esta versión del sitio.')){status.textContent='Publicación cancelada. El borrador sigue en el panel.';return}
+
     const {error}=await cloudClient.rpc('vv_publicar_pagina',{p_pagina:vvCloudPage.id,p_ruta:ruta,p_version:vvVersionDe(vvCloudPage),p_html:html,p_css:css});
     if(error)throw error;
     await cargarPublicadas();
     if(['encabezado','pie'].includes(ruta))window.vvMarcoPublicado[ruta]={html,css};
     status.textContent='Listo: «'+vvCloudPage.titulo+'» ya se ve en el sitio'+(['encabezado','pie'].includes(ruta)?', en todas las páginas':'')+'. Quien lo tenga abierto lo verá al recargar.';
    }catch(error){status.textContent='No se pudo publicar: '+(vvNetworkHint(error)||'intenta de nuevo')}
-   finally{pintarEstadoPublicacion()}
+   finally{publishing29=false;lock29(false);pintarEstadoPublicacion()}
   };
   const retirar=async()=>{
    const ruta=vvRutaDe(vvCloudPage),version=vvVersionDe(vvCloudPage);if(!ruta||!vvPublicadas[ruta+'|'+version])return;
@@ -4486,7 +4716,9 @@ function editorVisual(contextoWeb=null){
   };
   let vvEquipoT=0;const vvEquipoPronto=()=>{clearTimeout(vvEquipoT);vvEquipoT=setTimeout(vvEquipoCanvas,300)};
   ed.on('component:add component:remove canvas:frame:load',vvEquipoPronto);
-  vvTrasPagina=()=>{renderAssetShelf();vvEquipoPronto();if(window.vvBibliotecaImagenes)vvRescatarImagenes();vvArreglarStickers();pintarEstadoPublicacion();[50,400,1500].forEach(t=>setTimeout(()=>{vvFuentesCanvas();vvEncabezadoCanvas()},t))};
+  vvTrasPagina=()=>{renderAssetShelf();vvEquipoPronto();if(window.vvBibliotecaImagenes)vvRescatarImagenes();vvArreglarStickers();pintarEstadoPublicacion();[50,400,1500].forEach(t=>setTimeout(()=>{if(token!==vvVisualToken)return;vvFuentesCanvas();vvEncabezadoCanvas()},t))};
+  const revisarTitulo29=()=>{if(vvBaseDe(vvCloudPage)==='quienes-somos'&&giro29())status.textContent=giro29()}
+  ed.on('canvas:frame:load',()=>setTimeout(revisarTitulo29,400))
   ed.on('update',()=>{if(!vvRestoring)pintarEstadoPublicacion()});
   vvTrasPagina();
   cargarPublicadas().catch(()=>{});
@@ -4542,7 +4774,7 @@ function editorVisual(contextoWeb=null){
     if(vvCloudDirty&&await saveCloudPage(false)===false)return;
     const slug=v==='ninez'?base+'-ninez':base;
     const destino=vvCloudPages.find(page=>page.slug===slug)||await crearVersion(base,v);
-    await switchCloudPage(destino);
+    if(!await switchCloudPage(destino))return;
     status.textContent='Estás en la versión para '+vvVersiones[v].toLowerCase()+' de «'+destino.titulo.replace(/ · niñeces y adolescencias$/,'')+'».';
    }catch(error){status.textContent='No se pudo abrir esa versión: '+(vvNetworkHint(error)||'intenta de nuevo')}
    finally{Object.values(versionBtns).forEach(b=>b.disabled=false);pintarVersion()}
@@ -4630,10 +4862,10 @@ function editorVisual(contextoWeb=null){
    if(!confirm('El diseño de «'+vvCloudPage.titulo+'» reemplazará el borrador de Inicio. El Inicio actual se guardará en sus copias de respaldo. El sitio no cambia hasta que publiques Inicio. ¿Continuar?'))return;
    try{
     clearTimeout(vvVisualAutosaveTimer);if(vvCloudDirty&&await saveCloudPage(false)===false)return;
-    const actual=await cloudClient.from('vv_diseno_paginas').select('datos').eq('id',inicio.id).single();if(actual.error)throw actual.error;
+    const actual=await cloudClient.from('vv_diseno_paginas').select('datos,actualizado').eq('id',inicio.id).single();if(actual.error)throw actual.error;
     await saveVersion(inicio.id,actual.data.datos,'Respaldo antes de usar «'+vvCloudPage.titulo+'» como Inicio');
-    const {data,error}=await cloudClient.from('vv_diseno_paginas').update({datos:ed.getProjectData()}).eq('id',inicio.id).select(vvPageColumns).single();if(error)throw error;
-    vvCloudPages=vvCloudPages.map(pg=>pg.id===data.id?data:pg);await switchCloudPage(data);
+    const {data,error}=await cloudClient.from('vv_diseno_paginas').update({datos:ed.getProjectData()}).eq('id',inicio.id).eq('actualizado',actual.data.actualizado).select(vvPageColumns).single();if(error)throw error;
+    vvCloudPages=vvCloudPages.map(pg=>pg.id===data.id?data:pg);if(!await switchCloudPage(data))return;
     status.textContent='Listo: Inicio tiene el nuevo diseño. Revísalo y presiona 🌐 Publicar cuando quieras que se vea en el sitio.';
    }catch(error){status.textContent='No se pudo copiar el diseño: '+(vvNetworkHint(error)||'intenta de nuevo')}
   },'soft');nuevaProyecto.title='Crear una página de proyecto con fotos de talleres, resultados y actividades';

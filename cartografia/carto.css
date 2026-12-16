@@ -77,3 +77,10 @@ button{font-family:inherit;cursor:pointer}
 .vv-ficha dd{margin:0 0 6px}
 .vv-fuentes{margin:14px 0 0;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--gris)}
 .vv-enlaces{display:flex;flex-wrap:wrap;gap:8px}.vv-enlaces .vv-calle{margin-top:6px}
+/* Leyendas con escala o clases: un renglón por capa */
+.vv-ley-fila{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.vv-ley-fila>strong{font-weight:600;margin-right:2px}
+.vv-ley-fila small{color:var(--gris);font-size:12px}
+.vv-ley-escala{display:inline-flex;align-items:center;gap:8px}
+.vv-ley-barra{display:inline-block;width:160px;height:12px;border-radius:6px}
+.vv-ley-linea{display:inline-block;width:22px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}

@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><meta name="vv-version" content="2e1d4b635555"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="googlebot" content="noindex,nofollow"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#26215c"><link rel="apple-touch-icon" href="icono-180.png"><link rel="icon" type="image/png" href="icono-192.png"><title>Mi espacio · Volcán Vivo</title>
+<!doctype html><html lang="es"><meta name="vv-version" content="e4f73ea06c35"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="googlebot" content="noindex,nofollow"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#26215c"><link rel="apple-touch-icon" href="icono-180.png"><link rel="icon" type="image/png" href="icono-192.png"><title>Mi espacio · Volcán Vivo</title>
 <style>/* Tipografías libres (licencia SIL OFL 1.1, vía Fontsource) para el editor visual y las páginas publicadas.
    Solo caracteres latinos (incluye acentos, ñ, ¿ y ¡). El navegador las descarga únicamente si una página las usa. */
 @font-face{font-family:'Montserrat';src:url(assets/e66bcd2761ab6924.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
@@ -1698,6 +1698,15 @@ body.vv-acceso #screen .trabajo30 .vv-acceso-opcion.cgInicio31{background:#ffdda
 #vv-tablero .campos32{display:grid;gap:10px}
 #vv-tablero .campos32[hidden]{display:none!important}
 @media(max-width:740px){#vv-tablero .fila31.post32{grid-template-columns:1fr}#vv-tablero .campos32 .vv-tab-dos{grid-template-columns:minmax(0,1fr)}}
+
+.vv-tab button.vv-tab-cifra{cursor:pointer;color:#24204d;font:inherit;text-align:left;border:2px solid transparent}
+.vv-tab button.vv-tab-cifra:hover,.vv-tab button.vv-tab-cifra:focus-visible{border-color:#45348d}
+.vv-tab button.vv-tab-cifra small{display:block;margin-top:.5rem;font-weight:bold;text-decoration:underline}
+.personas33{min-width:0;border:1px solid #aaa0c6;border-radius:16px;padding:.75rem}
+.personas33 label{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;padding:0 .65rem;cursor:pointer}
+.vv-tab-ventana .personas33 input[type=checkbox]{accent-color:#5543ac;width:20px;height:20px;min-height:0;margin:0}
+.pegado28 .destino33{flex:1 1 100%;margin:0;color:#292552;font-weight:700;overflow-wrap:anywhere}
+.vv-tab:has(dialog[open])~.vv-version-nueva,body:has(dialog[open]) .vv-version-nueva{display:none}
 
 </style>
 <header><b><img class=vv-logo src="assets/logo-volcan-vivo-claro.svg" alt="Volcán Vivo"><img class=vv-logo-oscuro hidden src="assets/logo-volcan-vivo-oscuro.svg" alt="Volcán Vivo"></b><div id=account></div></header>
@@ -5442,12 +5451,52 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
  const app=document.createElement('div');app.id='vv-tablero';app.className='vv-tab';document.body.append(app);document.body.classList.add('vv-tab-abierto');
  const nodo=(tag,texto='',cls='',padre)=>{const n=document.createElement(tag);if(texto)n.textContent=texto;if(cls)n.className=cls;if(padre)padre.append(n);return n};
  const boton=(padre,texto,fn,cls='')=>{const b=nodo('button',texto,cls,padre);b.type='button';b.onclick=async e=>{e.stopPropagation();b.disabled=true;try{await fn()}catch(err){aviso('No se pudo completar: '+(err.message||'revisa tu conexión'))}finally{b.disabled=false}};return b};
- if(vistaInicial==='mio'&&!persona)vistaInicial='resumen';
+ if(vistaInicial==='mio'&&!persona&&auth?.rol!=='admin')vistaInicial='resumen';
  if(!client||!real?.permitido&&!persona){nodo('p','Entra con tu cuenta para ver el tablero.','vv-tab-vacio',app);return}
 
  // ── Estado ──
  const estado={pestanaProyecto:opciones.pestana||'avance',proyectoAbierto:opciones.proyecto||null,vista:vistaInicial,ancla:vvTabDia(new Date()),soloMio:!!opciones.soloMio,proyectosOcultos:new Set(),buscar:''};
+ if(!persona)estado.soloMio=false
  let proyectos=[],actividades=[],tareas=[],personas=new Map(),miembros=[];
+ const ids33=t=>t.responsables?.length?t.responsables:t.asignado_a?[t.asignado_a]:[]
+ const esDe33=(t,id)=>!!id&&ids33(t).includes(id)
+ const nombres33=t=>ids33(t).map(id=>personas.get(id)||'Integrante').join(', ')
+ const filtro33=()=>persona?.id||estado.filtroPersona
+ function elegir33(ir){
+  const d=ventana('Mis tareas · Elige tu nombre')
+  nodo('p','Esta cuenta de administración no tiene un perfil personal. Elige a quién consultar. Solo cambia el filtro del tablero.',null,d)
+  const s=elegir(d,'Persona',[['','Elige una persona'],...[...personas].sort((a,b)=>a[1].localeCompare(b[1],'es'))],filtro33()||'')
+  const b=boton(d,'Ver tareas',()=>{estado.filtroPersona=s.value;d.close();ir()},'vv-tab-primario')
+  b.disabled=!s.value;s.onchange=()=>b.disabled=!s.value
+ }
+ function ir33(){
+  if(!filtro33())return elegir33(ir33)
+  estado.soloMio=true;estado.vista='mio';estado.buscar=buscar.value='';estado.proyectosOcultos.clear();pintarFiltros();pintar()
+ }
+ async function enviar33(q){
+  const ctrl=new AbortController()
+  let reloj
+  try{return await Promise.race([q.abortSignal(ctrl.signal).single(),new Promise((_,fail)=>{reloj=setTimeout(()=>{ctrl.abort();fail(Error())},14000)})])}
+  finally{clearTimeout(reloj)}
+ }
+ function eliminar33(x,anterior){
+  const d=ventana('¿Eliminar esta tarea?')
+  nodo('p',nombreProyecto(x.proyecto_id)+' · '+x.titulo,null,d)
+  nodo('p','Se eliminará para todo el equipo. Las tareas con avances se conservan.',null,d)
+  const msg=nodo('p','','',d);msg.role='status'
+  boton(d,'Conservar',()=>d.close(),'vv-tab-subvista')
+  boton(d,'Sí, eliminar tarea',async()=>{
+   msg.textContent='Eliminando…'
+   try{
+    let q=client.from('vv_tareas_proyecto').delete().eq('id',x.id).eq('proyecto_id',x.proyecto_id)
+    if(x.actualizado)q=q.eq('actualizado',x.actualizado)
+    const r=await enviar33(q.select('id'))
+    if(r.error||!r.data){msg.textContent=r.error?.message?.includes('avance_protegido')?'Tiene avances registrados. Puedes cancelarla para conservarlos.':'No se pudo eliminar. Actualiza el tablero y revisa tus permisos.';return}
+    d.close();anterior.close();tareas=tareas.filter(t=>t.id!==x.id);pintar();aviso('Tarea eliminada')
+   }catch{msg.textContent='No se confirmó la eliminación. Actualiza el tablero.'}
+  },'vv-tab-primario')
+ }
+
  const general31=!!persona?.es_coordinacion_general||auth?.rol==='general'
  const areas31=['Convocatorias','Finanzas','Comunicación','Alianzas','Administración','Logística','Cuidados','General']
  const ver31='Solo Coordinación General y la persona asignada pueden ver esta tarea. No se publica.'
@@ -5578,7 +5627,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   const hoy=vvTabIso(new Date())
   const lista=tareasVisibles31().sort(ordenEnfoque)
   function tareasVisibles31(){return todas.filter(t=>{
-   if(estado.area31&&estado.area31!=='Todas'&&t.area!==estado.area31||estado.soloMio&&t.asignado_a!==persona?.id||estado.buscar&&!t.titulo.toLowerCase().includes(estado.buscar))return false
+   if(estado.area31&&estado.area31!=='Todas'&&t.area!==estado.area31||estado.soloMio&&!esDe33(t,filtro33())||estado.buscar&&!t.titulo.toLowerCase().includes(estado.buscar))return false
    if(conv)return !estado.etapa32||estado.etapa32==='todas'||t.etapa===estado.etapa32
    const activa=!['completada','cancelada'].includes(t.estado)
    return filtro.value==='todas'||filtro.value===t.estado||activa&&(filtro.value==='abiertas'||filtro.value==='libres'&&!t.asignado_a||filtro.value==='atraso'&&t.fecha_limite&&t.fecha_limite<hoy)
@@ -5721,8 +5770,8 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
  const colorDe=id=>vvTabColores[Math.max(0,proyectos.findIndex(p=>p.id===id))%vvTabColores.length];
  const nombreProyecto=id=>colectiva31(id)?'Colectivo · '+id.slice(3):proyectos.find(p=>p.id===id)?.nombre||'Proyecto';
  const visibles=lista=>lista.filter(x=>!estado.proyectosOcultos.has(x.proyecto_id));
- const tareasVisibles=()=>visibles(tareas).filter(t=>t.estado!=='cancelada'&&(!estado.soloMio||t.asignado_a===persona?.id)&&(!estado.buscar||t.titulo.toLowerCase().includes(estado.buscar)));
- const actividadesVisibles=()=>visibles(actividades).filter(a=>a.estado!=='cancelada'&&(!estado.soloMio||tareas.some(t=>t.actividad_id===a.id&&t.asignado_a===persona?.id))&&(!estado.buscar||a.titulo.toLowerCase().includes(estado.buscar)));
+ const tareasVisibles=()=>visibles(tareas).filter(t=>t.estado!=='cancelada'&&(!estado.soloMio||esDe33(t,filtro33()))&&(!estado.buscar||t.titulo.toLowerCase().includes(estado.buscar)));
+ const actividadesVisibles=()=>visibles(actividades).filter(a=>a.estado!=='cancelada'&&(!estado.soloMio||tareas.some(t=>t.actividad_id===a.id&&esDe33(t,filtro33())))&&(!estado.buscar||a.titulo.toLowerCase().includes(estado.buscar)));
 
  // ── Estructura: barra lateral, encabezado y contenido ──
  const lateral=nodo('aside','','vv-tab-lateral',app);
@@ -5746,7 +5795,13 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
  nodo('h3','Proyectos','vv-tab-sub',lateral);
  const filtros=nodo('div','','vv-tab-filtros',lateral);
  const mioEtiqueta=nodo('label','','vv-tab-mio',lateral);const mioCaja=nodo('input','','',mioEtiqueta);mioCaja.type='checkbox';mioCaja.checked=estado.soloMio;nodo('span','Solo lo mío',null,mioEtiqueta);
- mioCaja.disabled=!persona;mioCaja.onchange=()=>{estado.soloMio=mioCaja.checked;pintar()};
+ mioCaja.disabled=!persona&&auth?.rol!=='admin'
+ mioCaja.onchange=()=>{
+  if(mioCaja.checked&&!filtro33()){mioCaja.checked=false;return elegir33(()=>{estado.soloMio=true;pintar()})}
+  estado.soloMio=mioCaja.checked;if(!estado.soloMio&&estado.vista==='mio')estado.vista='lista';pintar()
+ }
+ const cambiar33=boton(lateral,'Cambiar persona',()=>elegir33(()=>{estado.soloMio=true;pintar()}),'vv-tab-subvista')
+ cambiar33.hidden=true
  // Modo calma: menos color y sin movimiento, letra más grande. Se recuerda en este navegador.
  const calma=nodo('label','','vv-tab-mio');const calmaCaja=nodo('input','','',calma);calmaCaja.type='checkbox';nodo('span','Modo calma',null,calma);
  try{calmaCaja.checked=localStorage.getItem('vv-tab-calma')==='1'}catch{}
@@ -5929,7 +5984,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   proyectos=[...mapa.values()].sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
   const ids=proyectos.map(p=>p.id);
   if(!ids.length){actividades=[];tareas=[];personas=new Map();if(persona)personas.set(persona.id,persona.nombre);await cargar31(ids);pintarFiltros();pintar();return}
-  const colA='id,proyecto_id,titulo,descripcion,estado,fecha_inicio,fecha_fin,ubicacion',colT='id,proyecto_id,actividad_id,titulo,descripcion,estado,prioridad,asignado_a,fecha_limite,actualizado';
+  const colA='id,proyecto_id,titulo,descripcion,estado,fecha_inicio,fecha_fin,ubicacion',colT='id,proyecto_id,actividad_id,titulo,descripcion,estado,prioridad,asignado_a,responsables,fecha_limite,actualizado';
   const leer=(tabla,col,extra,orden)=>client.from(tabla).select(col+extra).in('proyecto_id',ids).order(orden,{ascending:true}).then(r=>r.error&&extra?client.from(tabla).select(col).in('proyecto_id',ids).order(orden,{ascending:true}):r);
   const [ra,rt,rm]=await Promise.all([
    leer('vv_actividades_proyecto',colA,',energia,tipo,duracion_min,responsable_id','fecha_inicio'),
@@ -6507,9 +6562,9 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   for(const [n,t] of [[hechas.length,'hechas esta semana'],[abiertas.length,'abiertas'],[bloq.length,'bloqueadas'],[vencidas.length,'con fecha vencida']]){const c=nodo('div','','vv-tab-cifra',cifras);nodo('strong',String(n),null,c);nodo('span',t,null,c)}
   const fila=nodo('div','','vv-tab-fila vv-tab-fila-enlaces',contenido);
   const lista=(titulo2,items,vacio,linea,tipo)=>{const c=nodo('article','','vv-tab-caja',fila);nodo('h2',titulo2,null,c);if(!items.length){nodo('p',vacio,'vv-tab-gris',c);return c}const ul=nodo('ul','','vv-tab-lista-simple',c);for(const x of items){const li=nodo('li','','',ul);const b=nodo('button',x.titulo,'vv-tab-link',li);b.type='button';b.onclick=()=>detalle(x,tipo);nodo('span',linea(x),'vv-tab-gris',li)}return c};
-  lista('Bloqueadas y vencidas',[...bloq,...vencidas.filter(t=>!bloq.includes(t))],'Nada bloqueado ni vencido. 🌱',t=>(t.estado==='bloqueada'?'Bloqueada':'Venció '+fechaCorta(t.fecha_limite))+(personas.get(t.asignado_a)?' · '+personas.get(t.asignado_a):''),'tarea');
+  lista('Bloqueadas y vencidas',[...bloq,...vencidas.filter(t=>!bloq.includes(t))],'Nada bloqueado ni vencido. 🌱',t=>(t.estado==='bloqueada'?'Bloqueada':'Venció '+fechaCorta(t.fecha_limite))+(nombres33(t)?' · '+nombres33(t):''),'tarea');
   lista('Actividades próximas',actividades.filter(a=>a.proyecto_id===p.id&&a.fecha_inicio&&a.fecha_inicio>=hoy&&a.fecha_inicio<=en14&&!['cancelada','completada'].includes(a.estado)).sort((a,b)=>a.fecha_inicio.localeCompare(b.fecha_inicio)),'No hay actividades en las próximas dos semanas.',a=>fechaCorta(a.fecha_inicio)+(a.ubicacion?' · '+a.ubicacion:''),'actividad');
-  lista('Hechas esta semana',hechas,'Todavía no hay tareas completadas esta semana.',t=>personas.get(t.asignado_a)||'','tarea');
+  lista('Hechas esta semana',hechas,'Todavía no hay tareas completadas esta semana.',t=>nombres33(t)||'','tarea');
   const quienes=nodo('article','','vv-tab-caja',fila);nodo('h2','Quién participa',null,quienes);
   const roles={coordinacion:'Coordinación',edicion:'Edición',colaboracion:'Colaboración',voluntariado:'Voluntariado',aliada:'Organización aliada'};
   const gente=miembros.filter(m=>m.proyecto_id===p.id&&m.persona);
@@ -6580,7 +6635,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
  }
 
  // ── Pintar ──
- function disponible(id){return (id!=='colectivo'||general31)&&!(id==='equipo'&&!gestionables().length)&&!(id==='mio'&&!persona)&&!(esAliada&&!vistasAliada.has(id))}
+ function disponible(id){return (id!=='colectivo'||general31)&&!(id==='equipo'&&!gestionables().length)&&!(id==='mio'&&!persona&&auth?.rol!=='admin')&&!(esAliada&&!vistasAliada.has(id))}
  function pintar(){
   vvNav30.tablero(estado,app)
   menu.replaceChildren();
@@ -6602,6 +6657,8 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   crearActividad.hidden=crearTarea.hidden=!gestionables().length;
   if(estado.vista==='colectivo'){crearActividad.hidden=true;crearTarea.hidden=!general31}
   mioCaja.checked=estado.soloMio
+  cambiar33.hidden=!!persona||!estado.filtroPersona
+  cambiar33.textContent=(personas.get(estado.filtroPersona)||'Persona')+' · Cambiar'
   navFechas.replaceChildren();
   const conFechas=['semana','mes','gantt','disponibilidad'].includes(estado.vista);
   if(conFechas){
@@ -6628,7 +6685,9 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   const porHacer=ts.filter(t=>['pendiente','aceptada','en_curso'].includes(t.estado)),bloq=ts.filter(t=>t.estado==='bloqueada'),hechas=ts.filter(t=>t.estado==='completada');
   const tarjetas=nodo('div','','vv-tab-cifras',contenido);
   for(const [n,t,cls] of [[enSemana.length,'actividades esta semana','lavanda'],[porHacer.length,'tareas por hacer','azul'],[bloq.length,'tareas bloqueadas','durazno'],[hechas.length,'tareas completadas','lima']]){
-   const c=nodo('div','','vv-tab-cifra vv-tab-'+cls,tarjetas);nodo('strong',String(n),null,c);nodo('span',t,null,c);
+   const link=cls==='azul',c=nodo(link?'button':'div','','vv-tab-cifra vv-tab-'+cls,tarjetas)
+   nodo('strong',String(n),null,c);nodo('span',n===1?({'lavanda':'actividad esta semana','azul':'tarea por hacer','durazno':'tarea bloqueada','lima':'tarea completada'})[cls]:t,null,c)
+   if(link){c.type='button';nodo('small','Ver mis tareas →',null,c);c.onclick=ir33}
   }
   const fila=nodo('div','','vv-tab-fila',contenido);
   const avance=nodo('article','','vv-tab-caja vv-tab-avance',fila);nodo('h2','Avance general',null,avance);
@@ -6651,11 +6710,11 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   const mias=nodo('article','','vv-tab-caja',fila);nodo('h2',persona?'Tareas asignadas a mí':'Tareas que vencen pronto',null,mias);
   if(persona){
    const h=mias.querySelector('h2');h.replaceChildren()
-   const pendientes=tareas.filter(t=>t.asignado_a===persona.id&&!['completada','cancelada'].includes(t.estado)).length
+   const pendientes=tareas.filter(t=>esDe33(t,persona.id)&&!['completada','cancelada'].includes(t.estado)).length
    boton(h,'Tareas asignadas a mí · '+pendientes+' →',()=>{estado.vista='mio';estado.soloMio=true;estado.proyectosOcultos.clear();pintar()},'atajo30')
   }
-  const lista=(persona?ts.filter(t=>t.asignado_a===persona.id):ts).filter(t=>t.estado!=='completada').slice(0,7);
-  if(!lista.length)nodo('p',persona?'No tienes tareas pendientes. 🌱':'No hay tareas pendientes.','vv-tab-gris',mias);
+  const lista=(persona?ts.filter(t=>esDe33(t,persona.id)):ts.filter(t=>t.fecha_limite&&vvTabFecha(t.fecha_limite)>=hoy&&vvTabFecha(t.fecha_limite)<=vvTabSumar(hoy,7)).sort(ordenEnfoque)).filter(t=>t.estado!=='completada').slice(0,7);
+  if(!lista.length)nodo('p',persona?'No tienes tareas pendientes. 🌱':'No hay vencimientos en los próximos siete días.','vv-tab-gris',mias);
   for(const t of lista){const li=nodo('button','','vv-tab-item',mias);li.type='button';li.onclick=()=>detalle(t,'tarea');
    const pu=nodo('span','','vv-tab-punto',li);pu.style.background=colorDe(t.proyecto_id);
    const tx=nodo('span','','',li);nodo('strong',t.titulo,null,tx);nodo('small',vvTabEstadosTarea[t.estado]+(t.fecha_limite?' · vence '+vvTabCorta(vvTabFecha(t.fecha_limite)):''),null,tx);
@@ -6707,7 +6766,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   }
   if(puedeGestionar(t.proyecto_id)){
    const {error}=await client.from('vv_tareas_proyecto').update({estado:nuevo}).eq('id',t.id);if(error)throw error;t.estado=nuevo;
-  }else if(persona&&t.asignado_a===persona.id){
+  }else if(persona&&esDe33(t,persona.id)){
    const reportado=nuevo==='pendiente'?'aceptada':nuevo;
    if(!['aceptada','en_curso','bloqueada','completada'].includes(reportado))throw Error('ese estado lo cambia coordinación');
    const {error}=await client.from('vv_avances_tarea').insert({tarea_id:t.id,persona_id:persona.id,estado_reportado:reportado,comentario,horas:0,reportado_por:real?.user?.id});
@@ -6733,7 +6792,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
     const meta=nodo('div','','vv-tab-meta',c);
     nodo('span','● '+vvTabPrioridad[t.prioridad],'vv-tab-prio vv-tab-prio-'+t.prioridad,meta);
     if(t.fecha_limite)nodo('span','📅 '+vvTabCorta(vvTabFecha(t.fecha_limite)),null,meta);
-    if(t.asignado_a)nodo('span','👤 '+(personas.get(t.asignado_a)||'Asignada'),null,meta);
+    if(t.asignado_a)nodo('span','👤 '+(nombres33(t)||'Asignada'),null,meta);
     if(vvTabEnergia[t.energia])nodo('span',vvTabEnergia[t.energia][0]+' '+vvTabEnergia[t.energia][1].toLowerCase(),'vv-tab-energia',meta);
     if(vvTabTipos[t.tipo])nodo('span',vvTabTipos[t.tipo][0]+' '+vvTabTipos[t.tipo][1],null,meta);
     if((t.pasos||[]).length)nodo('span','☑ '+t.pasos.filter(x=>x.hecho).length+'/'+t.pasos.length+' pasos',null,meta);
@@ -6758,7 +6817,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
    const tr=nodo('tr','','',cuerpo);const b=nodo('button',t.titulo,'vv-tab-link',nodo('td','','',tr));b.type='button';b.onclick=()=>detalle(t,'tarea');
    const tp=nodo('td','','',tr),pu=nodo('span','','vv-tab-punto',tp);pu.style.background=colorDe(t.proyecto_id);tp.append(' '+nombreProyecto(t.proyecto_id));
    nodo('td',as.find(a=>a.id===t.actividad_id)?.titulo||actividades.find(a=>a.id===t.actividad_id)?.titulo||'—',null,tr);
-   nodo('td',personas.get(t.asignado_a)||'—',null,tr);
+   nodo('td',nombres33(t)||'—',null,tr);
    const v=nodo('td',t.fecha_limite?vvTabCorta(vvTabFecha(t.fecha_limite)):'—',null,tr);if(t.fecha_limite&&vvTabFecha(t.fecha_limite)<hoy&&t.estado!=='completada')v.className='vv-tab-atrasada';
    nodo('td',vvTabEnergia[t.energia]?vvTabEnergia[t.energia][0]:'—','vv-tab-energia',tr);
    nodo('td',vvTabTipos[t.tipo]?vvTabTipos[t.tipo][0]+' '+vvTabTipos[t.tipo][1]:'—',null,tr);
@@ -6804,20 +6863,31 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   aviso('🎉 ¡Lo lograste! «'+t.titulo+'» quedó completada.');
   const b=nodo('div','','vv-tab-brote',app);b.setAttribute('aria-hidden','true');b.textContent='🌱';setTimeout(()=>b.remove(),1600);
  }
- const mias=()=>persona?tareas.filter(t=>t.asignado_a===persona.id&&t.estado!=='cancelada'&&!estado.proyectosOcultos.has(t.proyecto_id)):[];
+ const mias=()=>persona?tareas.filter(t=>esDe33(t,persona.id)&&t.estado!=='cancelada'&&!estado.proyectosOcultos.has(t.proyecto_id)):[];
  const completadaEn=t=>t.estado==='completada'?new Date(t.actualizado||Date.now()):null;
  // Orden para «Empieza por aquí»: atrasadas, luego las que vencen antes, luego prioridad y poca energía primero.
  const ordenEnfoque=(a,b)=>{const pr={urgente:0,alta:1,media:2,baja:3},fa=a.fecha_limite||'9999',fb=b.fecha_limite||'9999';return fa.localeCompare(fb)||pr[a.prioridad]-pr[b.prioridad]||vvTabPuntos(a)-vvTabPuntos(b)};
  function mio(){
+  if(!persona){
+   titulo.textContent='Mis tareas'
+   if(!estado.filtroPersona){boton(contenido,'Elige tu nombre',ir33,'vv-tab-primario');return}
+   const box=nodo('article','','vv-tab-caja',contenido)
+   nodo('h2','Tareas de '+personas.get(estado.filtroPersona),null,box)
+   boton(box,'Cambiar persona',()=>elegir33(ir33),'vv-tab-subvista')
+   const ts=tareas.filter(t=>esDe33(t,estado.filtroPersona)&&!['cancelada','completada'].includes(t.estado)&&!estado.proyectosOcultos.has(t.proyecto_id)&&(!estado.buscar||t.titulo.toLowerCase().includes(estado.buscar))).sort(ordenEnfoque)
+   if(!ts.length)nodo('p','Sin tareas pendientes con estos filtros.',null,box)
+   for(const t of ts)boton(box,t.titulo+' · '+nombreProyecto(t.proyecto_id)+(t.fecha_limite?' · '+vvLarga28(t.fecha_limite):''),()=>detalle(t,'tarea'),'vv-tab-item')
+   return
+  }
   titulo.textContent='Mi espacio';
   const hoy=vvTabDia(new Date()),lunes=vvTabLunes(hoy),domingo=vvTabSumar(lunes,6),mes0=new Date(hoy.getFullYear(),hoy.getMonth(),1);
   const abiertas=mias().filter(t=>t.estado!=='completada').sort(ordenEnfoque);
   const hechas=mias().filter(t=>t.estado==='completada');
   const fila=nodo('div','','vv-tab-fila vv-tab-fila-mio',contenido);
   // Para hoy
-  const hoyCaja=nodo('article','','vv-tab-caja vv-tab-enfoque',fila);nodo('h2','Empieza por aquí',null,hoyCaja);
+  const hoyCaja=nodo('article','','vv-tab-caja vv-tab-enfoque',fila);nodo('h2','Tareas asignadas a mí',null,hoyCaja);
   if(!abiertas.length)nodo('p','No tienes tareas pendientes. Tómate un respiro. 🌿','vv-tab-gris',hoyCaja);
-  abiertas.slice(0,3).forEach((t,i)=>{
+  abiertas.forEach((t,i)=>{
    const b=nodo('button','','vv-tab-item'+(i===0?' vv-tab-primera':''),hoyCaja);b.type='button';b.onclick=()=>detalle(t,'tarea');
    const pu=nodo('span','','vv-tab-punto',b);pu.style.background=colorDe(t.proyecto_id);
    const tx=nodo('span','','',b);nodo('strong',t.titulo,null,tx);
@@ -6848,7 +6918,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   for(const [ok,ic,tx] of [[hechas.length>=1,'🌱','Primera tarea'],[hechas.length>=5,'🌿','5 tareas'],[hechas.length>=15,'🌳','15 tareas'],[semanasConAvance>=3,'🔥','3 semanas avanzando'],[hechas.some(t=>t.tipo==='cuidados'),'🤲','Cuidadora']])if(ok){const i=nodo('span',ic+' '+tx,'vv-tab-insignia',insignias)}
   if(!insignias.children.length)nodo('span','Tus insignias aparecerán aquí.','vv-tab-gris',insignias);
   // Mis próximas actividades y calendario
-  const misAct=actividadesVisibles().filter(a=>(vvTabFecha(a.fecha_fin)||vvTabFecha(a.fecha_inicio))>=hoy&&(tareas.some(t=>t.actividad_id===a.id&&t.asignado_a===persona?.id)||asignaciones.some(x=>x.proyecto_id===a.proyecto_id))).slice(0,5);
+  const misAct=actividadesVisibles().filter(a=>(vvTabFecha(a.fecha_fin)||vvTabFecha(a.fecha_inicio))>=hoy&&(tareas.some(t=>t.actividad_id===a.id&&esDe33(t,persona?.id))||asignaciones.some(x=>x.proyecto_id===a.proyecto_id))).slice(0,5);
   const calCaja=nodo('article','','vv-tab-caja',contenido);calCaja.style.marginTop='16px';nodo('h2','Mis próximas actividades',null,calCaja);
   if(!misAct.length)nodo('p','No hay actividades próximas en tus proyectos.','vv-tab-gris',calCaja);
   for(const a of misAct){const li=nodo('div','','vv-tab-item',calCaja);const f=vvTabFecha(a.fecha_inicio);
@@ -6871,13 +6941,13 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   boton(reloj,'■ Parar',()=>{clearInterval(int);tiempo.textContent='25:00'});
   d.addEventListener('close',()=>clearInterval(int));
   const acc=nodo('div','','vv-tab-acciones',d);
-  if(t.etapa)boton(acc,'Ver convocatoria',()=>{d.close();detalle(t,'tarea')});else if(persona&&t.asignado_a===persona.id||puedeGestionar(t.proyecto_id))boton(acc,'✓ Terminé',async()=>{await cambiarEstado(t,'completada');d.close();pintar()},'vv-tab-primario');
+  if(t.etapa)boton(acc,'Ver convocatoria',()=>{d.close();detalle(t,'tarea')});else if(persona&&esDe33(t,persona.id)||puedeGestionar(t.proyecto_id))boton(acc,'✓ Terminé',async()=>{await cambiarEstado(t,'completada');d.close();pintar()},'vv-tab-primario');
   boton(acc,'Siguiente tarea →',()=>{d.close();const sig=mias().filter(x=>x.estado!=='completada'&&x.id!==t.id).sort(ordenEnfoque)[0];if(sig)enfoque(sig)});
  }
  function pintarPasos(padre,t){
   const pasos=t.pasos||[];if(!pasos.length)return;
   nodo('h3','Pasos',null,padre);const ul=nodo('ul','','vv-tab-pasos',padre);
-  const puede=persona&&t.asignado_a===persona.id||puedeGestionar(t.proyecto_id);
+  const puede=persona&&esDe33(t,persona.id)||puedeGestionar(t.proyecto_id);
   pasos.forEach((p,i)=>{const li=nodo('li','','',ul);const l=nodo('label','','',li);const c=nodo('input','','',l);c.type='checkbox';c.checked=!!p.hecho;c.disabled=!puede;nodo('span',p.texto,null,l);
    c.onchange=async()=>{const r=await client.rpc('vv_marcar_paso',{p_tarea:t.id,p_indice:i,p_hecho:c.checked});
     if(r.error){c.checked=!c.checked;aviso('No se pudo marcar el paso: '+r.error.message);return}
@@ -6898,7 +6968,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   nodo('p','Suma de la energía de las tareas abiertas que vencen esta semana y la próxima. Sirve para repartir con cuidado, no para comparar.','vv-tab-gris',caja);
   const gente=[...new Set(miembros.filter(m=>m.proyecto_id===id).map(m=>m.persona_id))];
   for(const pid of gente){
-   const suyas=abiertas.filter(t=>t.asignado_a===pid),esta=suyas.filter(t=>t.fecha_limite&&vvTabFecha(t.fecha_limite)<=domingo).reduce((n,t)=>n+vvTabPuntos(t),0),prox=suyas.filter(t=>t.fecha_limite&&vvTabFecha(t.fecha_limite)>domingo&&vvTabFecha(t.fecha_limite)<=proxDom).reduce((n,t)=>n+vvTabPuntos(t),0);
+   const suyas=abiertas.filter(t=>esDe33(t,pid)),esta=suyas.filter(t=>t.fecha_limite&&vvTabFecha(t.fecha_limite)<=domingo).reduce((n,t)=>n+vvTabPuntos(t),0),prox=suyas.filter(t=>t.fecha_limite&&vvTabFecha(t.fecha_limite)>domingo&&vvTabFecha(t.fecha_limite)<=proxDom).reduce((n,t)=>n+vvTabPuntos(t),0);
    const fila=nodo('div','','vv-tab-persona',caja);nodo('strong',personas.get(pid)||'Persona',null,fila);
    for(const [n,et] of [[esta,'esta semana'],[prox,'la próxima']]){const c=nodo('div','','vv-tab-carga',fila);const bat=nodo('div','','vv-tab-bateria',c);const ll=nodo('span','','',bat);ll.style.width=Math.min(100,n/12*100)+'%';ll.style.background=n<=4?'#cfe3a8':n<=9?'#f4cf6e':'#f2a98e';nodo('small',n+' pts · '+et,null,c)}
    const sd=semanaDe(pid,vvTabIso(vvTabLunes(hoy)));nodo('span',ausenteEn(pid,hoy)?'🌙 Hoy no disponible':sd?.descanso?'🌙 Semana de descanso':sd?'⏳ '+sd.horas+' h esta semana':'⏳ Sin registrar','vv-tab-gris',fila);
@@ -7073,11 +7143,11 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
    if(x.descripcion)nodo('p',x.descripcion,null,d);
    cuidadosDe(d,x);calendarioDe(d,x,'actividad');
    const ts=tareas.filter(t=>t.actividad_id===x.id);
-   if(ts.length){nodo('h3','Tareas de esta actividad',null,d);for(const t of ts){const b=nodo('button',(t.estado==='completada'?'✓ ':'○ ')+t.titulo+' · '+(personas.get(t.asignado_a)||'sin asignar'),'vv-tab-item',d);b.type='button';b.onclick=()=>{d.close();detalle(t,'tarea')}}}
+   if(ts.length){nodo('h3','Tareas de esta actividad',null,d);for(const t of ts){const b=nodo('button',(t.estado==='completada'?'✓ ':'○ ')+t.titulo+' · '+(nombres33(t)||'sin asignar'),'vv-tab-item',d);b.type='button';b.onclick=()=>{d.close();detalle(t,'tarea')}}}
    if(gest){const acc=nodo('div','','vv-tab-acciones',d);boton(acc,'✎ Editar',()=>{d.close();formularioActividad(x)});boton(acc,'＋ Tarea para esta actividad',()=>{d.close();formularioTarea({proyecto_id:x.proyecto_id,actividad_id:x.id})})}
   }else{
-   const act=actividades.find(a=>a.id===x.actividad_id),mia=persona&&x.asignado_a===persona.id;
-   nodo('p',[vvTabEstadosTarea[x.estado],'prioridad '+vvTabPrioridad[x.prioridad].toLowerCase(),x.fecha_limite?'vence '+vvTabCorta(vvTabFecha(x.fecha_limite)):'',personas.get(x.asignado_a)||'sin asignar'].filter(Boolean).join(' · '),'vv-tab-gris',d);
+   const act=actividades.find(a=>a.id===x.actividad_id),mia=persona&&esDe33(x,persona.id);
+   nodo('p',[vvTabEstadosTarea[x.estado],'prioridad '+vvTabPrioridad[x.prioridad].toLowerCase(),x.fecha_limite?'vence '+vvTabCorta(vvTabFecha(x.fecha_limite)):'',nombres33(x)||'sin asignar'].filter(Boolean).join(' · '),'vv-tab-gris',d);
    if(act)nodo('p','Actividad: '+act.titulo,null,d);
    if(x.descripcion)nodo('p',x.descripcion,null,d);
    if(x.colectivo){nodo('p',ver31,'vv-tab-gris',d);enlace31(d,x.enlace)}
@@ -7090,6 +7160,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
     const acc=nodo('div','','vv-tab-acciones',d);
     boton(acc,'💾 Guardar',async()=>{await cambiarEstado(x,s.value,com?.value.trim()||'');d.close();pintar()},'vv-tab-primario');
     if(gest)boton(acc,'✎ Editar tarea',()=>{d.close();x.colectivo?formCG31(x):formularioTarea(x)});
+    if(gest&&!x.colectivo&&coordinaProyecto(x.proyecto_id))boton(acc,'Eliminar tarea',()=>eliminar33(x,d),'vv-tab-subvista')
    }
   }
  }
@@ -7132,11 +7203,11 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
  function formularioTarea(t={}){
   const opciones=gestionables();if(!opciones.length)return;
   const d=ventana(t.id?'Editar tarea':'Nueva tarea'),f=nodo('form','','vv-tab-form',d);
-  const p=elegir(f,'Proyecto',opciones.map(x=>[x.id,x.nombre]),t.proyecto_id||opciones[0].id);p.required=true;if(t.id)p.disabled=true;
+  const p=elegir(f,'Proyecto',[['','Elige un proyecto'],...opciones.map(x=>[x.id,x.nombre])],t.proyecto_id||estado.ultimo33||'');p.required=true;
   const ti=campo(f,'Tarea','text',t.titulo);ti.required=true;ti.minLength=3;
   const act=elegir(f,'Actividad (opcional)',[],'');
-  const quien=elegir(f,'Persona responsable',[],'');
-  nodo('p','La tarea es interna. Pueden verla la persona asignada, coordinación y edición de este proyecto, y administración del sitio. El resto del equipo no la ve por defecto.','vv-tab-gris',f)
+  const quien=nodo('fieldset','','personas33',f)
+  nodo('p','La tarea es interna. Pueden verla las personas asignadas, coordinación y edición de este proyecto, y administración del sitio. El resto del equipo no la ve por defecto.','vv-tab-gris',f)
   const dos=nodo('div','','vv-tab-dos',f);
   const fl=campo(dos,'Fecha límite','date',t.fecha_limite||'');
   const pr=elegir(dos,'Prioridad',Object.entries(vvTabPrioridad),t.prioridad||'media');
@@ -7149,20 +7220,54 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   const mas=nodo('details','','',f);nodo('summary','Más detalles',null,mas);mas.append(act.parentNode,pr.parentNode,tres,de.parentNode,pa.parentNode);dos.className='';if(t.id)mas.open=true
   const llenar=()=>{
    act.replaceChildren();nodo('option','Sin actividad',null,act).value='';
-   for(const a of actividades.filter(a=>a.proyecto_id===p.value)){const o=nodo('option',a.titulo,null,act);o.value=a.id}act.value=t.actividad_id||'';
-   quien.replaceChildren();nodo('option','Sin asignar',null,quien).value='';
-   const vistos=new Set();for(const m of miembros.filter(m=>m.proyecto_id===p.value&&m.persona&&(!m.vence||m.vence>=vvTabIso(new Date()))&&(m.rol!=='aliada'||(m.permisos_aliada||[]).includes('tareas')))){if(vistos.has(m.persona_id))continue;vistos.add(m.persona_id);const o=nodo('option',m.persona.nombre+(m.rol==='aliada'?' (organización aliada)':''),null,quien);o.value=m.persona_id}quien.value=t.asignado_a||'';
+   for(const a of actividades.filter(a=>a.proyecto_id===p.value)){const o=nodo('option',a.titulo,null,act);o.value=a.id}act.value=p.value===t.proyecto_id?t.actividad_id||'':'';
+   quien.replaceChildren();nodo('legend','Personas responsables · opcional',null,quien)
+   const vistos=new Set()
+   for(const m of miembros.filter(m=>m.proyecto_id===p.value&&m.persona&&(!m.vence||m.vence>=vvTabIso(new Date()))&&(m.rol!=='aliada'||(m.permisos_aliada||[]).includes('tareas')))){
+    if(vistos.has(m.persona_id))continue
+    vistos.add(m.persona_id)
+    const l=nodo('label','','',quien),c=nodo('input','','',l);c.type='checkbox';c.value=m.persona_id;c.checked=p.value===t.proyecto_id&&ids33(t).includes(c.value)
+    nodo('span',m.persona.nombre,null,l)
+   }
+   if(!vistos.size)nodo('p',p.value?'Sin integrantes disponibles':'Primero elige el proyecto.',null,quien)
+   if(p.value===t.proyecto_id&&ids33(t).some(id=>!vistos.has(id)))nodo('p','Hay responsables sin acceso vigente. Revisa la selección antes de guardar.',null,quien)
+
   };
-  p.onchange=()=>{t={...t,actividad_id:'',asignado_a:''};llenar()};llenar();
+  p.onchange=llenar;llenar();
   const acc=nodo('div','','vv-tab-acciones pegado28',f);boton(acc,'Cancelar',()=>d.close(),'vv-tab-subvista');const g=nodo('button','Guardar tarea','vv-tab-primario',acc);g.type='submit';
   vvRecuperar28(f,'tarea|'+(t.id||'nueva'))
-  f.onsubmit=async ev=>{ev.preventDefault();if(quien28(t,quien,p,ti)===false)return;g.disabled=true;
+  const info=nodo('p','','destino33');info.role='status';acc.prepend(info)
+  const seleccion=()=>[...quien.querySelectorAll('input:checked')].map(c=>c.value)
+  let listo=false
+  const resumen=()=>{listo=false;g.textContent='Guardar tarea';info.textContent=p.value?vvSel28(p)+' · '+(seleccion().map(id=>personas.get(id)).join(', ')||'Sin asignar'):'Elige un proyecto'}
+  f.addEventListener('input',resumen);f.addEventListener('change',resumen);resumen()
+  const id=t.id||crypto.randomUUID()
+  f.onsubmit=async ev=>{ev.preventDefault();if(g.disabled||!p.value)return
+   if(ti.value.trim().length<3){info.textContent='Escribe al menos tres caracteres para la tarea.';ti.focus();return}
+   const mover=t.id&&p.value!==t.proyecto_id
+   if(!listo&&(mover||seleccion().join()!==ids33(t).join())){
+    listo=true;info.textContent=(mover?'Cambiará el equipo que puede verla. ':'')+'Confirma · '+info.textContent;g.textContent='Confirmar y guardar';return
+   }
    const previos=new Map((t.pasos||[]).map(x=>[x.texto,x.hecho]));
    const pasos=pa.value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,20).map(texto=>({texto,hecho:!!previos.get(texto)}));
-   const datos={titulo:ti.value.trim(),actividad_id:act.value||null,asignado_a:quien.value||null,fecha_limite:fl.value||null,prioridad:pr.value,descripcion:de.value.trim(),...cuidadosDatos(en,tp,du),pasos};
-   const r=await guardar('vv_tareas_proyecto',t.id,t.id?datos:{...datos,proyecto_id:p.value,estado:'pendiente'});
-   if(r.error){aviso('No se pudo guardar: '+r.error.message);g.disabled=false;return}
-   d.close();aviso('Tarea guardada · '+vvSel28(quien)+' · '+vvSel28(p)+(fl.value?' · vence el '+vvLarga28(fl.value):' · sin fecha límite'));await cargar();
+   const datos={titulo:ti.value.trim(),actividad_id:act.value||null,responsables:seleccion(),proyecto_id:p.value,fecha_limite:fl.value||null,prioridad:pr.value,descripcion:de.value.trim(),...cuidadosDatos(en,tp,du),pasos};
+   const destino=vvSel28(p),activos=[...d.querySelectorAll('input,button,select,textarea')].filter(x=>!x.disabled)
+   activos.forEach(x=>x.disabled=true);g.textContent='Guardando…';info.textContent='Guardando en '+destino
+   try{
+    let q=t.id?client.from('vv_tareas_proyecto').update(datos).eq('id',id).eq('proyecto_id',t.proyecto_id):client.from('vv_tareas_proyecto').insert({...datos,id,estado:'pendiente'})
+    if(t.id&&t.actualizado)q=q.eq('actualizado',t.actualizado)
+    const r=await enviar33(q.select('*'))
+    if(r.error||r.data?.proyecto_id!==datos.proyecto_id||r.data?.responsables?.join()!==datos.responsables.join()){
+     const e=r.error||{}
+     info.textContent=e.message?.includes('avance_protegido')?'La tarea tiene avances. Para protegerlos, conserva el proyecto original.':e.code==='PGRST116'||e.code==='23505'?'La tarea ya existe o cambió. Actualiza el tablero antes de continuar.':e.code==='42501'?'Revisa tus permisos en ambos proyectos.':'No se confirmó el guardado. Revisa el proyecto, las personas y tu conexión.'
+     return
+    }
+    estado.ultimo33=datos.proyecto_id
+    tareas=tareas.filter(x=>x.id!==id);tareas.push(r.data);d.close();pintar();aviso('Tarea guardada · '+destino+' · '+(nombres33(r.data)||'Sin asignar'))
+   }catch{info.textContent='No se confirmó el guardado. Revisa la conexión y vuelve a intentarlo.'}
+   finally{activos.forEach(x=>x.disabled=false);g.textContent='Guardar tarea';listo=false}
+
+
   };
  }
  try{await cargar()}catch(err){contenido.replaceChildren(nodo('p','No se pudieron leer las actividades: '+(err.message||'revisa tu conexión'),'vv-tab-vacio'))}
@@ -7634,8 +7739,9 @@ function vvAccesoInicio(){
  }
  if(vvAccesoPersona){const personal=opcion(grid,'mis-tareas','Tareas asignadas a mí','Consulta tus pendientes, fechas y avances.',()=>vvTablero('mio',{soloMio:true}));
   const cuenta30=add(personal.querySelector('.titulo30'),'small','','rol30');cuenta30.hidden=true
-  Promise.all(['vv_tareas_proyecto','vv_tareas_colectivo'].map(tabla=>vvAccesoCliente().from(tabla).select('id',{count:'exact',head:true}).eq('asignado_a',vvAccesoPersona.id).in('estado',['pendiente','aceptada','en_curso','bloqueada']))).then(rs=>{if(personal.isConnected&&rs.every(r=>!r.error&&Number.isInteger(r.count))){const n=rs[0].count+rs[1].count;cuenta30.hidden=false;cuenta30.textContent=n===1?'1 pendiente':n+' pendientes'}}).catch(()=>{})
+  Promise.all(['vv_tareas_proyecto','vv_tareas_colectivo'].map(tabla=>{const q=vvAccesoCliente().from(tabla).select('id',{count:'exact',head:true});return (tabla==='vv_tareas_proyecto'?q.contains('responsables',[vvAccesoPersona.id]):q.eq('asignado_a',vvAccesoPersona.id)).in('estado',['pendiente','aceptada','en_curso','bloqueada'])})).then(rs=>{if(personal.isConnected&&rs.every(r=>!r.error&&Number.isInteger(r.count))){const n=rs[0].count+rs[1].count;cuenta30.hidden=false;cuenta30.textContent=n===1?'1 pendiente':n+' pendientes'}}).catch(()=>{})
  }
+ else if(rol==='admin')opcion(grid,'mis-tareas','Mis tareas','Elige tu nombre para consultar pendientes.',()=>vvTablero('mio'))
  if(['admin','general','proyecto'].includes(rol))opcion(grid,'tablero','Tablero de actividades y tareas del equipo','Organiza el calendario y reparte el trabajo por proyecto.',()=>vvTablero('resumen'))
  if(vvAccesoPersona?.es_coordinacion_general||rol==='general')opcion(grid,'colectivo','Coordinación general','Volcán Vivo · Convocatorias y tareas por área del colectivo.',()=>vvTablero('colectivo'),'Coordinación').classList.add('cgInicio31')
  if(vvAccesoPersona||rol==='admin')opcion(recursos,'inventario','Inventario común','Consulta fechas, solicita materiales y revisa préstamos.',()=>vvTablero('inventario'))
@@ -7790,17 +7896,18 @@ let vvBorrador28=null
 function vvCopia28(){
  const f=document.querySelector('dialog[open] form[data-copia]')
  if(!f||!window.__vvAccesoReal?.user?.id)return
- vvBorrador28={usuario:window.__vvAccesoReal.user.id,tipo:f.dataset.copia,valores:[...f.elements].filter(x=>x.matches('select,textarea,input:not(.fecha28)')).map(x=>x.value),hasta:Date.now()+1800000}
+ vvBorrador28={usuario:window.__vvAccesoReal.user.id,tipo:f.dataset.copia,ids:[...f.querySelectorAll('.personas33 input:checked')].map(c=>c.value),valores:[...f.elements].filter(x=>x.matches('select,textarea,input:not(.fecha28):not(.personas33 input)')).map(x=>x.value),hasta:Date.now()+1800000}
  setTimeout(()=>{if(vvBorrador28?.hasta<=Date.now())vvBorrador28=null},1800100)
 }
 function vvRecuperar28(f,tipo){
  f.dataset.copia=tipo
  const b=vvBorrador28
  if(!b||b.usuario!==window.__vvAccesoReal?.user?.id||b.tipo!==tipo||b.hasta<Date.now())return
- const xs=[...f.elements].filter(x=>x.matches('select,textarea,input:not(.fecha28)'))
+ const xs=[...f.elements].filter(x=>x.matches('select,textarea,input:not(.fecha28):not(.personas33 input)'))
  if(![...xs[0].options].some(o=>o.value===b.valores[0])||xs[0].disabled&&xs[0].value!==b.valores[0])return
  if(confirm('¿Recuperar el borrador que quedó al cerrarse tu sesión?')){
  xs.forEach((x,i)=>{x.value=b.valores[i]||'';x.dispatchEvent(new Event('change'))})
+ for(const c of f.querySelectorAll('.personas33 input'))c.checked=b.ids?.includes(c.value);f.dispatchEvent(new Event('change'))
  f.querySelector('details')?.setAttribute('open','')
  vvBorrador28=null
  }
@@ -7880,7 +7987,7 @@ function vvCambiarContrasena(){vvSegVentanaClave()}
   if(avisado||document.hidden)return;
   try{
    const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
-   const {v}=await r.json();if(!v||v===mia)return;
+   const {v}=await r.json();if(!v||v===mia||document.querySelector('dialog[open],form:focus-within,[contenteditable=true]:focus'))return;
    avisado=true;
    const a=document.createElement('div');a.className='vv-version-nueva';a.setAttribute('role','status');
    const t=document.createElement('span');t.textContent='Hay una versión nueva del panel.';

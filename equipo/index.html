@@ -5132,6 +5132,15 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   nodo('p','Los avisos solo muestran lo que ya puedes ver en el panel. Nunca incluyen la disponibilidad ni los cuidados de otras personas.','vv-tab-gris',f);
   const estadoAvisos=nodo('p','','vv-tab-config-estado',f);estadoAvisos.setAttribute('role','status');
   const guardar=nodo('button','Guardar','vv-tab-primario',f);guardar.type='submit';
+  // Correo de prueba: llega solo a tu propio correo, con tus tareas reales, para ver cómo se ve.
+  const prueba=nodo('button','✉ Enviarme un correo de prueba','vv-tab-link',f);prueba.type='button';
+  prueba.onclick=async()=>{prueba.disabled=true;estadoAvisos.textContent='Enviando…';
+   try{const r=await client.functions.invoke('avisos',{body:{prueba:true}});
+    if(r.error){let m='';try{m=(await r.error.context?.json?.())?.error||''}catch{}estadoAvisos.textContent='No se pudo enviar la prueba'+(m?': '+m:'. Revisa que el envío esté instalado.')}
+    else estadoAvisos.textContent='Listo: revisa '+(r.data?.correo||'tu correo')+' en un par de minutos (también en spam).';
+   }catch{estadoAvisos.textContent='No se pudo enviar la prueba. Revisa tu conexión.'}
+   setTimeout(()=>{prueba.disabled=false},120000);
+  };
   f.onsubmit=async e=>{e.preventDefault();
    if(activo.checked&&!tareas.checked&&!acts.checked&&!informe.checked){estadoAvisos.textContent=('Elige al menos una cosa para incluir en el correo.');return}
    const fila={activo:activo.checked,frecuencia:frec.value,dia_semana:Number(dia.value),hora:Number(hora.value),incluye_tareas:tareas.checked,incluye_actividades:acts.checked,incluye_informe:informe.checked,actualizado:new Date().toISOString()};

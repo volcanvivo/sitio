@@ -4,7 +4,7 @@ import * as maplibregl from './vendor/maplibre-gl.mjs';
 
 const SUPA='https://ivbaydrnnjqrsljzjhkd.supabase.co',CLAVE='sb_publishable_EKXVsBZuxJd3Y0pdiwnYbA_xjWe6DAb';
 // Versión de los datos: cámbiala al actualizar un archivo para que los navegadores no usen la copia vieja.
-const V='20261215c';
+const V='20261215d';
 const MAX_CONTEXTO=3;
 const COLIMA=[[-104.72,18.66],[-103.47,19.52]];
 const $=id=>document.getElementById(id);
@@ -47,7 +47,9 @@ const GRUPOS=[
  {id:'perd',contexto:true,nombre:'Lo que se está perdiendo',resumen:'Incendios, pérdida de bosque y costa baja',c:'#f2a98e',t:'#4a1b0c',capas:[
   {id:'incendios',nombre:'Incendios forestales 2024 y 2025',color:'#b4400c',fuente:'CONAFOR, polígonos de incendios forestales, vía IDEFOR',listo:true,tipo:'puntos',archivo:'incendios.geojson',leyenda:{clases:[['2024','#9b2f0a'],['2025','#e0632a']],texto:'El tamaño indica las hectáreas'},
    info:{que:'Los incendios forestales que CONAFOR registró en Colima en 2024 y 2025, con fecha, superficie, vegetación y causa registrada.',como:'CONAFOR levanta el perímetro de cada incendio atendido. Aquí cada incendio se muestra como un círculo en su centro.',limite:'Solo incluye incendios registrados en terrenos forestales. La causa es la que anotó quien atendió el incendio.',fecha:'Temporadas 2024 y 2025.',enlaces:[['Incendios 2024 en IDEFOR','https://idefor.cnf.gob.mx/layers/geonode:_2024_incendios_forestales'],['Incendios 2025 en IDEFOR','https://idefor.cnf.gob.mx/layers/geonode:poligonos_aq_2025']]}},
-  {id:'perdida',nombre:'Pérdida de cobertura arbórea',color:'#d9542c',fuente:'CONAFOR o Global Forest Watch · por preparar'},
+  {id:'perdida',nombre:'Pérdida de cobertura arbórea 2001–2024',color:'#d6503a',fuente:'Hansen et al., Universidad de Maryland (Global Forest Watch) · CC BY 4.0',listo:true,tipo:'imagen',archivo:'perdida.webp',opacidad:.95,
+   leyenda:{gradiente:['#fad65a','#f0963c','#d65032','#961e3c','#501446'],de:'2001',a:'2024',texto:'Año en que se perdió la cobertura'},
+   info:{que:'Dónde se perdió cobertura de árboles en Colima y en qué año, de 2001 a 2024. En total suman cerca de 10,800 hectáreas dentro del estado.',como:'Análisis de imágenes de satélite Landsat de la Universidad de Maryland, con píxeles de unos 30 m. Es el mismo dato que muestra Global Forest Watch. Aquí se presenta a unos 60 m para que el mapa cargue rápido.',limite:'Pérdida de cobertura no es lo mismo que deforestación: incluye incendios, huracanes, aprovechamiento forestal y huertas que se renuevan, además del cambio de uso del suelo. No registra la recuperación. La forma de detectar la pérdida cambió con los años, así que comparar años distantes exige cautela.',fecha:'Versión 1.12, datos 2001–2024.',enlaces:[['Global Forest Change (Universidad de Maryland)','https://glad.earthengine.app/view/global-forest-change'],['Global Forest Watch','https://www.globalforestwatch.org/']]}},
   {id:'bajas',nombre:'Zonas bajas de la costa (hasta 20 m)',color:'#5b4fc4',fuente:'Relieve de AWS Terrain Tiles · no indica riesgo de inundación',listo:true,tipo:'imagen',archivo:'zonas-bajas.webp',opacidad:.85,leyenda:{clases:[['Terreno a 20 m o menos','#4848d8']]},
    info:{que:'El terreno cercano a la costa que está a 20 metros o menos sobre el nivel del mar.',como:'Se calculó con un modelo digital de elevación global (AWS Terrain Tiles, que reúne SRTM y otras fuentes).',limite:'Solo indica altura. No es un mapa de inundación ni de riesgo: no considera ríos, mareas, oleaje ni obras de protección.',fecha:'Elevación de varias fuentes, principalmente 2000.',enlaces:[['AWS Terrain Tiles','https://registry.opendata.aws/terrain-tiles/']]}}]},
  {id:'cont',contexto:true,nombre:'Contaminación',resumen:'Fuentes registradas y denuncias',c:'#f4cf6e',t:'#412402',capas:[

@@ -4,7 +4,7 @@ import * as maplibregl from './vendor/maplibre-gl.mjs';
 
 const SUPA='https://ivbaydrnnjqrsljzjhkd.supabase.co',CLAVE='sb_publishable_EKXVsBZuxJd3Y0pdiwnYbA_xjWe6DAb';
 // Versión de los datos: cámbiala al actualizar un archivo para que los navegadores no usen la copia vieja.
-const V='20261215g';
+const V='20261215h';
 const MAX_CONTEXTO=3;
 const COLIMA=[[-104.72,18.66],[-103.47,19.52]];
 const $=id=>document.getElementById(id);
@@ -115,7 +115,7 @@ const mapa=new maplibregl.Map({container:'mapa',style:estilo,bounds:COLIMA,fitBo
 // Quiénes hacen la cartografía: cada logo por separado (CCJ conserva su identidad propia).
 mapa.addControl({onAdd(){const c=nodo('div',{class:'maplibregl-ctrl vv-logos'},nodo('small',{},'Cartografía en colaboración'),nodo('div',{},
  nodo('a',{href:'../',title:'Volcán Vivo'},nodo('img',{src:'./img/volcan-vivo.svg',alt:'Volcán Vivo',height:'48'})),
- nodo('img',{src:'./img/ccj-colima.webp?v='+V,alt:'CCJ Colima, Cumbres Climáticas Juveniles',height:'42'})));return c},onRemove(){}},'top-right');
+ nodo('img',{src:'./img/ccj-colima.webp?v='+V,alt:'CCJ Colima, Cumbres Climáticas Juveniles',height:'42'})));return c},onRemove(){}},'bottom-right');
 mapa.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
 // El norte siempre arriba: sin rotar el mapa, con flecha de norte y barra de escala.
 mapa.dragRotate.disable();mapa.touchZoomRotate.disableRotation();mapa.keyboard.disableRotation?.();

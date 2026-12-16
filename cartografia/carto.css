@@ -133,3 +133,8 @@ button{font-family:inherit;cursor:pointer}
 .vv-norte{background:rgba(255,255,255,.85);border-radius:12px;padding:4px 6px;line-height:0}
 .maplibregl-ctrl-scale{border-color:#17463B;color:#17463B;background:rgba(255,255,255,.85);font-size:11px}
 @media (max-width:760px){.vv-logos{padding:6px 8px}.vv-logos small{display:none}.vv-logos img[height="48"]{height:30px}.vv-logos img[height="42"]{height:26px}}
+/* Logos abajo a la derecha: la leyenda les deja espacio */
+.maplibregl-ctrl-bottom-right .vv-logos{margin:0 16px 16px 0}
+.vv-leyenda{right:262px}
+@media (max-width:760px){.maplibregl-ctrl-bottom-right{bottom:96px}.maplibregl-ctrl-bottom-right .vv-logos{margin:0 12px 8px 0}}
+@media (max-width:760px){.vv-aviso{top:78px;bottom:auto!important;left:14px!important;right:70px!important;transform:none!important}}

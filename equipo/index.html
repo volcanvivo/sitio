@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="googlebot" content="noindex,nofollow"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#26215c"><link rel="apple-touch-icon" href="icono-180.png"><link rel="icon" type="image/png" href="icono-192.png"><title>Mi espacio · Volcán Vivo</title>
+<!doctype html><html lang="es"><meta name="vv-version" content="9125ebc78036"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="googlebot" content="noindex,nofollow"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#26215c"><link rel="apple-touch-icon" href="icono-180.png"><link rel="icon" type="image/png" href="icono-192.png"><title>Mi espacio · Volcán Vivo</title>
 <style>/* Tipografías libres (licencia SIL OFL 1.1, vía Fontsource) para el editor visual y las páginas publicadas.
    Solo caracteres latinos (incluye acentos, ñ, ¿ y ¡). El navegador las descarga únicamente si una página las usa. */
 @font-face{font-family:'Montserrat';src:url(assets/e66bcd2761ab6924.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
@@ -1478,6 +1478,11 @@ body.vv-tab-abierto{overflow:hidden}
 .vv-tab-config-lista .vv-tab-mio{margin:0;border-color:#d9d4ee;color:inherit;padding:8px 12px}
 .vv-tab-config-lista .vv-tab-mio input{accent-color:#5b4fb3}
 .vv-tab-config-estado{margin:0;font-weight:600;color:#2d6a3e;min-height:1.2em}
+.vv-tab-subvistas{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.vv-tab-subvistas[hidden]{display:none}
+.vv-tab-subvista{border:1.5px solid #d9d4ee;background:#fff;border-radius:99px;padding:8px 16px;font:600 15px Inter,sans-serif;color:#26215c;cursor:pointer}
+.vv-tab-subvista[aria-selected=true]{background:#26215c;color:#fff;border-color:#26215c}
+.vv-tab-config-grupo{margin:10px 0 0;font:700 13px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#5a5570}
 
 /* Perfil público: ventana para semblanza y foto */
 .vv-perfil{width:min(760px,94vw);max-height:92vh;overflow:auto;padding:26px 28px;border:0;border-radius:30px;background:#fbf7ee;color:#2b2552;font-family:Inter,Arial,sans-serif;box-shadow:0 24px 60px rgba(43,37,82,.3)}
@@ -4949,6 +4954,9 @@ const vvTabSumar=(d,n)=>{const x=vvTabDia(d);x.setDate(x.getDate()+n);return x};
 const vvTabLunes=d=>{const x=vvTabDia(d),w=(x.getDay()+6)%7;return vvTabSumar(x,-w)};
 const vvTabCorta=d=>d.toLocaleDateString('es-MX',{day:'numeric',month:'short'});
 const vvTabVistas=[['mio','🌱','Mi espacio'],['resumen','◉','Resumen'],['semana','▦','Semana'],['mes','▤','Mes'],['tablero','▥','Tablero'],['lista','☰','Lista'],['gantt','▬','Gantt'],['disponibilidad','🕊','Disponibilidad'],['enlaces','📁','Carpetas y calendario'],['documentos','📚','Documentos'],['proyectos','🌱','Proyectos nuevos'],['mapa','🗺','Cartografía'],['equipo','👥','Equipo y cuidados']];
+// Grupos de la barra: las vistas parecidas van juntas y se eligen con pestañas arriba del contenido.
+const vvTabGrupos=[['mio'],['resumen'],['g-cal','📅','Calendario',['semana','mes']],['g-tareas','▥','Tareas',['tablero','lista','gantt']],['g-equipo','👥','Equipo y cuidados',['disponibilidad','equipo']],['g-proy','🌱','Proyectos',['proyectos','enlaces','documentos']],['mapa']];
+const vvTabSubNombre={equipo:'Equipo',proyectos:'Proyectos nuevos',enlaces:'Carpetas y calendario',documentos:'Documentos'};
 // Energía que pide una actividad o tarea, y su tipo: ayudan a repartir la carga y a cuidarnos en colectivo.
 // Colores de la barra izquierda: [nombre, fondo, ¿es claro?]. Todos con contraste alto con su texto y su logo.
 const vvTabTemas={noche:['Noche','#2f2a5c',false],morado:['Morado','#4a3d96',false],oceano:['Océano','#1d3b57',false],bosque:['Bosque','#28483a',false],lavanda:['Lavanda','#e4dcf7',true],papel:['Papel','#f3ecdf',true],durazno:['Durazno','#f7dccf',true]};
@@ -5090,8 +5098,9 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
  const seccionVistas=d=>{
   nodo('p','Elige las vistas que quieres ver en la barra. Las demás siguen ahí; puedes volver a activarlas cuando quieras. Se guarda en tu cuenta.','vv-tab-gris',d);
   const lista=nodo('div','','vv-tab-mis-vistas',d);
-  for(const [id,icono,texto] of vvTabVistas){
-   if(!disponible(id))continue;
+  for(const g of vvTabGrupos)for(const id of (g.length===1?[g[0]]:g[3])){
+   if(!disponible(id))continue;const [,icono,texto]=vvTabVistas.find(v=>v[0]===id);
+   if(g.length>1&&id===g[3].find(disponible))nodo('h4',g[2],'vv-tab-config-grupo',lista);
    const l=nodo('label','','vv-tab-mio',lista);const c=nodo('input','','',l);c.type='checkbox';c.checked=!estado.vistasOcultas.has(id);
    nodo('span',icono+' '+texto,null,l);
    if(id==='mio'){c.checked=true;c.disabled=true;nodo('small',' (siempre visible)','vv-tab-gris',l);continue}
@@ -5175,6 +5184,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
  const crearActividad=boton(herramientas,'＋ Actividad',()=>formularioActividad(),'vv-tab-primario');
  const crearTarea=boton(herramientas,'＋ Tarea',()=>formularioTarea(),'vv-tab-primario');
  if(asignaciones.length&&asignaciones.every(a=>a.rol==='aliada')){crearActividad.style.display='none';crearTarea.style.display='none'}
+ const subvistas=nodo('div','','vv-tab-subvistas',principal);subvistas.setAttribute('role','tablist');subvistas.setAttribute('aria-label','Vistas de esta sección');subvistas.hidden=true;
  const mensaje=nodo('p','','vv-tab-mensaje',principal);mensaje.setAttribute('role','status');
  const contenido=nodo('div','','vv-tab-contenido',principal);
  const aviso=t=>{mensaje.textContent=t;clearTimeout(aviso.t);aviso.t=setTimeout(()=>mensaje.textContent='',6000)};
@@ -5559,7 +5569,21 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
  function disponible(id){return !(id==='equipo'&&!gestionables().length)&&!(id==='mio'&&!persona)&&!(esAliada&&!vistasAliada.has(id))}
  function pintar(){
   menu.replaceChildren();
-  for(const [id,icono,texto] of vvTabVistas){if(!disponible(id))continue;if(estado.vistasOcultas?.has(id)&&id!=='mio'&&id!==estado.vista)continue;const b=nodo('button','','vv-tab-vista',menu);b.type='button';nodo('span',icono,'vv-tab-icono',b);nodo('span',texto,null,b);if(id==='proyectos'&&estado.solicitudesPendientes){const n=nodo('span',String(estado.solicitudesPendientes),'vv-tab-contador',b);n.setAttribute('aria-label',estado.solicitudesPendientes+' solicitudes por revisar')}if(id===estado.vista)b.setAttribute('aria-current','page');b.onclick=()=>{estado.vista=id;pintar()}}
+  const datosVista=id=>vvTabVistas.find(v=>v[0]===id);
+  const visibles=ids=>ids.filter(id=>disponible(id)&&(!estado.vistasOcultas?.has(id)||id==='mio'||id===estado.vista));
+  estado.ultimaEnGrupo=estado.ultimaEnGrupo||{};
+  let grupoActual=null;
+  for(const g of vvTabGrupos){
+   const ids=visibles(g.length===1?[g[0]]:g[3]);if(!ids.length)continue;
+   const unico=ids.length===1&&g.length===1, [icono,texto]=g.length===1?datosVista(g[0]).slice(1):[g[1],g[2]];
+   const b=nodo('button','','vv-tab-vista',menu);b.type='button';nodo('span',icono,'vv-tab-icono',b);nodo('span',texto,null,b);
+   if(ids.includes('proyectos')&&estado.solicitudesPendientes){const n=nodo('span',String(estado.solicitudesPendientes),'vv-tab-contador',b);n.setAttribute('aria-label',estado.solicitudesPendientes+' solicitudes por revisar')}
+   if(ids.includes(estado.vista)){b.setAttribute('aria-current','page');if(!unico&&g.length>1){grupoActual=ids;estado.ultimaEnGrupo[g[0]]=estado.vista}}
+   b.onclick=()=>{const u=estado.ultimaEnGrupo[g[0]];estado.vista=ids.includes(u)?u:ids[0];pintar()};
+  }
+  // Pestañas del grupo abierto (por ejemplo Tablero · Lista · Gantt).
+  subvistas.replaceChildren();subvistas.hidden=!(grupoActual&&grupoActual.length>1);
+  if(!subvistas.hidden)for(const id of grupoActual){const s=nodo('button',vvTabSubNombre[id]||datosVista(id)[2],'vv-tab-subvista',subvistas);s.type='button';s.setAttribute('role','tab');s.setAttribute('aria-selected',String(id===estado.vista));s.onclick=()=>{estado.vista=id;pintar()}}
   crearActividad.hidden=crearTarea.hidden=!gestionables().length;
   navFechas.replaceChildren();
   const conFechas=['semana','mes','gantt','disponibilidad'].includes(estado.vista);
@@ -6525,6 +6549,30 @@ if(demo&&!mapOnly)vvAcceso()
 
 // Cambiar la propia contraseña sin salir del panel (reglas en seguridad.js).
 function vvCambiarContrasena(){vvSegVentanaClave()}
+// Aviso de versión nueva: Codeberg deja que el navegador use una copia guardada hasta una hora.
+// El panel compara su versión con version.json (sin caché) y, si hay una más nueva, ofrece recargar.
+(()=>{
+ const mia=document.querySelector('meta[name="vv-version"]')?.content;if(!mia||location.protocol==='file:')return;
+ let avisado=false;
+ const revisar=async()=>{
+  if(avisado||document.hidden)return;
+  try{
+   const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+   const {v}=await r.json();if(!v||v===mia)return;
+   avisado=true;
+   const a=document.createElement('div');a.className='vv-version-nueva';a.setAttribute('role','status');
+   const t=document.createElement('span');t.textContent='Hay una versión nueva del panel.';
+   const b=document.createElement('button');b.type='button';b.textContent='Recargar ahora';b.onclick=()=>location.reload();
+   const x=document.createElement('button');x.type='button';x.textContent='Más tarde';x.className='vv-version-luego';x.onclick=()=>a.remove();
+   a.append(t,b,x);document.body.append(a);
+  }catch{}
+ };
+ setTimeout(revisar,4000);setInterval(revisar,10*60*1000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)revisar()});
+ const s=document.createElement('style');
+ s.textContent='.vv-version-nueva{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:12px;flex-wrap:wrap;max-width:94vw;padding:12px 16px;border-radius:18px;background:#26215c;color:#fff;font:600 15px Inter,system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.25)}.vv-version-nueva button{border:0;border-radius:99px;padding:8px 14px;font:700 14px Inter,system-ui,sans-serif;background:#f4cf6e;color:#26215c;cursor:pointer}.vv-version-nueva .vv-version-luego{background:transparent;color:#fff;text-decoration:underline}';
+ document.head.append(s);
+})();
 </script></html>
 
 <!-- MIT License

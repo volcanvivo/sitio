@@ -4,7 +4,7 @@ import * as maplibregl from './vendor/maplibre-gl.mjs';
 
 const SUPA='https://ivbaydrnnjqrsljzjhkd.supabase.co',CLAVE='sb_publishable_EKXVsBZuxJd3Y0pdiwnYbA_xjWe6DAb';
 // Versión de los datos: cámbiala al actualizar un archivo para que los navegadores no usen la copia vieja.
-const V='20261215e';
+const V='20261215f';
 const MAX_CONTEXTO=3;
 const COLIMA=[[-104.72,18.66],[-103.47,19.52]];
 const $=id=>document.getElementById(id);
@@ -331,6 +331,108 @@ async function cargarPropias(){
   pintarPanel();
  }catch{}
 }
+// ── Compartir lo que ves: guía paso a paso para el mapeo virtual ──
+// Lo enviado llega al panel como borrador; el equipo lo revisa antes de publicarlo. No pide cuenta ni datos de quien envía.
+const TIPOS_APORTE=[
+ ['lugar','Un lugar que cuidamos','Un río, un parque, un manantial, un árbol o un espacio que es importante para ti o tu comunidad.','#4f7a4a'],
+ ['problematica','Un problema que ves','Basura, contaminación, tala, falta de agua, obras que dañan, inundaciones o calor.','#d0603f'],
+ ['accion','Algo que se está haciendo o que propones','Una limpieza, un huerto, una reforestación, una organización vecinal o una idea para mejorar.','#7a68c4']];
+const dlgAporte=$('vv-aportar'),nuevo={};let pasoAporte=1,marcaNueva=null;
+const reiniciarAporte=()=>{Object.assign(nuevo,{capa:'',tema:'',lugar:'',lat:null,lon:null,municipio:'',localidad:'',titulo:'',relato:'',acepto:false,trampa:''});pasoAporte=1};
+function abrirAportar(){reiniciarAporte();pintarPasoAporte();dlgAporte.showModal()}
+for(const b of [$('vv-aportar-abrir'),$('vv-aportar-flotante')])b.addEventListener('click',abrirAportar);
+dlgAporte.addEventListener('close',()=>{if(!marcando&&marcaNueva){marcaNueva.remove();marcaNueva=null}});
+let marcando=false;
+function ponerMarca(lat,lon){
+ nuevo.lat=lat;nuevo.lon=lon;if(marcaNueva)marcaNueva.remove();
+ const el=nodo('div',{class:'vv-marca-nueva','aria-hidden':'true'});marcaNueva=new maplibregl.Marker({element:el}).setLngLat([lon,lat]).addTo(mapa);
+ const m=municipios.features.find(f=>{const [x,y]=[lon,lat];const anillos=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;return anillos.some(p=>{let dentro=false;const r=p[0];for(let i=0,j=r.length-1;i<r.length;j=i++){if((r[i][1]>y)!==(r[j][1]>y)&&x<(r[j][0]-r[i][0])*(y-r[i][1])/(r[j][1]-r[i][1])+r[i][0])dentro=!dentro}return dentro})});
+ if(m)nuevo.municipio=m.properties.nombre;
+}
+function marcarEnMapa(){
+ marcando=true;dlgAporte.close();$('vv-marcar').hidden=false;mapa.getCanvas().style.cursor='crosshair';
+ if(innerWidth<=760)ponerPanel(false);
+ const terminar=e=>{marcando=false;$('vv-marcar').hidden=true;mapa.getCanvas().style.cursor='';if(e){ponerMarca(+e.lngLat.lat.toFixed(5),+e.lngLat.lng.toFixed(5));nuevo.lugar='punto'}dlgAporte.showModal();pintarPasoAporte()};
+ mapa.once('click',terminar);
+ $('vv-marcar-cancelar').onclick=()=>{mapa.off('click',terminar);terminar(null)};
+}
+function pintarPasoAporte(error=''){
+ const titulos=['¿Qué quieres compartir?','¿De qué tema se trata?','¿Dónde pasa?','Cuéntanos qué pasa','Revisa y envía'];
+ const cuerpo=nodo('form',{class:'vv-ap-cuerpo',novalidate:true});
+ const cab=nodo('header',{class:'vv-ap-cab'},
+  nodo('p',{class:'vv-ap-paso'},pasoAporte<=5?'Paso '+pasoAporte+' de 5':'Listo'),
+  nodo('button',{type:'button',class:'vv-ap-cerrar','aria-label':'Cerrar sin enviar',onclick:()=>dlgAporte.close()},'×'));
+ const barra=nodo('div',{class:'vv-ap-barra','aria-hidden':'true'},nodo('span',{style:'width:'+Math.min(pasoAporte,5)*20+'%'}));
+ const h=nodo('h2',{id:'vv-aportar-titulo',tabindex:'-1'},pasoAporte<=5?titulos[pasoAporte-1]:'¡Gracias por compartir!');
+ const aviso=nodo('p',{class:'vv-ap-error',role:'alert'},error);
+ const contenido=nodo('div',{class:'vv-ap-contenido'});
+ const opcion=(grupo,valor,actual,titulo,texto,color,cambio)=>{const id='vv-ap-'+grupo+'-'+valor;const inp=nodo('input',{type:'radio',name:grupo,id,value:valor});inp.checked=actual===valor;inp.addEventListener('change',()=>cambio(valor));
+  return nodo('label',{class:'vv-ap-opcion',for:id},inp,color?nodo('span',{class:'vv-ap-color',style:'background:'+color}):null,nodo('span',{},nodo('strong',{},titulo),texto?nodo('small',{},texto):null))};
+ if(pasoAporte===1){
+  contenido.append(nodo('p',{class:'vv-ap-ayuda'},'Elige una opción. Puedes compartir varias cosas, una por una.'));
+  const g=nodo('div',{class:'vv-ap-opciones',role:'radiogroup','aria-label':'Qué quieres compartir'});
+  for(const [v,t,x,col] of TIPOS_APORTE)g.append(opcion('capa',v,nuevo.capa,t,x,col,val=>nuevo.capa=val));contenido.append(g);
+ }else if(pasoAporte===2){
+  contenido.append(nodo('p',{class:'vv-ap-ayuda'},'Elige el tema que más se acerca. Si no sabes, elige «No lo sé».'));
+  const g=nodo('div',{class:'vv-ap-temas',role:'radiogroup','aria-label':'Tema'});
+  for(const [v,t] of [...Object.entries(TEMAS),['','No lo sé']])g.append(opcion('tema',v,nuevo.tema,t,'',null,val=>nuevo.tema=val));contenido.append(g);
+ }else if(pasoAporte===3){
+  contenido.append(nodo('p',{class:'vv-ap-ayuda'},'Para cuidar a las personas y los lugares, en el mapa el punto se mostrará aproximado, a cerca de 1 km.'));
+  const g=nodo('div',{class:'vv-ap-opciones',role:'radiogroup','aria-label':'Dónde pasa'});
+  g.append(opcion('lugar','punto',nuevo.lugar,nuevo.lat!=null?'Lugar marcado ✓':'Un lugar en el mapa',nuevo.lat!=null?(nuevo.municipio?'En '+nuevo.municipio+'. ':'')+'Puedes cambiarlo abajo.':'Márcalo tocando el mapa o busca tu localidad.',null,val=>{nuevo.lugar=val;pintarPasoAporte()}));
+  g.append(opcion('lugar','general',nuevo.lugar,'En todo Colima','Pasa en muchos lugares del estado.',null,val=>{nuevo.lugar=val;pintarPasoAporte()}));
+  g.append(opcion('lugar','sin',nuevo.lugar,'No sé dónde exactamente','Igual nos sirve saberlo.',null,val=>{nuevo.lugar=val;pintarPasoAporte()}));
+  contenido.append(g);
+  if(nuevo.lugar==='punto'){
+   const acciones=nodo('div',{class:'vv-ap-lugar'},nodo('button',{type:'button',class:'vv-ap-boton',onclick:marcarEnMapa},nuevo.lat!=null?'Marcar otro punto en el mapa':'Marcar en el mapa'));
+   const lista=nodo('datalist',{id:'vv-ap-localidades'});
+   const busca=nodo('input',{type:'search',id:'vv-ap-buscar',list:'vv-ap-localidades',placeholder:'Escribe tu localidad o colonia',autocomplete:'off'});
+   busca.addEventListener('focus',async()=>{if(!localidades)localidades=await fetch('./datos/localidades.json?v='+V).then(r=>r.json()).catch(()=>[]);if(!lista.children.length)lista.replaceChildren(...localidades.map(l=>nodo('option',{value:l.n+', '+l.m})))});
+   busca.addEventListener('change',()=>{const v=busca.value.toLowerCase(),l=(localidades||[]).find(x=>(x.n+', '+x.m).toLowerCase()===v);if(l){ponerMarca(l.lat,l.lon);nuevo.localidad=l.n;nuevo.municipio=l.m;mapa.flyTo({center:[l.lon,l.lat],zoom:12});pintarPasoAporte()}});
+   acciones.append(nodo('label',{for:'vv-ap-buscar',class:'vv-ap-o'},'o busca tu localidad'),busca,lista);contenido.append(acciones);
+  }
+ }else if(pasoAporte===4){
+  contenido.append(nodo('div',{class:'vv-ap-cuidado'},nodo('strong',{},'Para cuidarnos'),nodo('span',{},'No escribas nombres de personas, teléfonos, direcciones de casas ni datos de niñas, niños o adolescentes.')));
+  const t=nodo('input',{id:'vv-ap-titulo',maxlength:'120',required:true,autocomplete:'off',placeholder:'Por ejemplo: Basura en el arroyo de mi colonia'});t.value=nuevo.titulo;t.addEventListener('input',()=>nuevo.titulo=t.value);
+  const r=nodo('textarea',{id:'vv-ap-relato',maxlength:'1500',rows:'4',placeholder:'Desde cuándo pasa, cómo te afecta, qué has visto…'});r.value=nuevo.relato;r.addEventListener('input',()=>nuevo.relato=r.value);
+  const trampa=nodo('input',{id:'vv-ap-web',tabindex:'-1',autocomplete:'off'});trampa.addEventListener('input',()=>nuevo.trampa=trampa.value);
+  contenido.append(nodo('label',{for:'vv-ap-titulo'},'En pocas palabras, ¿qué pasa? (obligatorio)'),t,nodo('label',{for:'vv-ap-relato'},'Si quieres, cuéntanos más'),r,nodo('label',{class:'vv-ap-trampa','aria-hidden':'true'},'Sitio web',trampa));
+ }else if(pasoAporte===5){
+  const tipo=TIPOS_APORTE.find(x=>x[0]===nuevo.capa);
+  contenido.append(nodo('dl',{class:'vv-ap-resumen'},...[['Qué compartes',tipo?.[1]],['Tema',TEMAS[nuevo.tema]||'Sin tema'],['Dónde',nuevo.lugar==='punto'?[nuevo.localidad,nuevo.municipio].filter(Boolean).join(', ')||'Lugar marcado en el mapa':nuevo.lugar==='general'?'En todo Colima':'No sé dónde exactamente'],['Qué pasa',nuevo.titulo],['Más detalles',nuevo.relato||'—']].flatMap(([k,v])=>[nodo('dt',{},k),nodo('dd',{},v)])));
+  const c=nodo('input',{type:'checkbox',id:'vv-ap-acepto'});c.checked=nuevo.acepto;c.addEventListener('change',()=>nuevo.acepto=c.checked);
+  contenido.append(nodo('label',{class:'vv-ap-acepto',for:'vv-ap-acepto'},c,nodo('span',{},'Entiendo que el equipo de Volcán Vivo revisa cada aporte antes de publicarlo y que no incluí datos personales.')));
+ }else{
+  contenido.append(nodo('p',{class:'vv-ap-ayuda'},'Recibimos tu aporte. El equipo lo revisará y, cuando se publique, aparecerá en el mapa con ubicación aproximada.'));
+ }
+ const pie=nodo('div',{class:'vv-ap-pie'});
+ if(pasoAporte>1&&pasoAporte<=5)pie.append(nodo('button',{type:'button',class:'vv-ap-boton',onclick:()=>{pasoAporte--;pintarPasoAporte()}},'← Atrás'));
+ if(pasoAporte<5)pie.append(nodo('button',{type:'submit',class:'vv-ap-boton vv-ap-primario'},'Siguiente →'));
+ else if(pasoAporte===5)pie.append(nodo('button',{type:'submit',class:'vv-ap-boton vv-ap-primario'},'Enviar aporte'));
+ else pie.append(nodo('button',{type:'button',class:'vv-ap-boton',onclick:()=>{reiniciarAporte();pintarPasoAporte()}},'Compartir otra cosa'),nodo('button',{type:'button',class:'vv-ap-boton vv-ap-primario',onclick:()=>dlgAporte.close()},'Volver al mapa'));
+ cuerpo.append(cab,barra,h,aviso,contenido,pie);
+ cuerpo.addEventListener('submit',async e=>{e.preventDefault();
+  if(pasoAporte===1&&!nuevo.capa)return pintarPasoAporte('Elige una opción para continuar.');
+  if(pasoAporte===3&&!nuevo.lugar)return pintarPasoAporte('Elige dónde pasa para continuar.');
+  if(pasoAporte===3&&nuevo.lugar==='punto'&&nuevo.lat==null)return pintarPasoAporte('Marca el lugar en el mapa o busca tu localidad.');
+  if(pasoAporte===4&&nuevo.titulo.trim().length<2)return pintarPasoAporte('Escribe en pocas palabras qué pasa.');
+  if(pasoAporte===5){
+   if(!nuevo.acepto)return pintarPasoAporte('Marca la casilla para enviar.');
+   const enviar=cuerpo.querySelector('.vv-ap-primario');enviar.disabled=true;enviar.textContent='Enviando…';
+   if(!nuevo.trampa){
+    try{
+     const r=await fetch(SUPA+'/rest/v1/rpc/vv_mapa_enviar_aporte',{method:'POST',headers:{apikey:CLAVE,'Content-Type':'application/json'},body:JSON.stringify({p_capa:nuevo.capa,p_tema:nuevo.tema,p_titulo:nuevo.titulo.trim(),p_relato:nuevo.relato.trim(),p_municipio:nuevo.municipio,p_localidad:nuevo.localidad,p_lat:nuevo.lugar==='punto'?nuevo.lat:null,p_lon:nuevo.lugar==='punto'?nuevo.lon:null,p_ubicacion:nuevo.lugar==='punto'?'aproximada':nuevo.lugar})});
+     if(!r.ok){const x=await r.json().catch(()=>({}));return pintarPasoAporte(r.status===404?'El envío todavía no está activado. Intenta más tarde.':(x.message||'No se pudo enviar. Revisa tu conexión e intenta de nuevo.'))}
+    }catch{return pintarPasoAporte('No se pudo enviar. Revisa tu conexión e intenta de nuevo.')}
+   }
+   if(marcaNueva){marcaNueva.remove();marcaNueva=null}
+  }
+  pasoAporte++;pintarPasoAporte();
+ });
+ dlgAporte.replaceChildren(cuerpo);
+ requestAnimationFrame(()=>h.focus());
+}
+
 pintarPanel();
 cargarPropias();
 await cargarAportes();filtroAportes();

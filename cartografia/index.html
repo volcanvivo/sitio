@@ -7,7 +7,7 @@
 <title>Cartografía viva de Colima</title>
 <meta name="description" content="Mapa colectivo de Colima: lugares que se cuidan, problemáticas y acciones, junto con datos del territorio.">
 <link rel="stylesheet" href="./vendor/maplibre-gl.css">
-<link rel="stylesheet" href="./carto.css?v=20261215e">
+<link rel="stylesheet" href="./carto.css?v=20261215f">
 </head>
 <body>
 <header id="vv-encabezado" class="vv-encabezado">
@@ -23,6 +23,7 @@
    <button type="button" class="vv-panel-plegar" aria-expanded="true" aria-controls="vv-panel-cuerpo">Ocultar capas</button>
   </div>
   <div id="vv-panel-cuerpo">
+   <button type="button" class="vv-aportar" id="vv-aportar-abrir"><span aria-hidden="true">＋</span> Comparte lo que ves en tu territorio</button>
    <p class="vv-intro">Un mapa hecho por las personas que viven Colima: los lugares que cuidan, los problemas que ven y lo que están haciendo. Las capas de contexto, más abajo, acompañan ese mapeo con datos oficiales y científicos.</p>
    <label class="vv-buscar">Buscar
     <input id="vv-buscar" type="search" placeholder="Un municipio o localidad" autocomplete="off" list="vv-lugares">
@@ -32,10 +33,13 @@
    <p class="vv-creditos">Para ver la calle de cualquier lugar, haz clic derecho en el mapa (en celular, mantén presionado).<br>Límites municipales: CONABIO e INEGI, 2023. Cobertura: ESA WorldCover 2021 (CC BY 4.0). Áreas protegidas: CONANP. Ríos: INEGI, Red Hidrográfica 1:250 000. Incendios forestales: CONAFOR. Ríos, incendios y ADVC consultados en IDEFOR (CONAFOR). Temperatura: WorldClim 2.1 (CC BY 4.0). Pérdida de cobertura arbórea: Hansen et al. 2013, Universidad de Maryland, v1.12 (CC BY 4.0). Vulnerabilidad: INECC, Atlas Nacional de Vulnerabilidad al Cambio Climático (plataforma en revisión metodológica; consultado en diciembre de 2026). Relieve: AWS Terrain Tiles. Mapa base: OpenFreeMap y colaboradores de OpenStreetMap.</p>
   </div>
  </aside>
+ <button type="button" class="vv-aportar vv-aportar-flotante" id="vv-aportar-flotante"><span aria-hidden="true">＋</span> Compartir</button>
+ <div id="vv-marcar" class="vv-marcar" hidden role="status"><p>Toca el mapa donde pasa. Puedes acercarte con los botones + y − o con los dedos.</p><button type="button" id="vv-marcar-cancelar">Cancelar</button></div>
+ <dialog id="vv-aportar" class="vv-aportar-ventana" aria-labelledby="vv-aportar-titulo"></dialog>
  <article id="vv-ficha" class="vv-ficha" hidden aria-live="polite"></article>
  <div id="vv-leyenda" class="vv-leyenda" aria-label="Leyenda"></div>
  <p id="vv-aviso" class="vv-aviso" role="status" hidden></p>
 </main>
-<script type="module" src="./carto.js?v=20261215e"></script>
+<script type="module" src="./carto.js?v=20261215f"></script>
 </body>
 </html>

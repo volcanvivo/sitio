@@ -25,17 +25,18 @@ const GRUPOS=[
   {id:'lugar',nombre:'Lugares que cuidamos',color:'#4f7a4a',fuente:'Talleres, lona y mapeo virtual',listo:true,on:true},
   {id:'problematica',nombre:'Problemáticas',color:'#d0603f',fuente:'Talleres, lona y mapeo virtual',listo:true,on:true},
   {id:'accion',nombre:'Acciones y propuestas',color:'#7a68c4',fuente:'Talleres, lona y mapeo virtual',listo:true,on:true}]},
- {id:'vv',nombre:'Dónde está Volcán Vivo',resumen:'Proyectos activos y próximos talleres',c:'#d9cff3',t:'#3c3489',capas:[
-  {id:'proyectos',nombre:'Proyectos activos',color:'#6a5bb8',fuente:'Panel del equipo · próximamente'},
-  {id:'talleres',nombre:'Talleres y actividades próximas',color:'#b58a1c',fuente:'Calendario del panel · próximamente'}]},
+ {id:'vv',nombre:'Proyectos en el territorio',resumen:'De colectivos y organizaciones',c:'#d9cff3',t:'#3c3489',capas:[
+  {id:'proyectos',nombre:'Proyectos de colectivos y organizaciones',color:'#6a5bb8',fuente:'Registro de proyectos · próximamente'},
+  {id:'talleres',nombre:'Talleres y actividades próximas',color:'#b58a1c',fuente:'Calendario de las organizaciones · próximamente'}]},
  {id:'nat',nombre:'Naturaleza y biodiversidad',resumen:'Árboles, manglares y áreas protegidas',c:'#9cc7c0',t:'#04342c',capas:[
-  {id:'arboles',nombre:'Cobertura arbórea',color:'#3f7a4f',fuente:'Global Forest Watch · por confirmar'},
-  {id:'manglar',nombre:'Manglares y humedales',color:'#2f8a80',fuente:'CONABIO · por confirmar'},
-  {id:'anp',nombre:'Áreas protegidas',color:'#8a7fd0',fuente:'CONANP · por confirmar'}]},
+  {id:'arboles',nombre:'Árboles y manglar',color:'#3f7a4f',fuente:'ESA WorldCover 2021 · CC BY 4.0',listo:true,tipo:'imagen',archivo:'arboles.webp',opacidad:.8},
+  {id:'cobertura',nombre:'Cobertura del suelo',color:'#c9a227',fuente:'ESA WorldCover 2021 · CC BY 4.0',listo:true,tipo:'imagen',archivo:'cobertura.webp',opacidad:.75,nota:'Verde oscuro: árboles · verde claro: matorral · amarillo: pastizal · naranja: cultivos · rojo: urbano · morado: manglar · azul: agua'},
+  {id:'anp',nombre:'Áreas protegidas federales',color:'#a0447a',fuente:'CONANP · geometría simplificada',listo:true,tipo:'zonas',archivo:'anp.geojson'},
+  {id:'manglar',nombre:'Manglares detallados',color:'#2f8a80',fuente:'CONABIO · por confirmar'}]},
  {id:'perd',nombre:'Lo que se está perdiendo',resumen:'Pérdida de bosque, incendios y costa',c:'#f2a98e',t:'#4a1b0c',capas:[
   {id:'perdida',nombre:'Pérdida de cobertura arbórea',color:'#d9542c',fuente:'Global Forest Watch · por confirmar'},
   {id:'incendios',nombre:'Incendios',color:'#b4400c',fuente:'NASA FIRMS · por confirmar'},
-  {id:'bajas',nombre:'Zonas bajas de la costa',color:'#3e6fb3',fuente:'Relieve INEGI · por preparar'}]},
+  {id:'bajas',nombre:'Zonas bajas de la costa (hasta 20 m)',color:'#5b4fc4',fuente:'Relieve de AWS Terrain Tiles · no indica riesgo de inundación',listo:true,tipo:'imagen',archivo:'zonas-bajas.webp',opacidad:.85}]},
  {id:'cont',nombre:'Contaminación',resumen:'Fuentes registradas y denuncias',c:'#f4cf6e',t:'#412402',capas:[
   {id:'retc',nombre:'Fuentes registradas de contaminantes',color:'#8a5a2b',fuente:'RETC, SEMARNAT · por confirmar'},
   {id:'denuncias',nombre:'Denuncias del mapeo',color:'#d0603f',fuente:'Problemáticas del tema Residuos',listo:true},
@@ -45,7 +46,10 @@ const GRUPOS=[
   {id:'sequia',nombre:'Sequía histórica',color:'#c28e00',fuente:'Monitor de Sequía · por confirmar'},
   {id:'emisiones',nombre:'Emisiones por fuente',color:'#6c5a4a',fuente:'Por definir'}]},
  {id:'terr',nombre:'Límites y nombres',resumen:'Municipios de Colima',c:'#ead9b4',t:'#3b3226',capas:[
-  {id:'municipios',nombre:'Municipios',color:'#8a7a55',fuente:'CONABIO e INEGI, 2023',listo:true,on:true}]}];
+  {id:'municipios',nombre:'Municipios',color:'#8a7a55',fuente:'CONABIO e INEGI, 2023',listo:true,on:true},
+  {id:'relieve',nombre:'Relieve sombreado',color:'#85b27a',fuente:'AWS Terrain Tiles',listo:true,tipo:'imagen',archivo:'relieve.webp',opacidad:.55}]}];
+// Las imágenes del prototipo cubren este rectángulo (grados).
+const RECTANGULO=[[-104.7,19.53],[-103.45,19.53],[-103.45,18.63],[-104.7,18.63]];
 const capa=id=>GRUPOS.flatMap(g=>g.capas).find(c=>c.id===id);
 let temaElegido='';
 
@@ -122,7 +126,7 @@ function pintarPanel(){
   if(g.abierto){
    const lista=nodo('div',{class:'vv-capas'});
    for(const c of g.capas)lista.append(nodo('div',{class:'vv-capa'},nodo('span',{class:'vv-punto','aria-hidden':'true',style:'background:'+c.color+(c.listo?'':';opacity:.45')}),
-    nodo('span',{},c.nombre,nodo('em',{},c.fuente)),
+    nodo('span',{},c.nombre,nodo('em',{},c.fuente),c.nota&&c.on?nodo('em',{},c.nota):null),
     nodo('button',{type:'button',class:'vv-interruptor',role:'switch','aria-checked':String(!!c.on),'aria-label':'Mostrar '+c.nombre,disabled:!c.listo,title:c.listo?'':'Esta capa todavía se está preparando',onclick:()=>cambiar(c)})));
    if(g.temas)lista.append(nodo('div',{class:'vv-temas'},nodo('p',{},'Filtrar por tema'),...Object.entries(TEMAS).map(([id,t])=>nodo('button',{type:'button',class:'vv-chip','aria-pressed':String(temaElegido===id),onclick:()=>{temaElegido=temaElegido===id?'':id;filtroAportes();pintarPanel()}},t))));
    sec.append(lista);
@@ -131,9 +135,24 @@ function pintarPanel(){
  }
  pintarLeyenda();
 }
+async function capaDeDatos(c){
+ const id='capa-'+c.id;
+ if(!mapa.getLayer(id)){
+  const debajo=mapa.getLayer('municipios-borde')?'municipios-borde':undefined;
+  if(c.tipo==='imagen'){mapa.addSource(id,{type:'image',url:'./datos/'+c.archivo,coordinates:RECTANGULO});mapa.addLayer({id,type:'raster',source:id,paint:{'raster-opacity':c.opacidad??.8,'raster-resampling':'nearest'}},debajo)}
+  else{
+   const datos=await fetch('./datos/'+c.archivo).then(r=>r.json());mapa.addSource(id,{type:'geojson',data:datos});
+   mapa.addLayer({id,type:'fill',source:id,paint:{'fill-color':c.color,'fill-opacity':.35}},debajo);
+   mapa.addLayer({id:id+'-borde',type:'line',source:id,paint:{'line-color':c.color,'line-width':2}},debajo);
+   mapa.on('click',id,e=>{new maplibregl.Popup({offset:6}).setLngLat(e.lngLat).setDOMContent(nodo('div',{class:'vv-globo'},nodo('strong',{},e.features[0].properties.nombre),nodo('small',{},c.nombre+' · '+c.fuente))).addTo(mapa)});
+  }
+ }
+ for(const l of [id,id+'-borde'])if(mapa.getLayer(l))mapa.setLayoutProperty(l,'visibility',c.on?'visible':'none');
+}
 async function cambiar(c){
  c.on=!c.on;
- if(c.id==='municipios')for(const l of ['municipios-relleno','municipios-borde'])mapa.setLayoutProperty(l,'visibility',c.on?'visible':'none');
+ if(c.tipo)await capaDeDatos(c);
+ else if(c.id==='municipios')for(const l of ['municipios-relleno','municipios-borde'])mapa.setLayoutProperty(l,'visibility',c.on?'visible':'none');
  else{await cargarAportes();filtroAportes()}
  pintarPanel();
 }

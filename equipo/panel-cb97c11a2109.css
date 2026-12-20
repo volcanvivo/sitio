@@ -1217,6 +1217,46 @@ body.vv-acceso #screen .inicio30.trabajo30 .vv-acceso-opcion strong,
 .vv-lote-opciones input,.vv-lote-marca input{flex:none;inline-size:1.15rem;block-size:1.15rem}
 .vv-lote-opciones li{margin-inline-start:1.1rem;margin-block:.4rem}
 
+.vv-inv-filtros .vv-inv-buscar{grid-column:1/-1;max-inline-size:32rem}
+.vv-inv .vv-inv-buscar input{box-sizing:border-box;width:100%}
+.vv-inv .vv-inv-identidad{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.vv-inv .vv-inv-proyecto{padding:.3rem .65rem;border-radius:1rem;background:#eee9e0;color:#16283a}
+
+.vv-enfoque-entrada{border:1px solid #16283a;background:#16283a;color:#fffaf1;border-radius:12px;padding:.7rem 1.25rem;min-height:48px;font:inherit;font-weight:700;cursor:pointer;margin:.25rem 0}
+.vv-enfoque-entrada:hover,.vv-enfoque-entrada:focus-visible{background:#294154}
+dialog.vv-enfoque-dialogo{background:#16283a;color:#fffaf1;border:1px solid #647784;width:min(calc(100vw - 1rem),620px);max-width:calc(100vw - 1rem);max-height:calc(100dvh - 1rem);border-radius:18px;box-shadow:none;box-sizing:border-box;overflow:auto}
+dialog.vv-enfoque-dialogo::backdrop{background:#111e2a}
+dialog.vv-enfoque-dialogo h2,dialog.vv-enfoque-dialogo h3{color:#fffaf1}
+.vv-enfoque-dialogo .vv-tab-cerrar{color:#fffaf1;background:#334b5e;border:1px solid #9ba8b2;border-radius:8px}
+.vv-enfoque{min-width:0;padding:.15rem 0 .75rem}
+.vv-enfoque p,.vv-enfoque h3{margin:.55rem 0;overflow-wrap:anywhere}
+.vv-enfoque-acciones{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem;margin:.6rem 0}
+.vv-enfoque button,.vv-enfoque :where(select,textarea){min-height:44px;font:inherit;box-sizing:border-box}
+.vv-enfoque button{padding:.52rem .85rem;border:1px solid #8fa1ae;border-radius:10px;background:#293d4d;color:#fffaf1;cursor:pointer}
+.vv-enfoque button.vv-enfoque-primario{background:#e6b5a3;color:#211e22;border-color:#e6b5a3;font-weight:700}
+.vv-enfoque button:disabled{opacity:.73;cursor:default}
+.vv-enfoque :where(select,textarea){display:block;width:100%;margin:.22rem 0 .7rem;padding:.5rem;border:1px solid #8798a3;border-radius:9px;background:#223647;color:#fffaf1}
+.vv-enfoque textarea{resize:vertical;max-height:200px}
+.vv-enfoque label{display:block;margin:.35rem 0}
+.vv-enfoque details{margin:.85rem 0;border-top:1px solid #7c8f9c;padding-top:.45rem}
+.vv-enfoque summary{min-height:44px;display:list-item;font-weight:650;cursor:pointer}
+.vv-enfoque label.vv-enfoque-hoy{display:flex;min-height:44px;align-items:center;gap:.6rem;overflow-wrap:anywhere}
+.vv-enfoque-hoy input{width:1.15rem;height:1.15rem;accent-color:#f1baa8;flex:none}
+.vv-enfoque-reloj{font:700 clamp(3rem,12vw,5rem)/1.15 system-ui,sans-serif;font-variant-numeric:tabular-nums;text-align:center}
+.vv-enfoque-proyecto{display:flex;align-items:center;gap:.35rem}
+.vv-enfoque-error{color:#ffbcae!important;font-weight:700}
+.vv-enfoque :is(.vv-enfoque-error,.vv-enfoque-aviso):empty{display:none}
+.vv-enfoque-especies,.vv-enfoque-hoy-lista{display:flex;flex-wrap:wrap;gap:.35rem 1.2rem;padding-inline-start:1.25rem}
+.vv-enfoque-jardin section{margin:.65rem 0}
+.vv-enfoque :focus-visible,.vv-enfoque-entrada:focus-visible{outline:3px solid #f4c58b;outline-offset:3px}
+/* Siguiente paso visible y etiquetas: pensado para leer sin adivinar. */
+.vv-enfoque-pasos{margin:.4rem 0 .8rem;padding-inline-start:1.4rem;display:grid;gap:.2rem}
+.vv-enfoque-ahora{padding:.6rem .8rem;border-radius:10px;background:#223647;border-left:4px solid #e6b5a3}
+.vv-enfoque-etiqueta{margin:.4rem 0 -.2rem!important;text-align:center;font-weight:650;color:#d6dde2}
+.vv-enfoque-ayuda{color:#d6dde2;font-size:.95em}
+.vv-enfoque button{display:inline-flex;align-items:center;gap:.4rem}
+.vv-enfoque .vv-icono-con-texto{flex:none}
+
 .vv-energia-datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(9rem,100%),1fr));gap:.65rem;margin:.75rem 0}.vv-energia-datos>div{border-radius:1rem;background:#f5f1e9;color:#16283a;padding:.65rem .8rem;display:grid;gap:.1rem;min-width:0}.vv-energia-datos strong{font-size:1.25rem}.vv-energia-datos span{font-size:.9rem}.vv-energia-aviso:empty{display:none}.vv-energia-aviso[role=alert]{color:#832840}.vv-energia-compartir{margin-top:.85rem}.vv-energia-compartir summary{cursor:pointer;min-height:2.75rem;padding-top:.55rem}.vv-energia-compartir button,.vv-energia-compartir select{min-height:2.75rem;margin:.15rem .25rem .15rem 0;max-width:100%}.vv-energia-equipo{margin-top:1rem}
 
 /* Solo Inicio del panel; los colores de cada proyecto usan la paleta guardada. */
@@ -1235,7 +1275,7 @@ body.vv-acceso #screen .inicio30.trabajo30 .vv-acceso-opcion strong,
 .vv-resumen .vv-resumen-cabecera h2{font-size:clamp(1.55rem,3vw,2.35rem);line-height:1.15;margin:0 0 .5rem}
 .vv-resumen .vv-resumen-bloque :is(h2,h3){color:var(--res-tinta);margin:0 0 .75rem;line-height:1.25}
 .vv-resumen :is(.vv-resumen-metricas,.vv-resumen-proyectos,.vv-resumen-avisos){display:grid;gap:1rem;min-width:0}
-.vv-resumen .vv-resumen-metricas{grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr));margin-top:1.25rem;gap:.75rem}
+.vv-resumen .vv-resumen-metricas{grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));margin-top:1.25rem;gap:.75rem}
 .vv-resumen .vv-resumen-proyectos{grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr))}
 .vv-resumen .vv-resumen-avisos{grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr))}
 .vv-resumen :is(.vv-resumen-proyecto,.vv-resumen-aviso,.vv-resumen-metrica){
@@ -1266,6 +1306,15 @@ body.vv-acceso #screen .inicio30.trabajo30 .vv-acceso-opcion strong,
 }
 .vv-resumen-herramientas{margin-block:1rem}
 .vv-resumen-herramientas>summary{padding:.75rem;color:#16283a;cursor:pointer}
+
+/* La cifra y su sustantivo se anuncian juntos; visualmente solo se corta entre palabras. */
+.vv-resumen .vv-resumen-metrica{position:relative;overflow-wrap:normal;word-break:normal;hyphens:none}
+.vv-resumen-metrica-lectura{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.vv-resumen .vv-resumen-metrica-etiqueta{font-size:clamp(.875rem,2.2vw,1rem)}
+@media(min-width:340px) and (max-width:540px){
+ .vv-resumen .vv-resumen-metricas{grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}
+ .vv-resumen .vv-resumen-metrica{padding:.55rem}
+}
 
 /* Perfil público: ventana para semblanza y foto */
 .vv-perfil{width:min(760px,94vw);max-height:92vh;overflow:auto;padding:26px 28px;border:0;border-radius:30px;background:#fbf7ee;color:#2b2552;font-family:Inter,Arial,sans-serif;box-shadow:0 24px 60px rgba(43,37,82,.3)}

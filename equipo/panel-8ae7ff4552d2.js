@@ -2336,6 +2336,175 @@ async function vvEnergiaEquipo(root,{client,proyecto,personas,nodo}){
   const p=nodo('p',e?.code==='PGRST202'?'Esta función requiere la actualización 01600.':'No se pudieron consultar los niveles compartidos.','vv-tab-gris',zona);p.setAttribute('role','alert')
  }
 }
+// Controles de proceso interno; no publica en Saberes o Instagram.
+const vvTiposDocumento01500=Object.freeze([["guia","Guía"],["procedimiento","Procedimiento"],["plan","Plan"],["registro","Registro"],["formulario","Formulario"],["protocolo","Protocolo"],["presentacion","Presentación"],["redes","Diseño para redes"],["material_propio","Material propio"],["mapa","Mapa"],["estudio","Estudio"],["postulacion","Postulación"],["constancia","Constancia"],["informe","Informe"],["oficio","Oficio"]]);
+const vvControlesCampos01500=Object.freeze({"oficio":[["numero","Folio","text",true],["fecha","Fecha","date",true],["asunto","Asunto","text",true],["destinatario","Destinatario","text",true],["estado","Estado",["Borrador","En revisión","Enviado","Acuse"],true],["responsable","Responsable (opcional)","text"],["docs","Enlace al Docs o a la pestaña","url",true],["pestana","Nombre de la pestaña","text",true],["firmado","Enlace al PDF firmado (opcional)","url"]],"redes":[["texto","Texto","textarea",true],["canva","Canva editable","url"],["exportado","Exportado","url"],["revision","Revisión",["Borrador","En revisión","Aprobada","Cambios solicitados"]],["fecha_publicacion","Fecha de publicación","date"],["enlace","Enlace publicado","url"],["texto_alternativo","Texto alternativo","textarea"],["consentimiento","Consentimiento de rostros",["No aplica","Pendiente","Obtenido","No otorgado"]]],"material":[["titulo","Nombre","text",true],["soporte","Formato",["Digital","Impreso","Ambos"]],["editable","Editable","url"],["pdf","PDF final","url"],["tamano","Tamaño"],["papel","Papel"],["tinta","Tinta"],["cantidad","Cantidad","int"],["costo","Costo (MXN)","decimal"],["impresion","Fecha de impresión","date"],["recibio","Quién recibió"],["repartio","Dónde se repartió","textarea"],["existencia","Existencia","int"],["reimpresion","Reimpresión",["No prevista","Pendiente","Solicitada","Hecha"]],["saberes","¿Va a Saberes?",["Sí","No"]],["saberes_estado","Estado en Saberes",["Borrador","En revisión","Listo","Publicado fuera del panel"]],["saberes_publico","Enlace público","url"],["saberes_descarga","Descarga","url"],["saberes_licencia","Licencia"],["saberes_precio","Precio (MXN)","decimal"]]});
+const vvControlesNombre01500={oficio:'Oficios',redes:'Publicaciones para redes',material:'Material propio'};
+
+// Google Docs → menú de la pestaña → Copiar enlace. No se adivina ningún ID.
+function vvOficioDocs01500(valor){
+ try{
+  const u=new URL(valor),id=u.pathname.match(/^\/document\/(?:u\/\d+\/)?d\/([a-zA-Z0-9_-]{10,128})(?:\/(?:edit|view))?\/?$/)?.[1];
+  if(u.origin!=='https://docs.google.com'||u.username||u.password||!id)return null;
+  const tabs=u.searchParams.getAll('tab'),tab=tabs[0]||'';
+  if(tabs.length>1||(tabs.length===1&&!/^t\.[a-zA-Z0-9_-]{1,128}$/.test(tab)))return null;
+  const base='https://docs.google.com/document/d/'+id+'/edit';
+  return {base,tab,url:tab?base+'?tab='+tab:base};
+ }catch{return null}
+}
+
+async function vvControles01500(host,{client,idProyecto,proyectos,opciones,estado,pintar,nodo,boton,campo,elegir,ventana,errorPanel}){
+ const general=opciones.general;
+ const permitidos=proyectos.filter(opciones.puede);
+ const ambitos=[...(general?[['','General del colectivo']]:[]),...permitidos.map(p=>[p.id,p.nombre])];
+ const actual=idProyecto??(ambitos.some(([id])=>id===estado.controlProyecto)?estado.controlProyecto:ambitos[0]?.[0]);
+ const sec=nodo('section','','vv-ctrl01500',host);
+ nodo('p','Aquí se sigue el proceso. Las versiones aprobadas se consultan en Documentos.','vv-tab-gris',sec);
+ if(actual===undefined||!ambitos.some(([id])=>id===actual)){nodo('p','No tienes permiso de coordinación en este ámbito.','vv-tab-vacio',sec);return}
+ if(idProyecto==null){
+  const ambito=elegir(sec,'Ámbito',ambitos,actual);
+  ambito.onchange=()=>{estado.controlProyecto=ambito.value;pintar()};
+ }
+ const tipo=Object.hasOwn(vvControlesCampos01500,estado.controlTipo)?estado.controlTipo:'oficio';
+ const nav=nodo('div','','vv-tab-subvistas',sec);nav.setAttribute('role','tablist');nav.setAttribute('aria-label','Controles');
+ for(const [k,label] of Object.entries(vvControlesNombre01500)){
+  const b=boton(nav,label,()=>{estado.controlTipo=k;pintar()},'vv-tab-subvista');
+  b.setAttribute('role','tab');b.setAttribute('aria-selected',String(k===tipo));
+ }
+ const zona=nodo('div','','vv-tab-caja',sec);
+ zona.setAttribute('role','tabpanel');zona.setAttribute('aria-label',vvControlesNombre01500[tipo]);
+ const msg=nodo('p','Cargando…','vv-tab-gris',zona);msg.role='status';
+ const scope={p_proyecto:actual||null,p_tipo:tipo};
+ if(tipo==='oficio'&&!actual){msg.textContent='Selecciona un proyecto para registrar o consultar sus oficios.';return}
+ let r,plantilla=null;
+ try{
+  if(tipo==='oficio'){
+   const p=await client.rpc('vv_oficio_plantilla_01500',{p_proyecto:actual});
+   if(p.error)throw p.error;
+   plantilla=vvOficioDocs01500(p.data?.url);
+  }
+  r=await client.rpc('vv_control_listar_01500',scope)
+ }catch(e){r={error:e}}
+ if(!zona.isConnected)return;
+ if(r.error||!Array.isArray(r.data)){msg.role='alert';msg.className='err28';msg.textContent=['PGRST202','42883'].includes(r.error?.code)?'Controles se habilita después de aplicar y verificar la migración 01500.':'No se pudo cargar: '+errorPanel(r.error||new Error('Respuesta no válida.'));return}
+ msg.remove();
+ const campos=vvControlesCampos01500[tipo];
+ if(tipo==='oficio'){
+  if(!plantilla){nodo('p','Falta configurar la plantilla aprobada de Oficios. Pide a Administración registrar el Docs existente como Oficio vigente en Documentación.','vv-tab-vacio',zona).role='status';return}
+  nodo('p','En Google Drive los permisos son para todo el archivo. Quien tenga acceso al Docs puede ver todas sus pestañas; no pongas información que no se deba compartir con esas personas.','vv-tab-gris',zona);
+  nodo('p','Un oficio = una pestaña del mismo Google Docs. Crea la pestaña en ese archivo y regístrala aquí; no crees una copia ni subas un PDF.','vv-tab-gris',zona);
+  boton(zona,'Registrar oficio',()=>editar(),'vv-tab-primario');
+ }else boton(zona,'＋ '+({redes:'Nueva publicación',material:'Nuevo material'})[tipo],()=>editar(),'vv-tab-primario');
+ if(!r.data.length)nodo('p','Todavía no hay registros en este ámbito.','vv-tab-vacio',zona);
+ const lista=nodo('div','','vv-tab-biblioteca',zona);
+ const encabezado=tipo==='oficio'?'asunto':tipo==='redes'?'texto':'titulo';
+ const tituloFila=d=>String(d[encabezado]||'').slice(0,100);
+ for(const fila of r.data){
+  const d=fila.datos||{};
+  const card=nodo('article','','vv-tab-caja',lista);
+  nodo('h3',tituloFila(d),null,card);
+  if(tipo==='oficio'){
+   nodo('p',[d.numero,d.estado].filter(Boolean).join(' · '),'vv-tab-gris',card);
+   const enlace=vvOficioDocs01500(d.docs);
+   const directo=enlace?.base===plantilla.base&&enlace.tab;
+   const a=nodo('a','Abrir oficio ↗','vv-tab-cal-link',card);
+   a.href=directo?enlace.url:plantilla.base;a.target='_blank';a.rel='noopener noreferrer';
+   if(!directo)nodo('p','En el Docs busca la pestaña «'+d.pestana+'».','vv-tab-gris',card);
+  }
+  const detalles=nodo('details','','',card);
+  nodo('summary','Ver datos del registro',null,detalles);
+  const dl=nodo('dl','','',detalles);
+  for(const [k,label,t] of campos){
+   if(k===encabezado&&tipo!=='redes'||tipo==='oficio'&&k==='docs'||d[k]==null||d[k]==='')continue;
+   nodo('dt',label,null,dl);
+   const dd=nodo('dd','','',dl);
+   if(t==='url'&&/^https:\/\/[^\s]+$/i.test(d[k])){
+    const a=nodo('a','Abrir enlace ↗',null,dd);a.href=d[k];a.target='_blank';a.rel='noopener noreferrer';
+   }else dd.textContent=String(d[k]);
+  }
+  boton(card,'Editar',()=>editar(fila),'vv-tab-subvista');
+ }
+ function editar(fila={}){
+  const w=ventana(tipo==='oficio'?(fila.id?'Editar oficio':'Registrar oficio'):(fila.id?'Editar registro':'Nuevo registro'));
+  const f=nodo('form','','vv-tab-form',w);
+  nodo('p',idProyecto==null?(ambitos.find(([id])=>id===actual)?.[1]||''):'Este proyecto','vv-tab-gris',f);
+  const camposUi=new Map();
+  let grid=null;
+  for(const [k,label,t='text',requerido] of campos){
+   if(!grid||k==='saberes'){if(k==='saberes'){nodo('h3','Saberes',null,f);nodo('p','Solo seguimiento; esto no publica ni cambia Saberes.','vv-tab-gris',f)}grid=nodo('div','','vv-ctrl01500-grid',f)}
+   const defecto=tipo==='oficio'?({fecha:opciones.hoy?.()||new Date().toISOString().slice(0,10),docs:plantilla.base,estado:'Borrador'})[k]:null;
+   const valor=fila.datos?.[k]??defecto??'';
+   const input=Array.isArray(t)?elegir(grid,label,[['','Sin definir'],...t.map(x=>[x,x])],valor):campo(grid,label,['int','decimal'].includes(t)?'number':t,valor);
+   input.required=!!requerido;
+   if(['int','decimal'].includes(t)){input.min='0';input.step=t==='int'?'1':'0.01'}
+   else if(t!=='date'&&!Array.isArray(t))input.maxLength=t==='textarea'?4000: t==='url'?800:200;
+   camposUi.set(k,[input,t]);
+  }
+  const error=nodo('p','','err28',f);error.role='alert';
+  let sugerir=null;
+  if(tipo==='oficio'){
+   const folio=camposUi.get('numero')[0],fecha=camposUi.get('fecha')[0],asunto=camposUi.get('asunto')[0],pestana=camposUi.get('pestana')[0],enlace=camposUi.get('docs')[0];
+   folio.maxLength=28;folio.setAttribute('autocapitalize','characters');
+   const ayuda=nodo('div','','vv-ctrl01500-ayuda',f);
+   const sugerido=campo(ayuda,'Nombre sugerido de la pestaña','text','');sugerido.readOnly=true;
+   const mensaje=nodo('p','','vv-tab-gris',ayuda);mensaje.role='status';
+   const prepararNombre=()=>{
+    const tema=Array.from(asunto.value.trim().replace(/\s+/g,' ')).slice(0,48).join('');
+    sugerido.value=folio.value.trim().toUpperCase()&&tema?folio.value.trim().toUpperCase()+' · '+tema:'';
+   };
+   folio.addEventListener('input',prepararNombre);asunto.addEventListener('input',prepararNombre);
+   prepararNombre();
+   const otro=boton(ayuda,'Sugerir otro folio',()=>sugerir(true),'vv-tab-subvista');
+   boton(ayuda,'Usar nombre sugerido',()=>{if(sugerido.value)pestana.value=sugerido.value},'vv-tab-subvista');
+   boton(ayuda,'Copiar nombre sugerido',async()=>{
+    if(!sugerido.value){mensaje.textContent='Completa folio y asunto primero.';return}
+    try{await navigator.clipboard.writeText(sugerido.value);mensaje.textContent='Nombre copiado.'}
+    catch{sugerido.focus();sugerido.select();mensaje.textContent='Nombre seleccionado para copiar.'}
+   },'vv-tab-subvista');
+   const abrir=nodo('a','Abrir plantilla aprobada ↗','vv-tab-cal-link',ayuda);
+   abrir.href=plantilla.base;abrir.target='_blank';abrir.rel='noopener noreferrer';
+   nodo('p','Para enlace directo, copia el enlace desde el menú de la pestaña en Google Docs. Si dejas el enlace al archivo, se mostrará qué pestaña buscar.','vv-tab-gris',ayuda);
+   enlace.addEventListener('change',()=>{const validado=vvOficioDocs01500(enlace.value.trim());if(validado?.base===plantilla.base)enlace.value=validado.url});
+   let seq=0;
+   sugerir=async(forzar=false)=>{
+    const anio=Number(fecha.value.slice(0,4));if(anio<1900||anio>2199)return;
+    const num=++seq,anterior=folio.value;otro.disabled=true;
+    try{
+     const r=await client.rpc('vv_oficio_sugerir_01500',{p_proyecto:actual,p_anio:anio});
+     if(r.error||!r.data)throw r.error||new Error('Sin sugerencia disponible.');
+     if(num===seq&&w.isConnected&&folio.value===anterior&&(!fila.id||forzar)){folio.value=r.data;prepararNombre()}
+    }catch(e){if(num===seq&&w.isConnected)error.textContent='No se pudo sugerir el folio: '+errorPanel(e)}
+    finally{if(num===seq)otro.disabled=false}
+   };
+   fecha.addEventListener('change',()=>{if(!fila.id)sugerir()});
+   if(!fila.id)sugerir();
+  }
+  const acc=nodo('div','','vv-tab-acciones',f);
+  boton(acc,'Cancelar',()=>w.close(),'vv-tab-subvista');
+  const g=nodo('button','Guardar','vv-tab-primario',acc);g.type='submit';
+  f.onsubmit=async ev=>{
+   ev.preventDefault();error.textContent='';
+   const datos={};
+   for(const [k,[input,t]] of camposUi){
+    const v=input.value.trim();if(input.required&&!v){error.textContent='Completa el campo requerido.';input.focus();return}
+    if(v==='')continue;
+    if(t==='url'&&!/^https:\/\/[^\s]+$/i.test(v)){error.textContent='Usa enlaces que empiecen con https://.';input.focus();return}
+    datos[k]=['int','decimal'].includes(t)?Number(v):v;
+   }
+   if(tipo==='oficio'){
+    const destino=vvOficioDocs01500(datos.docs);
+    if(destino?.base!==plantilla.base){error.textContent='Usa el mismo Docs aprobado o un enlace válido a una pestaña de ese archivo.';camposUi.get('docs')[0].focus();return}
+    datos.docs=destino.url;datos.numero=datos.numero.toUpperCase();
+   }
+   g.disabled=true;
+   try{
+    const r=await client.rpc('vv_control_guardar_01500',{...scope,p_id:fila.id||null,p_version:fila.version??null,p_datos:datos});
+    if(r.error||!r.data?.id)throw r.error||new Error('No se confirmó el guardado.');
+    w.close();pintar();
+   }catch(e){error.textContent='No se guardó: '+errorPanel(e)}finally{g.disabled=false}
+  };
+ }
+}
 // Tablero de actividades y tareas del colectivo, a pantalla completa.
 // Vistas: Resumen, Semana, Mes, Tablero (por estado), Lista y Gantt. Usa vv_actividades_proyecto, vv_tareas_proyecto
 // y vv_avances_tarea con los permisos de Supabase: cada persona ve los proyectos y tareas que le corresponden.
@@ -2400,9 +2569,9 @@ const vvTabFecha=s=>{if(!s)return null;const [y,m,d]=String(s).slice(0,10).split
 const vvTabSumar=(d,n)=>{const x=vvTabDia(d);x.setDate(x.getDate()+n);return x};
 const vvTabLunes=d=>{const x=vvTabDia(d),w=(x.getDay()+6)%7;return vvTabSumar(x,-w)};
 const vvTabCorta=d=>d.toLocaleDateString('es-MX',{day:'2-digit',month:'2-digit',year:'numeric'});
-const vvTabVistas=[['mio','🌱','Mi espacio'],['colectivo','✦','Coordinación general'],['resumen','◉','Resumen'],['semana','▦','Semana'],['mes','▤','Mes'],['tablero','▥','Tablero'],['porAsignar','✋','Tareas por asignar'],['lista','☰','Lista'],['gantt','▬','Gantt'],['disponibilidad','🕊','Disponibilidad'],['misproyectos','🌱','Mis proyectos'],['documentacion','📚','Documentación'],['inventario','▦','Inventario'],['mapa','🗺','Cartografía'],['equipo','👥','Equipo y cuidados']];
+const vvTabVistas=[['mio','🌱','Mi espacio'],['colectivo','✦','Coordinación general'],['resumen','◉','Resumen'],['semana','▦','Semana'],['mes','▤','Mes'],['tablero','▥','Tablero'],['porAsignar','✋','Tareas por asignar'],['lista','☰','Lista'],['gantt','▬','Gantt'],['disponibilidad','🕊','Disponibilidad'],['misproyectos','🌱','Mis proyectos'],['documentacion','📚','Documentos'],['controles','▤','Controles'],['inventario','▦','Inventario'],['mapa','🗺','Cartografía'],['equipo','👥','Equipo y cuidados']];
 // Grupos de la barra: las vistas parecidas van juntas y se eligen con pestañas arriba del contenido.
-const vvTabGrupos=[['mio'],['resumen'],['colectivo'],['g-cal','📅','Calendario',['semana','mes']],['g-tareas','▥','Tareas',['tablero','porAsignar','lista','gantt']],['g-equipo','👥','Equipo y cuidados',['disponibilidad','equipo']],['misproyectos'],['documentacion'],['inventario'],['mapa']];
+const vvTabGrupos=[['mio'],['resumen'],['colectivo'],['g-cal','📅','Calendario',['semana','mes']],['g-tareas','▥','Tareas',['tablero','porAsignar','lista','gantt']],['g-equipo','👥','Equipo y cuidados',['disponibilidad','equipo']],['misproyectos'],['documentacion'],['controles'],['inventario'],['mapa']];
 const vvTabSubNombre={equipo:'Equipo',proyectos:'Proyectos nuevos',enlaces:'Carpetas y calendario',documentos:'Documentos'};
 // Energía que pide una actividad o tarea, y su tipo: ayudan a repartir la carga y a cuidarnos en colectivo.
 // Colores de la barra izquierda: [nombre, fondo, ¿es claro?]. Todos con contraste alto con su texto y su logo.
@@ -2475,7 +2644,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
  if(!client||!real?.permitido&&!persona){nodo('p','Entra con tu cuenta para ver el tablero.','vv-tab-vacio',app);return}
 
  // ── Estado ──
- const estado={soloSinEquipo:!!extras.soloSinEquipo,soloRevision:!!extras.soloRevision,inventarioVencidos:!!extras.inventarioVencidos,proyectoLibre:opciones.restaurar?.proyectoLibre||'',pestanaProyecto:opciones.pestana||'avance',proyectoAbierto:opciones.proyecto||null,vista:vistaInicial,ancla:vvDiaPanel(),verCanceladas:!!opciones.restaurar?.verCanceladas,soloMio:opciones.soloMio===true,proyectosOcultos:new Set(opciones.restaurar?.ocultos||[]),buscar:opciones.restaurar?.buscar||'',area31:opciones.restaurar?.area31,etapa32:opciones.restaurar?.etapa32,filtro31:opciones.restaurar?.filtro31};
+ const estado={soloSinEquipo:!!extras.soloSinEquipo,soloRevision:!!extras.soloRevision,inventarioVencidos:!!extras.inventarioVencidos,controlProyecto:extras.controlProyecto,controlTipo:extras.controlTipo,proyectoLibre:opciones.restaurar?.proyectoLibre||'',pestanaProyecto:opciones.pestana||'avance',proyectoAbierto:opciones.proyecto||null,vista:vistaInicial,ancla:vvDiaPanel(),verCanceladas:!!opciones.restaurar?.verCanceladas,soloMio:opciones.soloMio===true,proyectosOcultos:new Set(opciones.restaurar?.ocultos||[]),buscar:opciones.restaurar?.buscar||'',area31:opciones.restaurar?.area31,etapa32:opciones.restaurar?.etapa32,filtro31:opciones.restaurar?.filtro31};
  if(!persona){estado.soloMio=false}
  let proyectos=[],actividades=[],tareas=[],personas=new Map(),miembros=[];
  const ids33=t=>t.responsables?.length?t.responsables:t.asignado_a?[t.asignado_a]:[]
@@ -3361,17 +3530,27 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
  // ── Gestión documental ──
  const puedeAprobar=()=>['admin','general'].includes(auth?.rol)||!!persona?.es_coordinacion_general||!!persona?.es_cofundador;
  const vvTabTiposDoc={plantilla:['🧩','Plantilla','PLA'],directriz:['🧭','Directriz','DIR'],politica:['📜','Política','POL'],formato:['🗒','Formato','FOR'],informe:['📈','Informe','INF'],acta:['📝','Acta','ACT'],convenio:['🤝','Convenio','CON'],otro:['📄','Otro','DOC']};
+ for(const [k,etiqueta] of vvTiposDocumento01500){if(!vvTabTiposDoc[k])vvTabTiposDoc[k]=['📄',etiqueta,'DOC']}
+ const ayudaTipoDoc={oficio:'Vincula el único Google Docs institucional ya aprobado; no se entrega como copia. Vigente lo habilita en Oficios.',presentacion:'Presentación se usa solo para diapositivas.',redes:'Diseño para redes es material digital para Instagram.',material_propio:'Solo lo creado por Volcán Vivo: cuadernillo, cuento, stickers, volante, cartel, librito o libro, en digital, impreso o ambos.'};
+ function tipoDoc01500(padre,valor,porDefecto,proyecto=false){
+  const tipos=vvTiposDocumento01500.filter(([k])=>k!=='oficio'||(!proyecto&&auth?.rol==='admin'));
+  if(valor&&!tipos.some(([k])=>k===valor))tipos.unshift([valor,vvTabTiposDoc[valor]?.[1]||valor]);
+  const sel=elegir(padre,'Tipo',tipos,valor||porDefecto);
+  const ayuda=nodo('small','','vv-tab-gris',padre);
+  const pintarAyuda=()=>{ayuda.textContent=ayudaTipoDoc[sel.value]||''};sel.onchange=pintarAyuda;pintarAyuda();
+  return sel
+ }
  const vvTabEstadosDoc={pendiente:['Pendiente de copiar','vv-doc-pendiente'],borrador:['Borrador','vv-doc-borrador'],revision:['En revisión','vv-doc-revision'],vigente:['Vigente','vv-doc-vigente'],obsoleto:['Obsoleto','vv-doc-obsoleto']};
  // Enlace de «Hacer una copia» de Google Docs, Hojas, Presentaciones y Dibujos: así nadie modifica la plantilla original.
  const enlaceCopia=url=>{const m=String(url||'').match(/^https:\/\/docs\.google\.com\/(document|spreadsheets|presentation|drawings)\/d\/([\w-]+)/);return m?'https://docs.google.com/'+m[1]+'/d/'+m[2]+'/copy':null};
  const abrir=(padre,texto,url,clase='vv-tab-cal-link')=>{const a=nodo('a',texto,clase,padre);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a};
  const faltaPaso=(r,tabla)=>r.error&&new RegExp(tabla).test(r.error.message||'');
  async function documentos(){
-  titulo.textContent='Documentos';
+  titulo.textContent='Documentos del proyecto';
   estado.docTab=estado.docTab||'registro';
   if(estado.dentroProyecto)estado.docTab=estado.docTab==='biblioteca'&&!estado.soloBiblioteca?'registro':estado.docTab;
   const pest=estado.dentroProyecto?nodo('div'):nodo('div','','vv-tab-pestanas',contenido);pest.setAttribute('role','tablist');
-  for(const [id,t] of (esAliada?[...(aliadaPuede('documentos')?[['registro','Documentos compartidos']]:[]),...(aliadaPuede('biblioteca')?[['biblioteca','Plantillas y directrices']]:[])]:[['registro','Registro maestro del proyecto'],['biblioteca','Biblioteca del colectivo']])){const b=boton(pest,t,()=>{estado.docTab=id;pintar()},'vv-tab-pestana');b.setAttribute('role','tab');b.setAttribute('aria-selected',String(estado.docTab===id))}
+  for(const [id,t] of (esAliada?[...(aliadaPuede('documentos')?[['registro','Documentos compartidos']]:[]),...(aliadaPuede('biblioteca')?[['biblioteca','Plantillas y directrices']]:[])]:[['registro','Documentos del proyecto'],['biblioteca','Biblioteca del colectivo']])){const b=boton(pest,t,()=>{estado.docTab=id;pintar()},'vv-tab-pestana');b.setAttribute('role','tab');b.setAttribute('aria-selected',String(estado.docTab===id))}
   if(esAliada)estado.docTab=aliadaPuede('documentos')&&(estado.docTab!=='biblioteca'||!aliadaPuede('biblioteca'))?'registro':'biblioteca';
   if(estado.docTab==='biblioteca')return biblioteca();
   const visibles=estado.dentroProyecto?proyectos.filter(p=>p.id===estado.dentroProyecto):proyectos.filter(p=>!estado.proyectosOcultos.has(p.id));
@@ -3386,9 +3565,19 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
 
   if(r.error){nodo('p','No se pudo leer el registro: '+r.error.message,'vv-tab-vacio',contenido);return}
   const hoy=vvDiaPanel(),pronto=vvTabSumar(hoy,30)
-  const todosDocs=(r.data||[]).filter(d=>d.proyecto_id===id&&(d.confidencialidad!=='confidencial'||coordina))
-  const docs=estado.soloRevision?todosDocs.filter(d=>vvDocumentoPorRevisar(d,vvTabIso(pronto))):todosDocs
-  if(estado.soloRevision)boton(contenido,'Viendo documentos por revisar · Ver todos',()=>{estado.soloRevision=false;pintar()},'vv-tab-subvista')
+  const todosDocs=(r.data||[]).filter(d=>d.tipo!=='oficio'&&d.proyecto_id===id&&(d.confidencialidad!=='confidencial'||coordina))
+  if(coordina&&!esAliada&&!estado.soloRevision&&!estado.docsEnTrabajo){
+   try{
+    const plantilla=await client.rpc('vv_oficio_plantilla_01500',{p_proyecto:id});
+    if(plantilla.error&&!['PGRST202','42883'].includes(plantilla.error.code))throw plantilla.error;
+    const enlace=vvOficioDocs01500(plantilla.data?.url);
+    if(enlace)todosDocs.unshift({codigo:'VV-OFI',titulo:'Plantilla institucional de oficios',tipo:'oficio',version:plantilla.data.version,estado:'vigente',url:enlace.base,unicaOficios:true,notas:'Un solo Docs; los oficios individuales se registran en Controles. Quien tenga acceso al archivo en Drive puede ver todas sus pestañas.'});
+   }catch(e){nodo('p','No se pudo consultar la plantilla de Oficios: '+errorPanel(e),'err28',contenido).role='alert'}
+  }
+  const enTrabajo=estado.docsEnTrabajo&&coordina
+  const docs=estado.soloRevision&&coordina?todosDocs.filter(d=>vvDocumentoPorRevisar(d,vvTabIso(pronto))):enTrabajo?todosDocs.filter(d=>d.estado!=='vigente'):todosDocs.filter(d=>d.estado==='vigente')
+  if(coordina&&!estado.soloRevision)boton(contenido,enTrabajo?'Ver lista maestra aprobada':'Ver documentos en preparación o archivados',()=>{estado.docsEnTrabajo=!enTrabajo;pintar()},'vv-tab-subvista')
+  if(estado.soloRevision&&coordina)boton(contenido,'Viendo documentos por revisar · Ver todos',()=>{estado.soloRevision=false;pintar()},'vv-tab-subvista')
   const rb=await client.from('vv_biblioteca_documentos').select('*').eq('activo',true).in('tipo',['plantilla','formato']).order('orden').order('titulo');
   const plantillas=(rb.data||[]).filter(esPlantilla);
   for(const d of docs)d.origen=plantillas.find(x=>x.id===(d.plantilla_id||d.origen_id))
@@ -3416,7 +3605,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
    const rv=nodo('td',d.revisar_el?vvTabCorta(vvTabFecha(d.revisar_el)):'—',null,tr);if(d.revisar_el&&vvTabFecha(d.revisar_el)<=pronto&&d.estado!=='obsoleto')rv.className='vv-tab-atrasada';
    const acc=nodo('td','','vv-doc-acciones',tr);
    if(d.estado==='pendiente'){const c=enlaceCopia(d.origen?.url);if(c)abrir(acc,'⧉ Hacer mi copia',c,'vv-tab-chip');else if(d.origen?.url)abrir(acc,'Abrir plantilla',d.origen.url,'vv-tab-chip')}
-   if(coordina)boton(acc,d.estado==='pendiente'?'Pegar enlace':'Editar',()=>formularioDocumento(id,d),'vv-tab-chip');
+   if(coordina&&!d.unicaOficios)boton(acc,d.estado==='pendiente'?'Pegar enlace':'Editar',()=>formularioDocumento(id,d),'vv-tab-chip');
   }
   // Plantillas generales disponibles en este proyecto, con palomita si ya se usa.
   const sec=nodo('article','','vv-tab-caja',contenido);sec.style.marginTop='16px';
@@ -3430,7 +3619,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
    const visibles=plantillas.filter(x=>!q||x.titulo.toLowerCase().includes(q));
    if(!visibles.length){nodo('p','No hay plantillas con ese nombre.','vv-tab-vacio',lista);return}
    for(const x of visibles){
-    const usos=docs.filter(d=>(d.plantilla_id||d.origen_id)===x.id)
+    const usos=todosDocs.filter(d=>(d.plantilla_id||d.origen_id)===x.id)
     const esCopia=d=>d.estado!=='pendiente'&&d.estado!=='obsoleto'&&archivoDrive(d.url)&&archivoDrive(d.url)!==archivoDrive(x.url)
     const uso=usos.find(esCopia)||usos[0]
     const c=nodo('article','','vv-tab-caja vv-doc-ficha',lista);
@@ -3486,7 +3675,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   const f=nodo('form','','vv-tab-form',d);
   const t=campo(f,'Título','text',doc.titulo);t.required=true;t.maxLength=160;
   const dos=nodo('div','','vv-tab-dos',f);
-  const tp=elegir(dos,'Tipo',Object.entries(vvTabTiposDoc).map(([k,v])=>[k,v[0]+' '+v[1]]),doc.tipo||'otro');
+  const tp=tipoDoc01500(dos,doc.tipo,'guia',true);
   const es=elegir(dos,'Estado',Object.entries(vvTabEstadosDoc).filter(([k])=>k!=='pendiente'||doc.estado==='pendiente').map(([k,v])=>[k,v[0]]),doc.estado==='pendiente'?'borrador':(doc.estado||'borrador'));
   const tres=nodo('div','','vv-tab-tres',f);
   const v=campo(tres,'Versión','text',doc.version||'1.0');v.maxLength=20;
@@ -3503,6 +3692,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   if(doc.id)boton(acc,'Quitar del registro',async()=>{if(!await vvPreguntarEnPagina('¿Quitar «'+doc.titulo+'» del registro? El archivo en Drive no se borra. Si solo ya no aplica, mejor márcalo como Obsoleto.','Sí, quitar','Quitar del registro'))return;const r=await client.from('vv_documentos_proyecto').delete().eq('id',doc.id);if(r.error){aviso('No se pudo quitar: '+r.error.message);return}d.close();aviso('Documento quitado del registro.');pintar()},'vv-tab-link');
   f.onsubmit=async e=>{e.preventDefault();
    const url=u.value.trim();if(url&&!/^https:\/\/\S+$/.test(url)){aviso('El enlace debe empezar con https://');return}
+   if(es.value==='vigente'&&(!url||!v.value.trim())){aviso('Para la lista maestra agrega el enlace y la versión aprobada.');return}
    const datos={titulo:t.value.trim(),tipo:tp.value,estado:es.value,version:v.value.trim()||'1.0',revisar_el:rv.value||null,responsable_id:rs.value||null,url:url||null,notas:n.value.trim()||null,confidencialidad:conf.value};if(al.checked||doc.aliadas)datos.aliadas=al.checked;
    const cod=f.querySelector('[data-codigo]');if(cod)datos.codigo=cod.value.trim().toUpperCase();
    let r;g.disabled=true
@@ -3521,8 +3711,14 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   let consulta=client.from('vv_biblioteca_documentos').select('*');if(!admin)consulta=consulta.eq('activo',true).in('tipo',['plantilla','formato']);const r=await consulta.order('orden').order('titulo')
 
   if(r.error){nodo('p','No se pudo leer la biblioteca: '+r.error.message,'vv-tab-vacio',contenido);return}
-  if(admin)boton(nodo('div','','vv-tab-acciones',contenido),'＋ Agregar a la biblioteca',()=>formularioBiblioteca(),'vv-tab-primario');
-  const docs=(r.data||[]).filter(x=>admin||x.activo&&esPlantilla(x));
+  if(admin){
+   const barra=nodo('div','','vv-tab-acciones',contenido);
+   boton(barra,'＋ Documento general',()=>formularioBiblioteca(),'vv-tab-primario');
+   boton(barra,'＋ Plantilla reutilizable',()=>formularioBiblioteca({tipo:'plantilla'}),'vv-tab-subvista');
+  }
+  const arch=admin&&estado.docsGeneralesArchivados;
+  if(admin)boton(contenido,arch?'Ver lista maestra aprobada':'Ver documentos generales archivados',()=>{estado.docsGeneralesArchivados=!arch;pintar()},'vv-tab-subvista');
+  const docs=(r.data||[]).filter(x=>admin?(arch?!x.activo:x.activo):x.activo&&esPlantilla(x));
   if(!docs.length){nodo('p',admin?'La biblioteca está vacía. Agrega las plantillas y directrices que todo proyecto debe tener.':'La biblioteca todavía está vacía.','vv-tab-vacio',contenido);return}
   const grid=nodo('div','','vv-tab-biblioteca',contenido);
   for(const x of docs){
@@ -3539,21 +3735,29 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   const f=nodo('form','','vv-tab-form',d);
   const t=campo(f,'Título','text',x.titulo);t.required=true;t.maxLength=120;
   const dos=nodo('div','','vv-tab-dos',f);
-  const tp=elegir(dos,'Tipo',[['plantilla','🧩 Plantilla'],['directriz','🧭 Directriz'],['politica','📜 Política'],['formato','🗒 Formato'],['otro','📄 Otro']],x.tipo||'plantilla');
+  const tp=tipoDoc01500(dos,x.tipo,'guia');
   const v=campo(dos,'Versión','text',x.version||'1.0');v.maxLength=20;
   const u=campo(f,'Enlace en Drive (https://…)','url',x.url||'');u.required=true;
   const de=campo(f,'Para qué sirve (opcional)','textarea',x.descripcion||'');de.maxLength=400;
   nodo('p','Las plantillas y formatos activos se comparten con los proyectos. Los demás documentos son de Coordinación General.',null,f)
   const pnL=nodo('label','','vv-tab-mio vv-tab-check',f);const pn=nodo('input','','',pnL);pn.type='checkbox';pn.checked=!!x.para_nuevos;nodo('span','Entregar a cada proyecto nuevo',null,pnL);
   const acL=nodo('label','','vv-tab-mio vv-tab-check',f);const ac=nodo('input','','',acL);ac.type='checkbox';ac.checked=x.activo!==false;nodo('span','Vigente (si la desmarcas, se archiva y deja de entregarse)',null,acL);
-  nodo('p','Comparte el original en Drive como «lector» con el equipo. Así cada proyecto usa «Hacer una copia» y el original no se modifica.','vv-tab-cuidados',f);
+  const ayudaPlantilla=nodo('p','','vv-tab-cuidados',f);
+  const ajustarOficio=()=>{const oficio=tp.value==='oficio';pn.disabled=oficio;if(oficio)pn.checked=false;
+   ayudaPlantilla.textContent=oficio?'Vincula el Docs institucional existente. No se copia ni cambia el acceso de Drive; las pestañas no tienen permisos independientes.':'Comparte el original en Drive como «lector» con el equipo. Así cada proyecto usa «Hacer una copia» y el original no se modifica.'};
+  tp.addEventListener('change',ajustarOficio);ajustarOficio();
   const acc=nodo('div','','vv-tab-acciones',f);const g=nodo('button','Guardar','vv-tab-primario',acc);g.type='submit';
-  f.onsubmit=async e=>{e.preventDefault();const url=u.value.trim();if(!/^https:\/\/\S+$/.test(url)){aviso('El enlace debe empezar con https://');return}
+  f.onsubmit=async e=>{e.preventDefault();let url=u.value.trim();if(!/^https:\/\/\S+$/.test(url)){aviso('El enlace debe empezar con https://');return}
+   if(tp.value==='oficio'){
+    const d=vvOficioDocs01500(url);if(!d){aviso('Usa el enlace al Docs institucional ya aprobado.');return}
+    url=d.base;pn.checked=false;
+   }
    const datos={titulo:t.value.trim(),tipo:tp.value,version:v.value.trim()||'1.0',url,descripcion:de.value.trim()||null,para_nuevos:pn.checked,activo:ac.checked,actualizado:new Date().toISOString()};
+   if(datos.para_nuevos&&!['plantilla','formato'].includes(datos.tipo)){aviso('Para entregar automáticamente, usa Plantilla reutilizable.');return}
    if(x.id&&x.version!==datos.version)datos.vigente_desde=vvTabIso(new Date());
    let r=x.id?await client.from('vv_biblioteca_documentos').update(datos).eq('id',x.id):await client.from('vv_biblioteca_documentos').insert(datos);
 
-   if(r.error){aviso('No se pudo guardar: '+r.error.message);return}d.close();aviso('Biblioteca actualizada.');pintar()};
+   if(r.error){aviso('No se pudo guardar: '+(tp.value==='oficio'&&r.error.code==='23505'?'Ya hay un Docs institucional de Oficios vigente.':r.error.message));return}d.close();aviso('Biblioteca actualizada.');pintar()};
  }
  // ── Proyectos nuevos: solicitar, aprobar o crear directamente ──
  async function proyectosNuevos(){
@@ -4376,7 +4580,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   nodo('span',vvTiposProyecto01100[vvTipoProyecto01100(p)],'vv-tipo-proyecto',identidad)
   if(p.descripcion_corta)nodo('p',p.descripcion_corta,'vv-descripcion-proceso',identidad)
   if(puedeCambiarColor(p.id))boton(identidad,'Elegir color del proyecto',()=>elegirColor(p),'vv-tab-subvista')
-  const pestanas=[['avance','Avance'],...(puedeGestionar(p.id)?[['cuidados','Equipo y cuidados']]:[]),...(coordinaProyecto(p.id)?[['adminweb','Administración']]:[]),['memoria','Cierre y memoria'],...(!archivos31.has(p.id)?[['inventario','Inventario']]:[]),['notas','Notas y minutas'],['enlaces','Carpetas y calendario'],['documentos','Documentos']]
+  const pestanas=[['avance','Avance'],...(puedeGestionar(p.id)?[['cuidados','Equipo y cuidados']]:[]),...(coordinaProyecto(p.id)?[['adminweb','Administración']]:[]),['memoria','Cierre y memoria'],...(!archivos31.has(p.id)?[['inventario','Inventario']]:[]),['notas','Notas y minutas'],['enlaces','Carpetas y calendario'],['documentos','Documentos del proyecto'],...(coordinaProyecto(p.id)?[['controles','Controles']]:[])]
    .filter(([id])=>!esAliada||id==='avance'||(id==='enlaces'&&(aliadaPuede('enlaces')||aliadaPuede('calendario')))||(id==='documentos'&&aliadaPuede('documentos')));
   if(!pestanas.some(x=>x[0]===estado.pestanaProyecto))estado.pestanaProyecto='avance';
   const fila=nodo('div','','vv-tab-subvistas',contenido);fila.setAttribute('role','tablist');fila.setAttribute('aria-label','Secciones de '+p.nombre);
@@ -4391,6 +4595,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
    else if(estado.pestanaProyecto==='notas')await notasPanel(p);
    else if(estado.pestanaProyecto==='enlaces')await enlaces();
    else if(estado.pestanaProyecto==='documentos'){estado.docTab='registro';await documentos()}
+   else if(estado.pestanaProyecto==='controles')await controles(p.id);
    else avance(p);
   }finally{estado.dentroProyecto=null}
   titulo.textContent=p.nombre;
@@ -4484,11 +4689,15 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
    const r=await client.rpc('vv_cambiar_clave_calendario',{p_proyecto:id});if(r.error){aviso('No se pudo cambiar: '+r.error.message);return}aviso('Listo: el calendario tiene un enlace nuevo. Avisa al equipo que vuelva a suscribirse.');pintar()},'vv-tab-link');
  }
 
+ async function controles(id=null){
+  titulo.textContent='Controles';crearActividad.hidden=crearTarea.hidden=true;
+  return vvControles01500(contenido,{client,idProyecto:id,proyectos,opciones:{general:auth?.rol==='admin'||general31,puede:p=>coordinaProyecto(p.id),hoy:vvHoyPanel},estado,pintar,nodo,boton,campo,elegir,ventana,errorPanel})
+ }
  // ── Pintar ──
- function disponible(id){return (id!=='colectivo'||general31)&&!(id==='equipo'&&!gestionables().length)&&!(id==='mio'&&!persona)&&!(esAliada&&!vistasAliada.has(id))}
+ function disponible(id){return (id!=='controles'||auth?.rol==='admin'||general31||proyectos.some(p=>coordinaProyecto(p.id)))&&(id!=='colectivo'||general31)&&!(id==='equipo'&&!gestionables().length)&&!(id==='mio'&&!persona)&&!(esAliada&&!vistasAliada.has(id))}
  function pintar(){
   vvNav30.tablero(estado,app)
-  try{sessionStorage.setItem('vv-tablero-vista',JSON.stringify({usuario:real?.user?.id,vista:estado.vista,proyecto:estado.proyectoAbierto,pestana:estado.pestanaProyecto,soloMio:estado.soloMio,proyectoLibre:estado.proyectoLibre,soloSinEquipo:estado.soloSinEquipo,soloRevision:estado.soloRevision,inventarioVencidos:estado.inventarioVencidos,verCanceladas:!!estado.verCanceladas,ocultos:[...estado.proyectosOcultos],buscar:estado.buscar,area31:estado.area31,etapa32:estado.etapa32,filtro31:estado.filtro31,ruta:location.hash.replace(/^#\//,'')}))}catch{}
+  try{sessionStorage.setItem('vv-tablero-vista',JSON.stringify({usuario:real?.user?.id,vista:estado.vista,proyecto:estado.proyectoAbierto,pestana:estado.pestanaProyecto,soloMio:estado.soloMio,proyectoLibre:estado.proyectoLibre,soloSinEquipo:estado.soloSinEquipo,soloRevision:estado.soloRevision,inventarioVencidos:estado.inventarioVencidos,controlProyecto:estado.controlProyecto,controlTipo:estado.controlTipo,verCanceladas:!!estado.verCanceladas,ocultos:[...estado.proyectosOcultos],buscar:estado.buscar,area31:estado.area31,etapa32:estado.etapa32,filtro31:estado.filtro31,ruta:location.hash.replace(/^#\//,'')}))}catch{}
   if(['disponibilidad','equipo'].includes(estado.vista)&&!dispo.listo&&!dispo.cargando&&(miembros.length||persona)){dispo.cargando=true;cargarDisponibilidad().then(()=>{dispo.cargando=false;if(app.isConnected)pintar()}).catch(()=>{dispo.cargando=false})}
   menu.replaceChildren();
   const datosVista=id=>vvTabVistas.find(v=>v[0]===id);
@@ -4531,7 +4740,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
    nodo('p','Avance · '+vvAvancePanel(todas.filter(t=>delTipo01100(t,'propio')))+' · '+vvCalculoAvance,'vv-tab-gris',contenido)
    avancesSeparados01100(contenido,todas)
   }
-  ;({porAsignar,colectivo,mio,resumen,semana,mes,tablero,lista,gantt,disponibilidad,misproyectos,documentacion,equipo,notas_general:()=>notasPanel(null),inventario:()=>inventario(),mapa:()=>{titulo.textContent='Cartografía';return vvTabMapa({client,nodo,boton,ventana,campo,elegir,aviso,contenido,estado,pintar,yo:real?.user?.id})}})[estado.vista]();
+  ;({porAsignar,colectivo,mio,resumen,semana,mes,tablero,lista,gantt,disponibilidad,misproyectos,documentacion,controles:()=>controles(),equipo,notas_general:()=>notasPanel(null),inventario:()=>inventario(),mapa:()=>{titulo.textContent='Cartografía';return vvTabMapa({client,nodo,boton,ventana,campo,elegir,aviso,contenido,estado,pintar,yo:real?.user?.id})}})[estado.vista]();
  }
  const chip=(padre,item,tipo,marca="")=>{
   const c=nodo('button','','vv-tab-chip vv-tab-chip-'+tipo,padre);c.type='button';c.style.setProperty('--c',colorDe(item.proyecto_id));

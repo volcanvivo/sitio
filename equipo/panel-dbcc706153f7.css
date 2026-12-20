@@ -1296,3 +1296,15 @@ body.vv-acceso #screen .inicio30.trabajo30 .vv-acceso-opcion strong,
 .vv-clave-reglas{list-style:none;margin:2px 0;padding:0;display:grid;gap:4px;font-size:14px;color:#5d5878}
 .vv-clave-reglas .vv-clave-ok{color:#27500a;font-weight:600}
 .vv-clave-acciones{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+
+.vv-ctrl01500 { max-inline-size: 70rem; margin: 0 auto }
+.vv-ctrl01500-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(14rem,100%),1fr)); gap: .4rem .9rem }
+.vv-ctrl01500-grid input, .vv-ctrl01500-grid textarea, .vv-ctrl01500-grid select { min-inline-size: 0; block-size: auto; min-block-size: 44px }
+.vv-ctrl01500 [role="tab"], .vv-ctrl01500 button { min-block-size: 44px }
+.vv-ctrl01500 [role="tabpanel"] > button { margin-block-end: 1rem }
+.vv-ctrl01500 h3, .vv-ctrl01500 dd { overflow-wrap: anywhere }
+.vv-ctrl01500 dd { margin: 0 0 .6rem; white-space: pre-wrap }
+.vv-ctrl01500 dt { font-weight: 700 }
+.vv-ctrl01500-ayuda { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin-block:.75rem; padding:.75rem; border:1px solid #e7dccb; border-radius:12px }
+.vv-ctrl01500-ayuda label,.vv-ctrl01500-ayuda p { flex-basis:100%; margin:0 }
+.vv-ctrl01500-ayuda input { box-sizing:border-box; max-width:100% }

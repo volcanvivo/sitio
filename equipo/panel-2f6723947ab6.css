@@ -1308,3 +1308,57 @@ body.vv-acceso #screen .inicio30.trabajo30 .vv-acceso-opcion strong,
 .vv-ctrl01500-ayuda { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin-block:.75rem; padding:.75rem; border:1px solid #e7dccb; border-radius:12px }
 .vv-ctrl01500-ayuda label,.vv-ctrl01500-ayuda p { flex-basis:100%; margin:0 }
 .vv-ctrl01500-ayuda input { box-sizing:border-box; max-width:100% }
+
+/* No se usa fuera del panel autenticado. */
+.vv-inicio-nav017{box-sizing:border-box;background:#16283a;color:#fff;min-width:0;padding:.55rem;border-radius:12px}
+.vv-inicio-rutas017{display:grid;gap:4px}
+.vv-inicio-nav017 button,.vv-acceso .vv-inicio-nav017 button{width:100%;min-height:44px;box-shadow:none;text-align:start;color:#fff;background:transparent;border:1px solid transparent;border-radius:8px;padding:.4rem .65rem;font:600 15px/1.2 Inter,system-ui,sans-serif;white-space:normal;overflow-wrap:anywhere}
+.vv-inicio-nav017 button:hover,.vv-inicio-nav017 button:focus-visible{border-color:#f6d1b7;background:#304861;outline:none}
+.vv-inicio-nav017 button[aria-current=page]{color:#16283a;background:#ffe9d7;border-inline-start:4px solid #ad5538}
+.vv-inicio-nav017 .vv-inicio-menu017{display:none}
+#vv-inicio-nav-global017{position:fixed;inset:0 auto 0 0;width:11.75rem;padding:.85rem;z-index:50;border-radius:0;overflow:auto}
+body.vv-inicio-con-nav017:not(.vv-tab-abierto){padding-inline-start:11.75rem}
+body.vv-tab-abierto #vv-inicio-nav-global017{display:none}
+.vv-inicio-nav017 .vv-inicio-rutas017:empty{display:none}
+.vv-resumen .vv-resumen-proyecto{background:#fffbf4;border-color:#e7dccc}
+.vv-resumen .vv-resumen-proyecto h3{display:flex;position:relative;align-items:center;min-height:32px;gap:.4rem;flex-wrap:wrap}
+.vv-resumen .vv-inicio-logo017{object-fit:contain;object-position:center;width:46px;height:46px;flex:0 0 46px}
+.vv-resumen .vv-inicio-logo017[data-estado=cargando]{position:absolute;inset-inline-start:0;opacity:0;pointer-events:none}
+.vv-resumen :is(.vv-inicial,.vv-inicio-descripcion017)[hidden]{display:none}
+.vv-inicio-tipo017{display:inline-block;background:#223b55;color:#fff;border-radius:8px;padding:.25rem .6rem;font-size:.84rem}
+.vv-inicio-coord017,.vv-inicio-logo-aviso017{font-size:.9rem;color:#445366}
+.vv-inicio-descripcion017{margin-block:.65rem;color:#273e55}
+.vv-inicio-form017{width:min(95vw,33rem);max-height:90dvh;overflow:auto;border:1px solid #e7dccc;border-radius:16px;padding:1rem;background:#fffbf4;color:#16283a;box-sizing:border-box}
+.vv-inicio-form017::backdrop{background:#101d2a99}
+.vv-inicio-form017 label,.vv-inicio-form017 form{display:grid;gap:.55rem}
+.vv-inicio-form017 :is(input,textarea){min-height:44px;width:100%;box-sizing:border-box;font:inherit;border:1px solid #786c5d;border-radius:8px;padding:.45rem;background:#fff}
+.vv-inicio-form017 button{min-height:44px}
+.vv-inicio-form017 [role=alert]{color:#8f271e}
+.vv-inicio-form017 [role=alert]:empty{display:none}
+@media(max-width:830px){
+ body.vv-inicio-con-nav017:not(.vv-tab-abierto){padding-inline-start:0}
+ #vv-inicio-nav-global017{position:sticky;top:0;inset:auto;width:auto;overflow:visible;padding:.35rem .65rem}
+ #vv-inicio-nav-global017{top:0}
+ .vv-inicio-nav017 .vv-inicio-menu017{display:block}
+ .vv-inicio-menu017[aria-expanded=false]+.vv-inicio-rutas017{display:none}
+ .vv-inicio-rutas017{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .vv-inicio-nav017 button,.vv-acceso .vv-inicio-nav017 button{font-size:14px}
+}
+/* Lucide: mismo tamaño, trazo y color que el control en todo el panel. */
+.vv-icono-panel{display:inline-block;width:18px;height:18px;flex:0 0 18px;vertical-align:-.22em;color:inherit;pointer-events:none}
+.vv-icono-panel.vv-icono-con-texto{margin-inline-end:.35rem}
+.vv-resumen .vv-resumen-metrica{display:block;line-height:1.45}
+.vv-resumen .vv-resumen-metrica strong{margin-inline-end:.12em}
+
+.vv-inicio-nav017 .vv-inicio-rutas017 button{display:flex;align-items:center;gap:.4rem}
+.vv-inicio-nav017 .vv-icono-con-texto{margin-inline-end:0}
+.vv-inicio-nav017 .vv-inicio-menu017 .vv-icono-con-texto{margin-inline-end:.4rem}
+@media(max-width:830px){
+ .vv-inicio-nav017 .vv-inicio-rutas017 button{padding-inline:.5rem;font-size:14px}
+}
+@media(max-width:400px){
+ .vv-inicio-nav017 .vv-inicio-rutas017 button[data-vista]{column-gap:.35rem;padding-inline:.45rem}
+ .vv-inicio-nav017 .vv-inicio-rutas017 button[data-vista]>span{font:600 14px/1.25 Inter,system-ui,sans-serif}
+}
+.vv-inicio-nav017 .vv-inicio-rutas017 button[data-vista]>span{font:600 14px/1.25 Inter,system-ui,sans-serif}
+.vv-resumen-proyecto .vv-resumen-enlace+.vv-resumen-enlace{margin-inline-start:.75rem}

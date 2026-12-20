@@ -220,6 +220,7 @@ const vvPublicCatalog=vvDatosSitioCargados.catalogo||null;
 
 function editorVisual(contextoWeb=null){
  const alcanceWeb=contextoWeb?.proyecto||null;
+ const rotular=(el,txt,ico,solo=false)=>typeof vvRotularIcono==='function'?vvRotularIcono(el,txt,ico,solo):(el.textContent=txt,el);
  if(!window.__vvEditorAuthorized){
   root.replaceChildren();
   const client=window.__vvEditorClient||(window.__vvEditorClient=window.supabase?.createClient('https://ivbaydrnnjqrsljzjhkd.supabase.co','sb_publishable_EKXVsBZuxJd3Y0pdiwnYbA_xjWe6DAb',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}));
@@ -1022,14 +1023,14 @@ function editorVisual(contextoWeb=null){
   const tamanos=add(actions,'div','','vv-tamanos');tamanos.setAttribute('role','group');tamanos.setAttribute('aria-label','Ver la página como en');
   const botonesTamano=[['Computadora','🖥'],['Tableta','▭'],['Celular','📱']].map(([nombre,icono])=>{
    const b=button(tamanos,icono,()=>{ed.setDevice(nombre);botonesTamano.forEach(x=>x.setAttribute('aria-pressed',String(x===b)))},'soft');
-   b.classList.add('vv-tamano');b.title='Ver como en '+nombre.toLowerCase();b.setAttribute('aria-label','Ver como en '+nombre.toLowerCase());b.setAttribute('aria-pressed',String(nombre==='Computadora'));return b});
-  const undoButton=button(editTools,'↶',()=>ed.runCommand('core:undo'),'soft');undoButton.title='Deshacer';undoButton.setAttribute('aria-label','Deshacer');
+   b.classList.add('vv-tamano');b.title='Ver como en '+nombre.toLowerCase();b.setAttribute('aria-label','Ver como en '+nombre.toLowerCase());b.setAttribute('aria-pressed',String(nombre==='Computadora'));if(typeof vvRotularIcono==='function')rotular(b,b.title,{'Computadora':'monitor','Tableta':'tablet','Celular':'smartphone'}[nombre],true);return b});
+  const undoButton=button(editTools,'↶',()=>ed.runCommand('core:undo'),'soft');undoButton.title='Deshacer';undoButton.setAttribute('aria-label','Deshacer');if(typeof vvRotularIcono==='function')rotular(undoButton,'Deshacer','undo-2',true);
   const duplicateButton=button(editTools,'▢',()=>{
    const selected=ed.getSelected();
    if(!selected||!selected.parent())return;
    selected.parent().append(selected.clone());
    status.textContent='Elemento duplicado.';
-  },'soft');duplicateButton.title='Duplicar elemento';duplicateButton.setAttribute('aria-label','Duplicar elemento');
+  },'soft');duplicateButton.title='Duplicar elemento';duplicateButton.setAttribute('aria-label','Duplicar elemento');if(typeof vvRotularIcono==='function')rotular(duplicateButton,'Duplicar elemento','copy',true);
   // Agrupar: junta varios elementos (elegidos con Shift + clic) en un solo bloque «Grupo» en el mismo lugar,
   // para moverlos, copiarlos o darles fondo y bordes juntos. Desagrupar los vuelve a soltar en su lugar.
   const agrupar=()=>{
@@ -1239,24 +1240,24 @@ function editorVisual(contextoWeb=null){
   // Guardar muestra en qué estado está: cambios por guardar, guardando o guardado.
   let vvGuardarTimer=0;
   const saveButton=button(fileTools,'Guardar borrador',async()=>{
-   clearTimeout(vvGuardarTimer);saveButton.classList.remove('vv-guardado','vv-por-guardar');saveButton.classList.add('vv-guardando');saveButton.textContent='⏳ Guardando…';saveButton.disabled=true;
+   clearTimeout(vvGuardarTimer);saveButton.classList.remove('vv-guardado','vv-por-guardar');saveButton.classList.add('vv-guardando');rotular(saveButton,'Guardando…','hourglass');saveButton.disabled=true;
    let ok=false;
    try{ok=await saveCloudPage(true)!==false}catch(error){status.textContent='No se pudo guardar: '+(error.message||'revisa tu conexión')}
    saveButton.disabled=false;saveButton.classList.remove('vv-guardando');
-   if(ok){saveButton.classList.add('vv-guardado');saveButton.textContent='✓ Guardado';status.textContent=alcanceWeb?'Borrador guardado. Puedes revisar la vista previa o pedir publicación.':'✓ Guardado en el panel. Solo el equipo lo ve; para que salga en el sitio usa 🌐 Publicar.'}
-   else{saveButton.classList.add('vv-por-guardar');saveButton.textContent='⚠ No se guardó'}
-   vvGuardarTimer=setTimeout(()=>{saveButton.classList.remove('vv-guardado');saveButton.textContent='💾 Guardar';pintarGuardar()},3000);
+   if(ok){saveButton.classList.add('vv-guardado');rotular(saveButton,'Guardado','check');status.textContent=alcanceWeb?'Borrador guardado. Puedes revisar la vista previa o pedir publicación.':'✓ Guardado en el panel. Solo el equipo lo ve; para que salga en el sitio usa 🌐 Publicar.'}
+   else{saveButton.classList.add('vv-por-guardar');rotular(saveButton,'No se guardó','shield')}
+   vvGuardarTimer=setTimeout(()=>{saveButton.classList.remove('vv-guardado');rotular(saveButton,'Guardar','save');pintarGuardar()},3000);
   });
   saveButton.classList.add('vv-guardar');if(alcanceWeb)saveButton.setAttribute('aria-label','Guardar borrador');
   const pintarGuardar=()=>{if(saveButton.classList.contains('vv-guardando')||saveButton.classList.contains('vv-guardado'))return;
-   saveButton.classList.toggle('vv-por-guardar',!!vvCloudDirty);saveButton.textContent=vvCloudDirty?'💾 Guardar •':'💾 Guardar';
+   saveButton.classList.toggle('vv-por-guardar',!!vvCloudDirty);rotular(saveButton,vvCloudDirty?'Guardar •':'Guardar','save');
    saveButton.title=vvCloudDirty?'Hay cambios sin guardar. Se guardan solos en unos segundos, o presiona para guardar ya.':'Todo está guardado en el panel.'};
   // También el guardado automático se nota: después de guardarse solo, el botón se pone verde un momento.
   let vvHuboCambios=false;ed.on('update',()=>{if(!vvRestoring)vvHuboCambios=true});
   setInterval(()=>{
    if(vvHuboCambios&&!vvCloudDirty&&!saveButton.classList.contains('vv-guardando')){vvHuboCambios=false;clearTimeout(vvGuardarTimer);
-    saveButton.classList.remove('vv-por-guardar');saveButton.classList.add('vv-guardado');saveButton.textContent='✓ Guardado';
-    vvGuardarTimer=setTimeout(()=>{saveButton.classList.remove('vv-guardado');saveButton.textContent='💾 Guardar';pintarGuardar()},2000);return}
+    saveButton.classList.remove('vv-por-guardar');saveButton.classList.add('vv-guardado');rotular(saveButton,'Guardado','check');
+    vvGuardarTimer=setTimeout(()=>{saveButton.classList.remove('vv-guardado');rotular(saveButton,'Guardar','save');pintarGuardar()},2000);return}
    pintarGuardar()},400);
 
   // Las tipografías del sitio y las agregadas se cargan también dentro del lienzo.
@@ -1711,9 +1712,9 @@ function editorVisual(contextoWeb=null){
    'Vista previa ↗':['👁 Vista previa','Ver este borrador en otra pestaña'],'Guardar borrador':['💾 Guardar','Guardar ahora y crear una copia de respaldo'],
    'Publicar en el sitio':['🌐 Publicar','Publicar esta página en el sitio de Volcán Vivo'],'Retirar del sitio':['🚫 Quitar esta página del sitio público','Dejar de mostrarla en el sitio (no deshace cambios del borrador)']
   };
-  for(const b of root.querySelectorAll('button')){const m=vvIconos[b.textContent.trim()];if(m&&!(alcanceWeb&&['Vista previa ↗','Guardar borrador'].includes(b.textContent.trim()))){b.textContent=m[0];b.title=b.title||m[1];b.setAttribute('aria-label',m[1])}}
+  for(const b of root.querySelectorAll('button')){const m=vvIconos[b.textContent.trim()];if(m&&!(alcanceWeb&&['Vista previa ↗','Guardar borrador'].includes(b.textContent.trim()))){rotular(b,m[0]);b.title=b.title||m[1];b.setAttribute('aria-label',m[1])}}
   const mas=document.createElement('details');mas.className='vv-mas';
-  const masTitulo=add(mas,'summary','⋯ Más');masTitulo.title='Más acciones de página';
+  const masTitulo=rotular(add(mas,'summary',''),'Más','ellipsis');masTitulo.title='Más acciones de página';
   const masCaja=add(mas,'div','','vv-mas-caja');
   const marcoEnc=button(pagebar,'🧭 Encabezado del sitio',()=>abrirMarco('encabezado'),'soft');marcoEnc.title='Diseñar el encabezado que se usa en todas las páginas';
   const marcoPie=button(pagebar,'▁ Pie del sitio',()=>abrirMarco('pie'),'soft');marcoPie.title='Diseñar el pie que se usa en todas las páginas';
@@ -1722,7 +1723,7 @@ function editorVisual(contextoWeb=null){
   document.addEventListener('click',e=>{if(mas.open&&!mas.contains(e.target))mas.open=false});
   // Al elegir una acción, el menú se cierra para no tapar la barra.
   masCaja.addEventListener('click',e=>{if(e.target.closest('button'))mas.open=false});
-  help.querySelector('summary').textContent='？ Ayuda';help.classList.add('vv-ayuda');pagebar.append(help);
+  rotular(help.querySelector('summary'),'Ayuda','circle-help');help.classList.add('vv-ayuda');pagebar.append(help);
   warning.textContent='';warning.classList.add('vv-nota-vacia');
 
   // ── Copias de respaldo ──

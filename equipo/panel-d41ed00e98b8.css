@@ -1257,6 +1257,46 @@ dialog.vv-enfoque-dialogo h2,dialog.vv-enfoque-dialogo h3{color:#fffaf1}
 .vv-enfoque button{display:inline-flex;align-items:center;gap:.4rem}
 .vv-enfoque .vv-icono-con-texto{flex:none}
 
+/* Solo para el panel privado. La capa es un popover para convivir con diálogos del panel. */
+.vv-ayuda-panel{max-width:780px;color:#16283a;display:grid;gap:14px}
+.vv-ayuda-panel section,.vv-ayuda-oferta,.vv-ayuda-protocolos{padding:1rem 1.15rem;background:#fffaf1;border:1px solid #e7dccb;border-radius:16px;color:#16283a}
+.vv-ayuda-oferta{margin-block:12px;max-width:760px}
+.vv-ayuda-panel h2,.vv-ayuda-oferta h2,.vv-ayuda-globo h2{margin:0 0 .45rem;font-size:1.18rem}
+.vv-ayuda-panel h3,.vv-ayuda-protocolos h3{margin:.5rem 0 .25rem;font-size:1rem}
+.vv-ayuda-panel p,.vv-ayuda-oferta p,.vv-ayuda-globo p,.vv-ayuda-protocolos p{margin:.35rem 0 .55rem;line-height:1.48}
+.vv-ayuda-panel button,.vv-ayuda-oferta button,.vv-ayuda-globo button{min-height:44px;font:inherit;padding:.5rem .75rem;border:1px solid #5d6474;border-radius:10px;background:#16283a;color:white;cursor:pointer;margin:.18rem .2rem .18rem 0;text-align:left}
+.vv-ayuda-panel button:disabled,.vv-ayuda-globo button:disabled{opacity:.6;cursor:default}
+.vv-ayuda-panel button:focus-visible,.vv-ayuda-oferta button:focus-visible,.vv-ayuda-globo button:focus-visible,.vv-ayuda-panel a:focus-visible,.vv-ayuda-panel input:focus-visible,.vv-ayuda-panel summary:focus-visible{outline:3px solid #a24d32;outline-offset:2px}
+.vv-ayuda-panel label{display:block;font-weight:600;margin:.4rem 0;line-height:1.4}
+.vv-ayuda-panel input:not([type=checkbox]),.vv-ayuda-panel select{display:block;width:100%;max-width:520px;padding:.55rem .65rem;min-height:44px;border:1px solid #5d6474;border-radius:9px;background:white;color:#16283a;font:inherit;box-sizing:border-box}
+.vv-ayuda-panel input[type=checkbox]{margin:.5rem}
+.vv-ayuda-panel ul,.vv-ayuda-panel ol{margin:.35rem 0;padding-left:1.3rem}
+.vv-ayuda-panel summary,.vv-ayuda-protocolos summary{cursor:pointer;min-height:44px;padding:.5rem 0;font-weight:700}
+.vv-ayuda-config li span{display:inline-block;margin-right:.55rem}
+.vv-ayuda-marca{font-size:.9em;color:#3d6045}
+.vv-ayuda-pista{font-size:.94em}
+.vv-ayuda-error:empty{display:none}
+.vv-ayuda-panel .vv-ayuda-error,.vv-ayuda-oferta [role=alert]{color:#7b3120}
+.vv-ayuda-layer{padding:0!important;margin:0!important;border:0!important;width:100vw;height:100vh;max-width:none;max-height:none;inset:0;position:fixed;pointer-events:none;background:transparent;color:white;overflow:hidden;z-index:2147483000}
+.vv-ayuda-sombra,.vv-ayuda-borde{position:absolute;pointer-events:none}
+.vv-ayuda-sombra{background:rgba(10,19,30,.73);pointer-events:auto}
+.vv-ayuda-borde{border:2px solid #f1bc9d;box-shadow:0 0 0 2px #16283a;border-radius:8px}
+.vv-ayuda-globo{position:absolute;pointer-events:auto;box-sizing:border-box;padding:13px 14px;overflow:auto;overscroll-behavior:contain;border:1px solid #c48970;border-radius:14px;background:#16283a;color:#fff;box-shadow:0 5px 18px #0b152b80;font-size:14px;line-height:1.4}
+.vv-ayuda-globo h2{color:white}
+.vv-ayuda-globo small{color:#ffcfb2}
+.vv-ayuda-globo button{border-color:#a7b4c7;padding:.4rem .58rem}
+.vv-ayuda-globo button:nth-child(2){background:#fffaf1;color:#16283a}
+.vv-ayuda-globo .vv-ayuda-error{color:#ffcfb2}
+.vv-ayuda-acciones{display:flex;flex-wrap:wrap;gap:2px 4px}
+@media(max-width:500px){.vv-ayuda-panel section,.vv-ayuda-oferta{padding:.8rem}.vv-ayuda-globo{padding:10px 11px}}
+.vv-acceso-ayuda{min-height:44px;padding:.55rem 1rem;margin:.35rem 0 1rem;border:1px solid #16283a;border-radius:10px;background:#16283a;color:white;font:inherit;cursor:pointer}
+.vv-acceso-ayuda:focus-visible{outline:3px solid #a24d32;outline-offset:2px}
+.vv-ayuda-globo .vv-ayuda-proximo{color:#ffcfb2;font-weight:600}
+.vv-ayuda-acciones button[hidden]{display:none}
+.vv-ayuda-globo button,.vv-ayuda-panel button,.vv-ayuda-oferta button{overflow-wrap:normal;word-break:normal;hyphens:none}
+/* El formulario real conserva su salida mientras se explica un control. */
+dialog .vv-ayuda-sombra{pointer-events:none}
+
 .vv-energia-datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(9rem,100%),1fr));gap:.65rem;margin:.75rem 0}.vv-energia-datos>div{border-radius:1rem;background:#f5f1e9;color:#16283a;padding:.65rem .8rem;display:grid;gap:.1rem;min-width:0}.vv-energia-datos strong{font-size:1.25rem}.vv-energia-datos span{font-size:.9rem}.vv-energia-aviso:empty{display:none}.vv-energia-aviso[role=alert]{color:#832840}.vv-energia-compartir{margin-top:.85rem}.vv-energia-compartir summary{cursor:pointer;min-height:2.75rem;padding-top:.55rem}.vv-energia-compartir button,.vv-energia-compartir select{min-height:2.75rem;margin:.15rem .25rem .15rem 0;max-width:100%}.vv-energia-equipo{margin-top:1rem}
 
 /* Solo Inicio del panel; los colores de cada proyecto usan la paleta guardada. */

@@ -23,7 +23,7 @@ function destroyVisualEditor(){
  if(window.__vvEditorPresenceChannel){try{window.__vvEditorClient?.removeChannel(window.__vvEditorPresenceChannel)}catch{}window.__vvEditorPresenceChannel=null}
  window.vvEditorPageActions=null;window.vvOpenPublicPreview=null;
  document.body.classList.remove('vv-visual-shell');
- document.getElementById('screen')?.classList.remove('vv-visual-app','vv-sin-paneles','vv-sin-barras','compact29');
+ document.getElementById('screen')?.classList.remove('vv-visual-proyecto','vv-visual-app','vv-sin-paneles','vv-sin-barras','compact29');
  clearTimeout(vvVisualAutosaveTimer);
  if(vvVisualEditor){
   try{vvDesmontar29(vvVisualEditor)}catch{}
@@ -172,13 +172,25 @@ const vvVersionesActivas=false;
 // Así la página publicada pesa poco y el navegador guarda las imágenes en caché.
 // Reduce una foto a 1600 px por lado como máximo y la convierte a WebP (calidad 0.82).
 // Una foto de celular de 4 MB suele quedar en 150 a 300 KB.
-async function vvComprimirImagen(file,max=1600){
+async function vvComprimirImagen(file,max=1600,recortarPNG=false){
  const url=URL.createObjectURL(file);
  try{
   const img=await new Promise((ok,fallo)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=fallo;i.src=url});
   const escala=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
   const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*escala);c.height=Math.round(img.naturalHeight*escala);
   c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  if(recortarPNG){
+   const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+   let minX=c.width,minY=c.height,maxX=-1,maxY=-1;
+   for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>0){
+    minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);
+   }
+   if(maxX<0)throw Error('El PNG está vacío.');
+   const corte=document.createElement('canvas');corte.width=maxX-minX+1;corte.height=maxY-minY+1;
+   corte.getContext('2d').drawImage(c,minX,minY,corte.width,corte.height,0,0,corte.width,corte.height);
+   const png=corte.toDataURL('image/png'),webp=corte.toDataURL('image/webp',.86);
+   return webp.startsWith('data:image/webp')&&webp.length<png.length?webp:png;
+  }
   const webp=c.toDataURL('image/webp',0.82);
   return webp.startsWith('data:image/webp')?webp:c.toDataURL('image/jpeg',0.82);
  }finally{URL.revokeObjectURL(url)}
@@ -240,12 +252,13 @@ function editorVisual(contextoWeb=null){
   form.onsubmit=async event=>{event.preventDefault();submit.disabled=true;status.textContent='Verificando cuenta…';try{const {data,error}=await client.auth.signInWithPassword({email:email.value.trim(),password:pass.value});if(error)throw error;await verify(data.user);editorVisual();}catch(error){status.textContent=vvNetworkHint(error)||'No se pudo iniciar sesión.'}finally{submit.disabled=false}};
   return;
  }
+ const esAdminProyecto=!!alcanceWeb&&window.__vvEditorAuthorized.rol==='admin';
  const accesoWeb=alcanceWeb?{...window.__vvEditorAuthorized,rol:'proyecto',proyectos:[alcanceWeb],proyectoIds:[alcanceWeb.id]}:window.__vvEditorAuthorized;
  const cloudClient=window.__vvEditorClient,cloudUser=accesoWeb.user;
  root.replaceChildren();
  if(accesoWeb.rol==='revisa'){root.replaceChildren();const box=add(root,'section');add(box,'h2','Acceso de revisión');add(box,'p','Tu cuenta puede consultar borradores, pero no modificarlos. La vista de revisión estará disponible en la siguiente etapa.');button(box,'Cerrar sesión',async()=>{await cloudClient.auth.signOut();window.__vvEditorAuthorized=null;editorVisual()});return;}
  document.body.classList.add('vv-visual-shell');
- root.classList.add('vv-visual-app');
+ root.classList.add('vv-visual-app');root.classList.toggle('vv-visual-proyecto',!!alcanceWeb);
  const topbar=add(root,'div','','vv-visual-topbar')
  let salirWeb=()=>true
  if(alcanceWeb)button(topbar,'← '+alcanceWeb.nombre,()=>vvNav30.anterior(),'soft')
@@ -298,7 +311,8 @@ function editorVisual(contextoWeb=null){
  pagebar.append(sitePreviewSelect);
  const sitePreviewButton=button(pagebar,'Ver sitio completo ↗',()=>window.vvOpenPublicPreview?.(sitePreviewSelect.value),'soft');
  sitePreviewButton.disabled=true;
- const warning=add(root,'div','Los borradores no cambian el sitio público hasta que alguien de coordinación general presiona «Publicar en el sitio». «Ver sitio completo» muestra el sitio con tu borrador abierto, sin publicarlo.','vv-visual-note')
+ if(alcanceWeb){for(const control of [pageAdd,pageProjectSelect,pageRename,pageDuplicate,pageDelete,sitePreviewSelect,sitePreviewButton])if(control)control.hidden=true;}
+ const warning=add(root,'div',alcanceWeb?'Estás editando solo la página de '+alcanceWeb.nombre+'. Guarda, revisa la vista previa y pide publicación a Administración.':'Los borradores no cambian el sitio público hasta que alguien de coordinación general presiona «Publicar en el sitio». «Ver sitio completo» muestra el sitio con tu borrador abierto, sin publicarlo.','vv-visual-note')
  // Guía breve para empezar, a la vista desde el inicio.
  const help=document.createElement('details');help.className='vv-visual-help';warning.append(help);
  add(help,'summary','¿Cómo empiezo?');
@@ -314,7 +328,8 @@ function editorVisual(contextoWeb=null){
   'Cada página del sitio tiene dos versiones: una para niñeces y adolescencias y otra para juventudes y personas adultas. Cambia entre ellas con los botones de «Versión». La primera vez que abres la versión para niñeces, el editor la prepara a partir de lo que hoy muestra el sitio. Cada versión se publica por separado.',
   '«Más espacio» y «Ocultar paneles», arriba, dan más espacio a la página mientras editas.',
   'Los cambios se guardan solos. «Guardar borrador» además crea una copia de respaldo. Si algo sale mal, «↺ Copias de respaldo», arriba junto a «Estás editando», te deja ver y recuperar versiones anteriores.'
- ])add(helpList,'li',t);
+ ].filter((_,i)=>!alcanceWeb||[0,1,2,7].includes(i)))add(helpList,'li',t);
+ if(alcanceWeb)add(helpList,'li','Usa Historial para recuperar un borrador anterior. Pedir publicación no cambia la página pública.');
  const toolbar=add(root,'div','','vv-visual-toolbar')
  const layout=add(root,'div','','vv-visual-layout')
  const left=add(layout,'aside','','vv-visual-sidebar')
@@ -415,7 +430,7 @@ function editorVisual(contextoWeb=null){
    assetManager:{upload:false,assets:[]}
   });
   vvVisualEditor=ed;
-  ed.on('run:core:component-delete:before',opts=>{if(!confirm('¿Borrar el elemento seleccionado del borrador?'))opts.abort=true})
+  ed.on('run:core:component-delete:before',opts=>{if(!alcanceWeb&&!confirm('¿Borrar el elemento seleccionado del borrador?'))opts.abort=true})
   let vvRestoring=false;
   let vvCloudPage=null,vvCloudDirty=false,vvCloudChannel=null;
   // Protección contra pérdida de cambios cuando dos personas editan la misma página.
@@ -459,6 +474,7 @@ function editorVisual(contextoWeb=null){
   const conflictActions=add(conflictBar,'div','','vv-visual-conflict-actions');
   const hideConflict=()=>{vvConflict=null;conflictBar.hidden=true};
   const saveVersion=async(pageId,datos,nota)=>{
+   if(alcanceWeb)return; // 01300 registra cada cambio en la misma transacción.
    for(let intento=0;intento<3;intento++){
     const {data:last,error:lastError}=await cloudClient.from('vv_diseno_versiones').select('numero').eq('pagina',pageId).order('numero',{ascending:false}).limit(1).maybeSingle();
     if(lastError)throw lastError;
@@ -745,7 +761,7 @@ function editorVisual(contextoWeb=null){
     if(error||!fresh?.datos||fresh.id!==page.id||!fresh.datos.pages?.length)throw Error()
     previous=vvCloudPage;backup=structuredClone(ed.getProjectData())
     vvRestoring=true
-    ed.loadProjectData(fresh.datos)
+    ed.loadProjectData(asegurarDatosProyecto(fresh.datos))
     vvCloudPage=fresh;vvCloudPages=vvCloudPages.map(x=>x.id===fresh.id?fresh:x)
     markSynced();vvCloudDirty=false;hideConflict()
     renderPageSelect();subscribeCurrentPage()
@@ -774,7 +790,8 @@ function editorVisual(contextoWeb=null){
 
   const refreshCloudPages=async()=>{
    let listaWeb=cloudClient.from('vv_diseno_paginas').select(vvPageColumns)
-   if(alcanceWeb)listaWeb=listaWeb.eq('alcance','proyecto').eq('proyecto_id',alcanceWeb.id).neq('estado','archivado')
+   if(alcanceWeb)listaWeb=listaWeb.eq('alcance','proyecto').eq('proyecto_id',alcanceWeb.id).neq('estado','archivado');
+   else listaWeb=listaWeb.eq('alcance','general');
    const {data,error}=await listaWeb.order('creado',{ascending:true});
    if(error)throw error;vvCloudPages=data||[];renderPageSelect();
   };
@@ -804,7 +821,7 @@ function editorVisual(contextoWeb=null){
    if(!vvCloudPage){
     const {data,error}=await cloudClient.from('vv_diseno_paginas').insert({slug:'inicio',titulo:'Inicio',datos:ed.getProjectData(),estado:'borrador',alcance:'general',proyecto_id:null}).select(vvPageColumns).single();
     if(error)throw error;vvCloudPage=data;vvCloudPages.push(data);markSynced();
-   }else{vvRestoring=true;ed.loadProjectData(vvCloudPage.datos||{});vvRestoring=false;markSynced()}
+   }else{vvRestoring=true;ed.loadProjectData(asegurarDatosProyecto(vvCloudPage.datos||{}));vvRestoring=false;markSynced()}
    renderPageSelect();subscribeCurrentPage();
    status.textContent='Borrador conectado. Estás editando “'+vvCloudPage.titulo+'”.';
   };
@@ -812,7 +829,7 @@ function editorVisual(contextoWeb=null){
   const save29=async(makeVersion=false,forceOverServer=null)=>{
    if(!vvCloudPage)throw Error('Todavía no se ha cargado la página.');
    if(vvConflict&&!forceOverServer){status.textContent='Hay una edición simultánea sin resolver. Elige una opción en el aviso para seguir guardando.';return false}
-   const snapshot=ed.getProjectData(),base=forceOverServer||vvCloudPage;
+   const snapshot=asegurarDatosProyecto(ed.getProjectData()),base=forceOverServer||vvCloudPage;
    // Respaldo periódico del propio trabajo y respaldo de la versión de otra persona antes de reemplazarla.
    const now=Date.now();
    if(base.actualizado_por&&base.actualizado_por!==cloudUser.id&&!forceOverServer)await saveVersion(base.id,base.datos||{},'Respaldo automático de la versión anterior de otra persona');
@@ -839,10 +856,10 @@ function editorVisual(contextoWeb=null){
   function showConflict(server){
    clearTimeout(vvVisualAutosaveTimer);
    vvConflict={server};
-   conflictText.textContent='Otra persona guardó cambios en «'+server.titulo+'» mientras editabas. No se perdió nada: las dos versiones quedaron como copias de respaldo. Elige con cuál seguir.';
+   conflictText.textContent='Otra persona guardó cambios en «'+server.titulo+'» mientras editabas. Elige con cuál seguir. Descarga una copia antes de descartar cambios que no se guardaron.';
    conflictActions.replaceChildren();
    button(conflictActions,'Ver la versión de la otra persona',async()=>{
-    vvRestoring=true;ed.loadProjectData(vvConflict.server.datos||{});vvRestoring=false;markSynced();
+    vvRestoring=true;ed.loadProjectData(asegurarDatosProyecto(vvConflict.server.datos||{}));vvRestoring=false;markSynced();
     vvCloudPage=vvConflict.server;vvCloudDirty=false;
     vvCloudPages=vvCloudPages.map(page=>page.id===vvCloudPage.id?vvCloudPage:page);
     hideConflict();const msg='Cargaste la versión compartida. Tus cambios están en las copias de respaldo.';status.textContent=msg;setTimeout(()=>{if(!vvCloudDirty||!hasRealChanges())status.textContent=msg},1500);
@@ -997,11 +1014,11 @@ function editorVisual(contextoWeb=null){
     return true
    }catch{status.textContent='No se pudo guardar el borrador. Revisa la conexión y pulsa Guardar antes de salir.';return false}
   }
-  loadCloudPage().then(()=>{pageAdd.disabled=!!alcanceWeb;pageRename.disabled=pageDuplicate.disabled=!vvCloudPage;pageImport.disabled=accesoWeb.rol==='proyecto';sitePreviewButton.disabled=false;reintentar28.hidden=true;if(alcanceWeb)pageAdd.title='Para crear una página, vuelve a Administración del proyecto.';}).catch(error=>{reintentar28.hidden=false;status.textContent='No se pudo cargar la página. Revisa tu conexión e inténtalo de nuevo.'});
+  loadCloudPage().then(()=>{pageAdd.disabled=!!alcanceWeb;pageRename.disabled=pageDuplicate.disabled=!vvCloudPage;pageImport.disabled=accesoWeb.rol==='proyecto';sitePreviewButton.disabled=false;reintentar28.hidden=true;if(alcanceWeb)pageAdd.title='Para crear una página, vuelve a Administración del proyecto.';}).catch(error=>{reintentar28.hidden=false;status.textContent='No se pudo cargar la página. '+(error?.message||'Revisa tu conexión e inténtalo de nuevo.')});
   // Los botones de la barra de páginas se crean antes de cargar GrapesJS; llegan a estas funciones por aquí.
   window.vvEditorPageActions={createCloudPage,renameCloudPage,duplicateCloudPage,deleteCloudPage,importPublicPage};
   pageAdd.onclick=()=>createCloudPage()
-  ed.on('update',()=>{if(token!==vvVisualToken||vvRestoring||changing29||publishing29||!vvCloudPage||!hasRealChanges())return;vvCloudDirty=true;status.textContent='Cambios pendientes de guardar en la nube…';clearTimeout(vvVisualAutosaveTimer);vvVisualAutosaveTimer=setTimeout(()=>{if(token!==vvVisualToken)return;if(!vvConflict&&!hasRealChanges()){vvCloudDirty=false;if(status.textContent.startsWith('Cambios pendientes'))status.textContent='Todo está guardado.';return}saveCloudPage(false).catch(error=>{status.textContent='No se pudo guardar. Revisa tu conexión y vuelve a pulsar Guardar.'})},900);});
+  ed.on('update',()=>{if(token!==vvVisualToken||vvRestoring||changing29||publishing29||!vvCloudPage||!hasRealChanges())return;vvCloudDirty=true;if(alcanceWeb){status.textContent='Cambios pendientes. Usa Guardar borrador.';return}status.textContent='Cambios pendientes de guardar en la nube…';clearTimeout(vvVisualAutosaveTimer);vvVisualAutosaveTimer=setTimeout(()=>{if(token!==vvVisualToken)return;if(!vvConflict&&!hasRealChanges()){vvCloudDirty=false;if(status.textContent.startsWith('Cambios pendientes'))status.textContent='Todo está guardado.';return}saveCloudPage(false).catch(error=>{status.textContent='No se pudo guardar. Revisa tu conexión y vuelve a pulsar Guardar.'})},900);});
   const tamanos=add(actions,'div','','vv-tamanos');tamanos.setAttribute('role','group');tamanos.setAttribute('aria-label','Ver la página como en');
   const botonesTamano=[['Computadora','🖥'],['Tableta','▭'],['Celular','📱']].map(([nombre,icono])=>{
    const b=button(tamanos,icono,()=>{ed.setDevice(nombre);botonesTamano.forEach(x=>x.setAttribute('aria-pressed',String(x===b)))},'soft');
@@ -1038,10 +1055,10 @@ function editorVisual(contextoWeb=null){
   ed.Keymaps.add('vv:desagrupar','⌘+shift+g, ctrl+shift+g',()=>desagrupar(),{prevent:true});
   const frontButton=button(editTools,'⇧',()=>{const selected=ed.getSelected();if(!selected){status.textContent='Selecciona un elemento primero.';return}selected.setStyle({position:'relative','z-index':'999'});status.textContent='Elemento al frente.'},'soft');frontButton.title='Traer al frente';frontButton.setAttribute('aria-label','Traer al frente');
   const backButton=button(editTools,'⇩',()=>{const selected=ed.getSelected();if(!selected){status.textContent='Selecciona un elemento primero.';return}selected.setStyle({position:'relative','z-index':'0'});status.textContent='Enviar al fondo';},'soft');backButton.title='Enviar al fondo';backButton.setAttribute('aria-label','Enviar al fondo');
-  button(editTools,'Eliminar elemento',()=>{
+  button(editTools,'Eliminar elemento',async()=>{
    const selected=ed.getSelected();
    if(!selected)return;
-   if(!confirm('¿Eliminar el elemento seleccionado?'))return;
+   if(!(alcanceWeb?await vvPreguntarEnPagina('Puedes deshacer esta acción.','Sí, eliminar','¿Eliminar el elemento?'):confirm('¿Eliminar el elemento seleccionado?')))return;
    selected.remove();
    status.textContent='Elemento eliminado. Puedes deshacer esta acción.';
   },'soft');
@@ -1063,9 +1080,9 @@ function editorVisual(contextoWeb=null){
   // Al reemplazar se conserva el ancho de la caja y la imagen se ve completa (contain,
   // alto automático, sin proporción forzada), para que un sticker no se recorte ni se amplíe.
   let vvArrastrandoImagen=null;
-  const vvColocarImagen=(src,alt,destino,usarSeleccionada=false)=>{
+  const vvColocarImagen=async(src,alt,destino,usarSeleccionada=false)=>{
    const objetivo=destino?.is?.('image')?destino:(usarSeleccionada&&ed.getSelected()?.is?.('image')?ed.getSelected():null);
-   if(objetivo&&confirm('¿Reemplazar la imagen de la página por «'+alt+'»? Si cancelas, se añade como imagen nueva sin borrar la anterior.')){
+   if(objetivo&&(alcanceWeb?await vvPreguntarEnPagina('Si cancelas, la imagen se agrega como una nueva.','Reemplazar','¿Reemplazar la imagen seleccionada?'):confirm('¿Reemplazar la imagen de la página por «'+alt+'»? Si cancelas, se añade como imagen nueva sin borrar la anterior.'))){
     objetivo.set('src',src);objetivo.addAttributes({src,alt});
     objetivo.addStyle({'object-fit':'contain','object-position':'center',height:'auto','aspect-ratio':'auto','max-width':'100%'});
     ed.select(objetivo);requestAnimationFrame(()=>objetivo.getEl()?.scrollIntoView({block:'center',behavior:'smooth'}));
@@ -1134,16 +1151,16 @@ function editorVisual(contextoWeb=null){
    }
    // Las fotos se reducen a 1600 px por lado y se guardan en WebP, para que la página cargue rápido.
    status.textContent='Preparando la imagen…';
-   const reader={readAsDataURL:f=>vvComprimirImagen(f).then(src=>reader.onload({src})).catch(()=>reader.onerror())};
-   reader.onload=({src})=>{
+   const reader={readAsDataURL:f=>vvComprimirImagen(f,1600,!!alcanceWeb&&f.type==='image/png').then(src=>reader.onload({src})).catch(()=>reader.onerror())};
+   reader.onload=async({src})=>{
     const selected=ed.getSelected();
     const alt=file.name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ')||'Imagen de Volcán Vivo';
     const image={type:'image',src,alt,style:{display:'block',width:'480px','max-width':'100%',height:'auto','object-fit':'contain',margin:'16px auto'}};
     ed.AssetManager.add({src,name:alt,category:/logo/i.test(file.name)?'Logotipos':'Mis imágenes'});
-    window.vvGuardarImagenBiblioteca?.(src,alt,/logo/i.test(file.name)?'Logotipos':'Mis imágenes');
+    if(!alcanceWeb)window.vvGuardarImagenBiblioteca?.(src,alt,/logo/i.test(file.name)?'Logotipos':'Mis imágenes');
     renderAssetShelf();
-    try{localStorage.setItem(vvDraftKey(),JSON.stringify(ed.getProjectData()))}catch(error){status.textContent='La imagen se añadió a la biblioteca, pero el navegador no pudo guardar el borrador completo. Descarga un respaldo.'}
-    if(selected?.is('image')&&confirm('Tienes una imagen seleccionada. ¿Reemplazarla por la que acabas de subir? Si cancelas, se añade como imagen nueva.')){
+    try{if(!alcanceWeb)localStorage.setItem(vvDraftKey(),JSON.stringify(ed.getProjectData()))}catch(error){status.textContent='La imagen se añadió a la biblioteca, pero el navegador no pudo guardar el borrador completo. Descarga un respaldo.'}
+    if(selected?.is('image')&&(alcanceWeb?await vvPreguntarEnPagina('Si cancelas, la imagen se agrega como una nueva.','Reemplazar','¿Reemplazar la imagen seleccionada?'):confirm('Tienes una imagen seleccionada. ¿Reemplazarla por la que acabas de subir? Si cancelas, se añade como imagen nueva.'))){
      // La imagen de GrapesJS guarda su dirección en «src» (no basta el atributo). Se conserva la descripción si ya tenía una.
      selected.set('src',src);selected.addAttributes({src,alt:selected.getAttributes().alt||alt});
      selected.addStyle({'object-fit':'contain',height:'auto'});
@@ -1161,14 +1178,53 @@ function editorVisual(contextoWeb=null){
     }
     imagePicker.value='';
    };
-   reader.onerror=()=>{status.textContent='No se pudo leer la imagen.';imagePicker.value=''};
+   reader.onerror=()=>{status.textContent='No se pudo procesar la imagen. Revisa que el PNG no esté vacío ni dañado.';imagePicker.value=''};
    reader.readAsDataURL(file);
   };
   const redoButton=button(editTools,'↷',()=>ed.runCommand('core:redo'),'soft');redoButton.title='Rehacer';redoButton.setAttribute('aria-label','Rehacer');
+  const asegurarDatosProyecto=datos=>{
+   if(!alcanceWeb)return datos;
+   const revisar=x=>{
+    if(Array.isArray(x)){x.forEach(revisar);return}
+    if(typeof x==='string'){
+     if(/<\s*(script|iframe|embed|object|base|meta)\b|javascript\s*:|<[^>]+\son[a-z]+\s*=/i.test(x))throw Error('El borrador contiene un elemento activo no permitido.');
+     return;
+    }
+    if(!x||typeof x!=='object')return;
+    for(const [k,v] of Object.entries(x)){
+     if((/^(script(?:-export)?|on[a-z]+|srcdoc)$/i.test(k)&&v)||(['tagName','type'].includes(k)&&typeof v==='string'&&/^(script|iframe|embed|object|base|meta)$/i.test(v)))throw Error('El borrador contiene un elemento activo no permitido.');
+     revisar(v);
+    }
+   };
+   revisar(datos);return datos;
+  };
+  let proyectoVisto=null;
+  const htmlProyecto=(html,css)=>{
+   const doc=new DOMParser().parseFromString(String(html||''),'text/html');
+   doc.querySelectorAll('script,iframe,object,embed,base,meta,link,form,style,svg,math,template').forEach(x=>x.remove());
+   for(const el of doc.body.querySelectorAll('*'))for(const a of [...el.attributes]){
+    const n=a.name,v=a.value.trim();
+    if(/^on|^srcdoc$|^srcset$|^data-/.test(n)||n==='style'&&/url\(/i.test(v))el.removeAttribute(n);
+    if(n==='href'&&!/^(https:\/\/|mailto:|#)/i.test(v))el.removeAttribute(n);
+    if(n==='src'&&!/^(data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+$|assets\/[a-z0-9._-]+$)/i.test(v))el.removeAttribute(n);
+    if(n==='target')el.setAttribute('rel','noopener noreferrer');
+   }
+   const seguro=String(css||'').replace(/<\/?style/gi,'').replace(/@import[^;{}]*(?:;|$)/gi,'').replace(/url\(.*?\)/gis,'none');
+   return {html:'<div class="vv-pagina-proyecto">'+doc.body.innerHTML+'</div>',css:'@scope (.vv-pagina-proyecto){'+seguro+'}'+'\n.vv-pagina-proyecto{max-width:100%;overflow-wrap:anywhere}.vv-pagina-proyecto img{max-width:100%;height:auto}'};
+  };
+  const vistaProyecto=(html,css,titulo='Vista previa del borrador')=>{
+   const d=document.createElement('dialog');d.className='vv-proyecto-vista';document.body.append(d);
+   add(d,'h2',titulo);const controles=add(d,'div');const f=add(d,'iframe');f.title=titulo;
+   f.setAttribute('sandbox','');const {html:seguro,css:estilo}=htmlProyecto(html,css);
+   f.srcdoc='<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; base-uri \'none\'"><style>body{margin:0;font:1rem/1.6 system-ui}'+estilo+'</style>'+seguro;
+   button(controles,'Celular',()=>f.style.maxWidth='390px','soft');button(controles,'Escritorio',()=>f.style.maxWidth='100%','soft');
+   button(controles,'Cerrar',()=>d.close(),'soft');d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();
+  };
   let previewing=false;
   // Vista previa: abre el borrador completo en otra pestaña, sin los controles del editor.
   button(fileTools,'Vista previa ↗',()=>{
    // Las páginas del sitio se ven dentro del sitio real (encabezado, pie, menú y estilos), sin publicar nada.
+   if(alcanceWeb){if(!hasRealChanges())proyectoVisto=vvCloudPage?.actualizado;vistaProyecto(ed.getHtml(),ed.getCss());return}
    const rutaSitio=vvRutaDe(vvCloudPage);
    if(rutaSitio&&!['encabezado','pie'].includes(rutaSitio)){openPublicPreview(rutaSitio==='index'?'':rutaSitio);return}
    const w=window.open('','_blank');
@@ -1187,11 +1243,11 @@ function editorVisual(contextoWeb=null){
    let ok=false;
    try{ok=await saveCloudPage(true)!==false}catch(error){status.textContent='No se pudo guardar: '+(error.message||'revisa tu conexión')}
    saveButton.disabled=false;saveButton.classList.remove('vv-guardando');
-   if(ok){saveButton.classList.add('vv-guardado');saveButton.textContent='✓ Guardado';status.textContent='✓ Guardado en el panel. Solo el equipo lo ve; para que salga en el sitio usa 🌐 Publicar.'}
+   if(ok){saveButton.classList.add('vv-guardado');saveButton.textContent='✓ Guardado';status.textContent=alcanceWeb?'Borrador guardado. Puedes revisar la vista previa o pedir publicación.':'✓ Guardado en el panel. Solo el equipo lo ve; para que salga en el sitio usa 🌐 Publicar.'}
    else{saveButton.classList.add('vv-por-guardar');saveButton.textContent='⚠ No se guardó'}
    vvGuardarTimer=setTimeout(()=>{saveButton.classList.remove('vv-guardado');saveButton.textContent='💾 Guardar';pintarGuardar()},3000);
   });
-  saveButton.classList.add('vv-guardar');
+  saveButton.classList.add('vv-guardar');if(alcanceWeb)saveButton.setAttribute('aria-label','Guardar borrador');
   const pintarGuardar=()=>{if(saveButton.classList.contains('vv-guardando')||saveButton.classList.contains('vv-guardado'))return;
    saveButton.classList.toggle('vv-por-guardar',!!vvCloudDirty);saveButton.textContent=vvCloudDirty?'💾 Guardar •':'💾 Guardar';
    saveButton.title=vvCloudDirty?'Hay cambios sin guardar. Se guardan solos en unos segundos, o presiona para guardar ya.':'Todo está guardado en el panel.'};
@@ -1325,7 +1381,7 @@ function editorVisual(contextoWeb=null){
   const otroColor=document.createElement('input');otroColor.type='color';otroColor.value='#d9cff3';otroColor.title='Otro color de fondo';otroColor.setAttribute('aria-label','Otro color de fondo');
   otroColor.oninput=()=>selectedStyle({'background-color':otroColor.value});formaTools.append(otroColor);
   const fontUpload=button(textTools,'＋ Aa',subirFuente,'soft');fontUpload.title='Subir una tipografía nueva';fontUpload.setAttribute('aria-label','Subir una tipografía nueva');
-  textTools.insertBefore(fontUpload,fontPicker.nextSibling);
+  textTools.insertBefore(fontUpload,fontPicker.nextSibling);fontUpload.hidden=!!alcanceWeb;
   cargarFuentesPropias().catch(()=>{});
   // ── Publicar en el sitio ──
   // Copia el borrador abierto a vv_sitio_publicado. Solo coordinación general o la cuenta de acceso general.
@@ -1334,6 +1390,36 @@ function editorVisual(contextoWeb=null){
   const publishTools=add(toolbar,'div','','vv-toolbar-group vv-toolbar-publish');
   const publishButton=button(publishTools,'Publicar en el sitio',()=>publicar());
   const retireButton=button(publishTools,'Retirar del sitio',()=>retirar(),'soft');
+  const revisionProyecto=async(accion,extra={})=>{
+   if(!vvCloudPage||!alcanceWeb||vvCloudPage.proyecto_id!==alcanceWeb.id)throw Error('No hay un borrador del proyecto abierto.');
+   const {data,error}=await cloudClient.rpc('vv_web_revision_01300',{p_proyecto:alcanceWeb.id,p_pagina:vvCloudPage.id,p_accion:accion,p_revision:vvCloudPage.actualizado,...extra});
+   if(error)throw error;return data;
+  };
+  const flujoProyecto=async(accion)=>{
+   if(!vvCloudPage||changing29||publishing29)return;
+   try{
+    ed.Canvas.getDocument()?.activeElement?.blur();clearTimeout(vvVisualAutosaveTimer);
+    if(saving29&&await saving29===false)return;
+    if(accion==='solicitar'){
+     if(hasRealChanges()&&await saveCloudPage(false)===false)return;
+     await revisionProyecto('solicitar');
+     status.textContent='Solicitud registrada. El borrador sigue sin publicarse.';
+    }else{
+     if(!esAdminProyecto||hasRealChanges()||proyectoVisto!==vvCloudPage.actualizado)throw Error('Abre el borrador guardado y revisa su vista previa antes de publicar.');
+     const info=await revisionProyecto('estado');
+     if(!info?.pendiente)throw Error('No hay solicitud vigente para este borrador.');
+     if(!await vvPreguntarEnPagina('Confirma que revisaste esta versión. Solo quedará visible en la dirección de este proyecto.','Sí, publicar','¿Publicar la página del proyecto?'))return;
+     if(hasRealChanges())throw Error('El borrador cambió. Revisa nuevamente.');
+     const {html,css}=htmlProyecto(ed.getHtml(),ed.getCss());
+     const r=await revisionProyecto('publicar',{p_html:html,p_css:css});
+     status.textContent='Página publicada en #/'+r.ruta+'. No cambió ninguna otra página.';
+    }
+   }catch(error){status.textContent='No se completó la acción: '+(error?.message||'vuelve a intentar.')}
+  };
+  if(alcanceWeb){
+   button(publishTools,'Pedir publicación',()=>flujoProyecto('solicitar'),'soft');
+   if(esAdminProyecto)button(publishTools,'Publicar versión solicitada',()=>flujoProyecto('publicar'),'soft');
+  }
   const publishState=add(publishTools,'span','','vv-publish-state');publishState.setAttribute('role','status');
   publishButton.title='Cualquier persona que abra el sitio verá este diseño';
   retireButton.title='El sitio vuelve a mostrar su versión original';
@@ -1344,6 +1430,7 @@ function editorVisual(contextoWeb=null){
    publishButton.disabled=!ruta||publishing29||!!vvConflict||!!(pub&&pub.pagina_id===vvCloudPage?.id&&!vvCloudDirty&&vvCloudPage.actualizado&&new Date(vvCloudPage.actualizado)<=new Date(pub.publicado));retireButton.disabled=!pub;
    publishState.className='vv-publish-state';
    publishButton.title=publishButton.disabled?'No hay cambios pendientes o esta página no está disponible para publicación.':'Revisar cambios y confirmar publicación';publishState.title='💾 Guardar: guarda tu avance en el panel; solo el equipo lo ve. 🌐 Publicar: lo muestra en el sitio público para todo el mundo.';
+   if(alcanceWeb){publishState.textContent='Borrador del proyecto';return}
    if(!ruta){publishState.textContent=vvCloudPage?'📝 Borrador del panel (no es parte del sitio)':'';return}
    if(!pub){publishState.classList.add('vv-estado-borrador');publishState.textContent='📝 Solo en el panel · aún no está en el sitio';return}
    const fecha=new Date(pub.publicado).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'});
@@ -1418,7 +1505,7 @@ function editorVisual(contextoWeb=null){
   // Lo que alguien sube se guarda en vv_editor_imagenes y aparece en todas las páginas,
   // aunque una página se reemplace o se recupere una copia vieja. Nadie la borra desde el editor.
   window.vvGuardarImagenBiblioteca=async(src,nombre,categoria)=>{
-   if(!window.vvBibliotecaImagenes||!/^data:image\//.test(src||'')||window.vvBibliotecaImagenes.some(x=>x.src===src))return;
+   if(alcanceWeb||!window.vvBibliotecaImagenes||!/^data:image\//.test(src||'')||window.vvBibliotecaImagenes.some(x=>x.src===src))return;
    const x={src,nombre:String(nombre||'Imagen').slice(0,200),categoria:categoria==='Logotipos'?'Logotipos':'Mis imágenes'};
    window.vvBibliotecaImagenes.push(x);
    const {error}=await cloudClient.from('vv_editor_imagenes').insert(x);
@@ -1426,7 +1513,8 @@ function editorVisual(contextoWeb=null){
   };
   // Si una página trae imágenes subidas que aún no están en la biblioteca, se guardan ahí.
   const vvRescatarImagenes=()=>{for(const a of ed.AssetManager.getAll()){const c=a.get('category');if(['Mis imágenes','Logotipos'].includes(c))window.vvGuardarImagenBiblioteca(a.get('src'),a.get('name'),c)}};
-  cloudClient.from('vv_editor_imagenes').select('nombre,categoria,src').order('creado').then(({data,error})=>{if(error)return;window.vvBibliotecaImagenes=data||[];renderAssetShelf();vvRescatarImagenes()},()=>{});
+  if(alcanceWeb)window.vvBibliotecaImagenes=[];
+  else cloudClient.from('vv_editor_imagenes').select('nombre,categoria,src').order('creado').then(({data,error})=>{if(error)return;window.vvBibliotecaImagenes=data||[];renderAssetShelf();vvRescatarImagenes()},()=>{});
   // ── Semblanzas en el lienzo ──
   // Se muestran las de «Mi perfil» para ver el diseño real. No se guardan en la página:
   // el sitio las vuelve a leer de «Mi perfil», así cada persona sigue editando la suya.
@@ -1547,8 +1635,8 @@ function editorVisual(contextoWeb=null){
   };
   const trasPaginaInicio=vvTrasPagina;vvTrasPagina=()=>{trasPaginaInicio();pintarAvisoInicio()};
   pintarAvisoInicio();
-  cloudClient.from('vv_sitio_publicado').select('ruta,html,css').in('ruta',['encabezado','pie']).then(r=>{for(const x of r?.data||[])window.vvMarcoPublicado[x.ruta]={html:x.html,css:x.css};vvEncabezadoCanvas()}).catch(()=>{});
-  cloudClient.from('vv_sitio_ajustes').select('valor').eq('clave','menu').maybeSingle().then(r=>{if(Array.isArray(r?.data?.valor)){window.vvMenuSitioEditor=r.data.valor;vvEncabezadoCanvas()}}).catch(()=>{});
+  if(!alcanceWeb)cloudClient.from('vv_sitio_publicado').select('ruta,html,css').in('ruta',['encabezado','pie']).then(r=>{for(const x of r?.data||[])window.vvMarcoPublicado[x.ruta]={html:x.html,css:x.css};vvEncabezadoCanvas()}).catch(()=>{});
+  if(!alcanceWeb)cloudClient.from('vv_sitio_ajustes').select('valor').eq('clave','menu').maybeSingle().then(r=>{if(Array.isArray(r?.data?.valor)){window.vvMenuSitioEditor=r.data.valor;vvEncabezadoCanvas()}}).catch(()=>{});
 
   // ── Menú del sitio ──
   // Coordinación general decide qué páginas aparecen en el menú, con qué nombre y en qué orden.
@@ -1623,14 +1711,14 @@ function editorVisual(contextoWeb=null){
    'Vista previa ↗':['👁 Vista previa','Ver este borrador en otra pestaña'],'Guardar borrador':['💾 Guardar','Guardar ahora y crear una copia de respaldo'],
    'Publicar en el sitio':['🌐 Publicar','Publicar esta página en el sitio de Volcán Vivo'],'Retirar del sitio':['🚫 Quitar esta página del sitio público','Dejar de mostrarla en el sitio (no deshace cambios del borrador)']
   };
-  for(const b of root.querySelectorAll('button')){const m=vvIconos[b.textContent.trim()];if(m){b.textContent=m[0];b.title=b.title||m[1];b.setAttribute('aria-label',m[1])}}
+  for(const b of root.querySelectorAll('button')){const m=vvIconos[b.textContent.trim()];if(m&&!(alcanceWeb&&['Vista previa ↗','Guardar borrador'].includes(b.textContent.trim()))){b.textContent=m[0];b.title=b.title||m[1];b.setAttribute('aria-label',m[1])}}
   const mas=document.createElement('details');mas.className='vv-mas';
   const masTitulo=add(mas,'summary','⋯ Más');masTitulo.title='Más acciones de página';
   const masCaja=add(mas,'div','','vv-mas-caja');
   const marcoEnc=button(pagebar,'🧭 Encabezado del sitio',()=>abrirMarco('encabezado'),'soft');marcoEnc.title='Diseñar el encabezado que se usa en todas las páginas';
   const marcoPie=button(pagebar,'▁ Pie del sitio',()=>abrirMarco('pie'),'soft');marcoPie.title='Diseñar el pie que se usa en todas las páginas';
   for(const el of [marcoEnc,marcoPie,retireButton,nuevaInicio,usarInicio,nuevaProyecto,pageRename,pageDuplicate,pageDelete,templateSelect,pageImport,sitePreviewSelect,sitePreviewButton])masCaja.append(el);
-  pagebar.append(mas);
+  pagebar.append(mas);mas.hidden=!!alcanceWeb;
   document.addEventListener('click',e=>{if(mas.open&&!mas.contains(e.target))mas.open=false});
   // Al elegir una acción, el menú se cierra para no tapar la barra.
   masCaja.addEventListener('click',e=>{if(e.target.closest('button'))mas.open=false});
@@ -1640,7 +1728,7 @@ function editorVisual(contextoWeb=null){
   // ── Copias de respaldo ──
   // Lista las copias guardadas de la página abierta. Se pueden ver en otra pestaña o recuperar.
   // Antes de recuperar se guarda una copia del borrador actual, así nada se pierde.
-  const backupButton=button(pagebar,'↺ Copias de respaldo',()=>abrirRespaldos(),'soft');pagebar.insertBefore(backupButton,pageAdd);backupButton.classList.add('vv-boton-respaldos');
+  const backupButton=button(pagebar,alcanceWeb?'Historial':'↺ Copias de respaldo',()=>abrirRespaldos(),'soft');pagebar.insertBefore(backupButton,pageAdd);backupButton.classList.add('vv-boton-respaldos');
   backupButton.title='Ver y recuperar versiones anteriores de esta página';
   const htmlDeDatos=datos=>{
    const actual=ed.getProjectData();vvRestoring=true;
@@ -1648,7 +1736,7 @@ function editorVisual(contextoWeb=null){
    finally{ed.loadProjectData(actual);vvRestoring=false}
   };
   const verDatos=(datos,titulo)=>{
-   const {html,css}=htmlDeDatos(datos);const w=window.open('','_blank');
+   const {html,css}=htmlDeDatos(asegurarDatosProyecto(datos));if(alcanceWeb){vistaProyecto(html,css,titulo);return}const w=window.open('','_blank');
    if(!w){status.textContent='El navegador bloqueó la ventana. Permite ventanas emergentes y vuelve a intentarlo.';return}
    const fuentes=[...document.querySelectorAll('style')].map(x=>x.textContent).join('\n').match(/@font-face\{[^}]*\}/g)||[];
    w.document.open();w.document.write('<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+titulo.replace(/[<>&]/g,'')+'</title><style>'+fuentes.join('')+'body{margin:0}'+css+'</style></head><body><div style="position:sticky;top:0;z-index:99;background:#d7cdf3;color:#13261f;font:600 15px/1.4 Inter,system-ui,sans-serif;padding:8px 16px;border-bottom:2px solid #17463b">'+titulo.replace(/[<>&]/g,'')+'. Es una copia de respaldo: no está publicada.</div>'+html+'</body></html>');w.document.close();
@@ -1656,20 +1744,30 @@ function editorVisual(contextoWeb=null){
   const abrirRespaldos=async()=>{
    if(!vvCloudPage)return;
    const pagina=vvCloudPage;
-   const {data,error}=await cloudClient.from('vv_diseno_versiones').select('id,numero,nota,creado').eq('pagina',pagina.id).order('numero',{ascending:false}).limit(40);
+   const {data,error}=await cloudClient.from('vv_diseno_versiones').select('id,numero,nota,creado,creado_por').eq('pagina',pagina.id).order('numero',{ascending:false}).limit(40);
    if(error){status.textContent='No se pudieron leer las copias: '+(vvNetworkHint(error)||'intenta de nuevo');return}
    const d=document.createElement('dialog');d.className='vv-respaldos';document.body.append(d);
-   add(d,'h3','Copias de respaldo de «'+pagina.titulo+'»');
-   add(d,'p',data?.length?'La más reciente va primero. «Ver» la abre en otra pestaña. «Recuperar» la vuelve a poner en el editor; antes se guarda una copia de lo que tienes ahora.':'Esta página todavía no tiene copias de respaldo. Se crean al presionar «Guardar borrador», cada cierto tiempo mientras editas y cuando dos personas editan al mismo tiempo.');
+   add(d,'h3',(alcanceWeb?'Historial de «':'Copias de respaldo de «')+pagina.titulo+'»');
+   add(d,'p',alcanceWeb?'Los cambios con fecha y autoría se conservan en el historial. Revertir solo cambia el borrador.':data?.length?'La más reciente va primero. «Ver» la abre en otra pestaña. «Recuperar» la vuelve a poner en el editor; antes se guarda una copia de lo que tienes ahora.':'Esta página todavía no tiene copias de respaldo. Se crean al presionar «Guardar borrador», cada cierto tiempo mientras editas y cuando dos personas editan al mismo tiempo.');
    const lista=add(d,'ol');
+   let autores={};if(alcanceWeb){try{autores=await revisionProyecto('autores')||{}}catch{}}
    for(const v of data||[]){
     const li=add(lista,'li');
     const fecha=new Date(v.creado).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'});
-    add(li,'strong','Copia '+v.numero+' · '+fecha);add(li,'span',v.nota||'Sin nota');
+    add(li,'strong','Copia '+v.numero+' · '+fecha);add(li,'span',(v.nota||'Sin nota')+(alcanceWeb?' · '+(autores[v.creado_por]||'Autoría anterior no disponible'):''));
     const fila=add(li,'div');
     const leer=async()=>{const r=await cloudClient.from('vv_diseno_versiones').select('datos').eq('id',v.id).single();if(r.error)throw r.error;return r.data.datos};
     button(fila,'Ver ↗',async()=>{try{verDatos(await leer(),'Copia '+v.numero+' de «'+pagina.titulo+'» · '+fecha)}catch(e){status.textContent='No se pudo abrir la copia: '+(vvNetworkHint(e)||'intenta de nuevo')}},'soft');
-    button(fila,'Recuperar',async()=>{
+    button(fila,alcanceWeb?'Revertir a esta versión':'Recuperar',async()=>{
+     if(alcanceWeb){
+      try{
+       if(!await vvPreguntarEnPagina('Se crea otro borrador; no cambia lo publicado.','Sí, revertir','¿Revertir a esta versión?'))return;
+       clearTimeout(vvVisualAutosaveTimer);if(saving29&&await saving29===false)return;
+       if(hasRealChanges())throw Error('Guarda primero los cambios pendientes.');
+       await revisionProyecto('revertir',{p_copia:v.id});d.close();await loadCloudPage();status.textContent='Borrador restaurado. No se publicó.';
+      }catch(e){status.textContent='No se pudo revertir: '+(e.message||'vuelve a intentar');d.close()}
+      return;
+     }
      if(!confirm('Se pondrá en el editor la copia '+v.numero+' ('+fecha+'). Lo que tienes ahora se guardará antes como copia de respaldo. ¿Recuperar?'))return;
      try{
       const datos=await leer();clearTimeout(vvVisualAutosaveTimer);

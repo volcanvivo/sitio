@@ -1775,7 +1775,7 @@ async function vvMiEspacio(){
 // En la versión de un solo archivo las direcciones quedan vacías y el editor
 // ya viene incluido más adelante en el mismo script.
 const vvNetworkHint=error=>/failed to fetch|networkerror|load failed/i.test(String(error?.message||''))?'No se pudo conectar con el servidor de acceso. Abre el archivo descargado directamente en Chrome, Edge o Firefox (no en una vista previa) y revisa tu conexión a internet.':(error?.message||'');
-const vvEditorArchivos={js:'editor-702e810f6802.js',css:'editor-b2777a5e623c.css',datos:'editor-datos-048223624125.json'};
+const vvEditorArchivos={js:'editor-ff3c292e599e.js',css:'editor-c20e630f861f.css',datos:'editor-datos-048223624125.json'};
 let vvEditorCargado=false;
 let vvEditorPromesa=null;
 let vvDatosSitioPromesa=null;
@@ -4019,7 +4019,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
  }
  function webApi(p,accion,params={}){
   return client.rpc('vv_web_proyecto',{p_proyecto:p.id,p_accion:accion,...params}).then(({data,error})=>{
-   if(error)throw Error(accion==='guardar'?'El borrador cambió o tu acceso terminó. Copia tus cambios antes de recargar.':'No se pudo verificar el permiso de esta página. Vuelve a intentarlo.');
+   if(error)throw Error(errorPanel(error));
    return data
   })
  }
@@ -4052,7 +4052,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
  }
  async function accionesWeb(p,padre,admin=false){
   const jefe=coordinaProyecto(p.id)
-  if(!jefe&&!asignaciones.some(a=>a.proyecto_id===p.id&&['voluntariado','voluntaria','voluntario'].includes(a.rol)))return
+  if(!jefe&&!asignaciones.some(a=>a.proyecto_id===p.id&&['voluntariado','colaboracion','edicion'].includes(a.rol)))return
   const box=nodo('div','','vv-web27',padre)
   let paginas
   try{paginas=await webApi(p,'listar')}catch(e){if(jefe){nodo('span',e.message,null,box);boton(box,'Reintentar',pintar)}return}
@@ -4060,18 +4060,23 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   if(!paginas.length&&!jefe){box.remove();return}
   if(admin)nodo('h2','Página web de '+p.nombre,null,box)
   if(!paginas.length){
-   boton(box,'+ Crear página web',()=>entrarWeb(p,null),'vv-web27-btn')
+   boton(box,'Editar mi página',()=>entrarWeb(p,null),'vv-web27-btn')
    nodo('span','Empieza con una plantilla. Se guarda como borrador.','vv-tab-gris',box)
   }
   for(const pag of paginas){
    const linea=nodo('div','','vv-web27-row',box)
-   boton(linea,'Editar página web'+(paginas.length>1?' · '+pag.titulo:''),()=>entrarWeb(p,pag),'vv-web27-btn')
-   nodo('span',jefe?'Borrador del proyecto':'Edición de textos · sin publicación','vv-tab-gris',linea)
+   const editar=boton(linea,'Editar mi página'+(paginas.length>1?' · '+pag.titulo:''),()=>entrarWeb(p,pag),'vv-web27-btn')
+   const estadoWeb=nodo('span',jefe?'Borrador del proyecto':'Edición de textos · sin publicación','vv-tab-gris',linea)
+   if(jefe)client.rpc('vv_web_revision_01300',{p_proyecto:p.id,p_pagina:pag.id,p_accion:'estado'}).then(({data,error})=>{
+    if(!linea.isConnected||error||!data)return
+    if(data.pendiente){estadoWeb.textContent='Publicación solicitada';if(auth?.rol==='admin')editar.textContent='Revisar borrador'}
+    else if(data.publicada)estadoWeb.textContent='Versión publicada · edita un borrador aparte'
+   }).catch(()=>{})
    if(!admin||!jefe)continue
-   nodo('h3','Edición por voluntariado',null,box)
+   nodo('h3','Permisos de edición de textos',null,box)
    nodo('p','El permiso se limita a los textos de esta página. No permite publicar, administrar integrantes ni asignar tareas.','vv-tab-gris',box)
-   const lista=miembros.filter(m=>m.proyecto_id===p.id&&['voluntariado','voluntaria','voluntario'].includes(m.rol)&&(!m.vence||m.vence>=vvHoyPanel()))
-   if(!lista.length)nodo('p','No hay voluntariado asignado a este proyecto.','vv-tab-gris',box)
+   const lista=miembros.filter(m=>m.proyecto_id===p.id&&['voluntariado','colaboracion','edicion'].includes(m.rol)&&(!m.vence||m.vence>=vvHoyPanel()))
+   if(!lista.length)nodo('p','No hay personas elegibles en este proyecto.','vv-tab-gris',box)
    for(const m of lista){
     const nombre=personas.get(m.persona_id)||m.persona?.nombre
     if(!nombre)continue
@@ -4079,8 +4084,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
     const tiene=pag.accesos?.includes(m.persona_id)
     boton(row,tiene?'Retirar edición':'Dar edición de textos',async()=>{
      if(!await vvPreguntarEnPagina((tiene?'¿Retirar a ':'¿Conceder a ')+nombre+' la edición de textos de «'+pag.titulo+'» en '+p.nombre+'?',tiene?'Sí, retirar':'Sí, conceder','Edición de textos'))return
-     await webApi(p,tiene?'retirar':'dar',{p_pagina:pag.id,p_persona:m.persona_id})
-     aviso(tiene?'Permiso retirado.':'Edición de textos autorizada.');pintar()
+     try{await webApi(p,tiene?'retirar':'dar',{p_pagina:pag.id,p_persona:m.persona_id});aviso(tiene?'Permiso retirado.':'Edición de textos autorizada.');pintar()}catch(e){nodo('p',e.message,'err28',row).role='alert'}
     },'vv-tab-subvista')
    }
   }
@@ -6310,7 +6314,7 @@ function vvAccesoInicio(){
   opcion(recursos,'responsabilidades','Responsabilidades especiales','Define y asigna funciones del colectivo.',()=>vvAccesoAbrir('Responsabilidades especiales',vvEquipoEspeciales),'Coordinación')
  }
  if(rol==='proyecto'&&vvProyectosCoordinados().length)opcion(recursos,'coordinacion','Mi equipo de proyecto','Organiza a quienes participan en los proyectos que coordinas.',()=>vvAccesoAbrir('Mi equipo de proyecto',vvEquipoAmbito),'Coordinación')
- if(real.permitido){
+ if(real.permitido&&rol!=='proyecto'){
   const titulo=rol==='revisa'?'Revisar páginas del sitio':'Editar páginas del sitio'
   opcion(cuenta,'editor',titulo,rol==='revisa'?'Consulta los borradores del sitio.':'Abre el editor visual para trabajar en los borradores.',()=>vvAccesoAbrir(titulo,()=>editorVisual()),rol==='revisa'?'Revisión':'Edición web')
  }
@@ -6342,7 +6346,12 @@ async function vvAccesoProyecto(id,nombre,slug){
  const rol=real.rol||'sin_acceso',coordina=(window.__vvEditorAuthorized?.coordina||[]).includes(id)||vvAccesoProyectos.some(a=>a.proyecto_id===id&&vvRolEquipo(a.rol)==='coordinacion');
  if(['admin','general','proyecto'].includes(rol)&&(coordina||rol==='admin'))atajo('Tablero de actividades y tareas del equipo','Planea actividades y reparte tareas.',()=>vvTablero('resumen'));
  if(vvAccesoPersona)atajo('Tareas asignadas a mí','Lo que tienes asignado y tus avances.',()=>vvTablero('mio'));
- if(real.permitido&&rol!=='revisa')atajo('Diseñar páginas','Borradores del sitio con el editor visual.',()=>editorVisual());
+ const fichaWeb={id,nombre,slug};
+ if(rol==='admin'||coordina)atajo('Editar mi página','Borrador, vista previa e historial de este proyecto.',()=>editorVisual({proyecto:fichaWeb}));
+ else {
+  const teaser=()=>vvTablero('misproyectos',{proyecto:id,pestana:'avance'});
+  client.rpc('vv_web_proyecto',{p_proyecto:id,p_accion:'listar'}).then(({data,error})=>{if(!error&&atajos.isConnected&&Array.isArray(data)&&data.length)atajo('Editar mi página','Cambios de texto que te autorizó coordinación.',teaser)}).catch(()=>{});
+ }
  add(hacer,'p','Próximamente aquí: logos de organizaciones aliadas, materiales y voluntariado del proyecto.','vv-pro-pronto');
  // Equipo del proyecto.
  const eq=add(root,'section','','vv-pro-equipo');add(eq,'h2','Quiénes hacen '+nombre);

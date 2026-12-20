@@ -650,3 +650,12 @@ body.vv-visual-shell .vv-mas-caja button{width:100%;justify-content:flex-start;t
 body.vv-visual-shell .vv-mas-caja button:hover{background:var(--ev-lavanda)!important;border-color:transparent!important}
 body.vv-visual-shell .vv-mas-caja select{width:100%;border-radius:10px!important;margin:4px 0}
 body.vv-visual-shell .gjs-selected{outline-color:#534ab7!important}
+
+/* El editor de una página de proyecto no abre controles del sitio completo. */
+.vv-visual-proyecto [hidden]{display:none!important}
+.vv-visual-proyecto .vv-visual-toolbar,.vv-visual-proyecto .vv-page-manager{flex-wrap:wrap}
+.vv-proyecto-vista{border:1px solid #e7dccb;border-radius:18px;background:#fffaf1;color:#16283a;width:min(96vw,1000px);padding:1rem;box-sizing:border-box}
+.vv-proyecto-vista>h2{font-size:1.2rem;margin:0 0 .5rem}
+.vv-proyecto-vista>div{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:.75rem}
+.vv-proyecto-vista iframe{width:100%;min-height:65vh;border:1px solid #e7dccb;display:block;margin:auto;background:white}
+@media(max-width:620px){.vv-visual-proyecto .vv-visual-toolbar button,.vv-visual-proyecto .vv-page-manager button,.vv-proyecto-vista button{min-height:44px}.vv-visual-proyecto .vv-visual-note{font-size:1rem}}

@@ -1564,3 +1564,12 @@ dialog.vv-ap-dialogo{
 .vv-ap-dialogo :focus-visible,.vv-ap-controles :focus-visible{outline:3px solid #49378f;outline-offset:2px}
 .vv-ap-estado:empty{display:none}
 @media(max-width:460px){.vv-ap-campos{grid-template-columns:minmax(0,1fr)}}
+
+.vv-foro02100 { max-inline-size: 74rem; min-inline-size: 0 }
+.vv-notas-zona > .vv-foro02100 { grid-column: 1 / -1 }
+.vv-foro02100 .vv-tab-caja { margin-block: .6rem }
+.vv-foro02100 button,.vv-foro02100 select { min-block-size: 44px }
+.vv-foro-texto { white-space: pre-wrap; overflow-wrap: anywhere }
+.vv-foro-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(16rem,100%),1fr)); gap: .6rem }
+.vv-foro-hijos { border-inline-start: 2px solid #e7dccb; padding-inline-start: .6rem }
+@media (max-width: 480px) {.vv-foro-hijos { padding-inline-start: .3rem }}

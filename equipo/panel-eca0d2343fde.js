@@ -3089,6 +3089,162 @@ async function vvForos02100(host,{client,proyecto,origen,estado,guardarVista=()=
  }
  await cargar()
 }
+// Sala y minuta reservadas por invitación. No se inicia ninguna llamada de red a proveedores.
+const vvEsReunion02200=x=>x?.tipo==='reunion'||/(^|[^\p{L}])reuni[oó]n($|[^\p{L}])/iu.test(x?.titulo||'')
+const vvReunionUrl02200=s=>typeof s==='string'&&s.length<=450&&/^https:\/\/(meet\.jit\.si\/[A-Za-z0-9_-]{6,100}|meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}|([a-z0-9-]+\.)*zoom\.us\/j\/[0-9]{9,12}(\?pwd=[A-Za-z0-9._~%-]{1,160})?)$/.test(s)
+const vvNotaGranolaUrl02200=s=>typeof s==='string'&&s.length<=480&&/^https:\/\/(notes|app)[.]granola[.]ai\/[A-Za-z0-9/_?.=&%#~+-]{1,448}$/.test(s)
+async function vvReunionMontar02200(padre,{client,actividad,coordina=false}){
+ if(!vvEsReunion02200(actividad)||!actividad.id)return
+ const rpc=async(op,d={})=>{
+  const r=await client.rpc('vv_reunion_02200',{op,d:{actividad:actividad.id,...d}})
+  if(r.error)throw r.error
+  return r.data
+ }
+ const n=(padre,tag,t='',cl='')=>{const x=document.createElement(tag);x.textContent=t;if(cl)x.className=cl;padre.append(x);return x}
+ const b=(padre,t,f)=>{const x=n(padre,'button',t,'vv-tab-subvista');x.type='button';x.onclick=f;return x}
+ const caja=n(padre,'section','','vv-reunion22');caja.hidden=true
+ let datos=null
+ function pintar(){
+  if(!caja.isConnected)return
+  caja.replaceChildren()
+  if(!datos){caja.remove();return}
+  caja.hidden=false
+  n(caja,'h3','Videollamada y minuta de esta reunión')
+  const horario=datos.fecha&&datos.hora&&!datos.horario_desactualizado?datos.fecha+' · '+datos.hora+' (centro de México)':'Hora de reunión sin confirmar.'
+  n(caja,'p',horario)
+  if(datos.solicitante&&datos.enlace)n(caja,'p','Solicitó el enlace: '+datos.solicitante)
+  if(datos.cancelada)n(caja,'p','Esta reunión se canceló. No se muestra el enlace.')
+  else if(datos.horario_desactualizado)n(caja,'p','La fecha cambió. Confirma el horario antes de compartir el enlace.')
+  else if(vvReunionUrl02200(datos.enlace)){
+   const a=n(caja,'a','Abrir videollamada','vv-tab-cal-link');a.href=datos.enlace;a.target='_blank';a.rel='noopener noreferrer';a.referrerPolicy='no-referrer'
+  }else n(caja,'p','Todavía no hay enlace de videollamada.')
+  const material=['agenda','acuerdos','tareas'],labels={agenda:'Orden del día',acuerdos:'Acuerdos',tareas:'Tareas acordadas'}
+  if(material.some(k=>datos[k])||vvNotaGranolaUrl02200(datos.nota_granola)){
+   const min=n(caja,'details');n(min,'summary','Ver minuta de esta reunión')
+   for(const k of material)if(datos[k]){n(min,'h4',labels[k]);n(min,'p',datos[k],'vv-reunion22-texto')}
+   if(vvNotaGranolaUrl02200(datos.nota_granola)){const a=n(min,'a','Abrir nota de Granola','vv-tab-cal-link');a.href=datos.nota_granola;a.target='_blank';a.rel='noopener noreferrer';a.referrerPolicy='no-referrer'}
+  }
+  if(!datos.gestiona)return
+  if(!datos.fecha||datos.cancelada){n(caja,'p','Para preparar un enlace, primero confirma la fecha de una reunión activa.');return}
+  const abre=b(caja,datos.version?'Editar enlace y minuta':'Pedir enlace reunión',()=>{abre.hidden=true;editor.hidden=false;hora.focus()})
+  const editor=n(caja,'form','','vv-reunion22-form');editor.hidden=true
+  n(editor,'p','Esto solo guarda un enlace en el panel para las personas que marques. No crea reuniones, cuentas ni invitaciones externas.')
+  const etiqueta=(t,tipo,v='')=>{const l=n(editor,'label',t,'vv-reunion22-campo');const x=n(l,tipo==='textarea'?'textarea':'input');if(tipo!=='textarea')x.type=tipo;x.value=v||'';return x}
+  const hora=etiqueta('Hora confirmada (centro de México)','time',datos.horario_desactualizado?'':datos.hora)
+  const enlace=etiqueta('Enlace HTTPS de Jitsi Meet, Google Meet o Zoom','url',datos.enlace);enlace.maxLength=450
+  b(editor,'Generar enlace Jitsi',()=>{
+   if(!globalThis.crypto?.randomUUID){msg.textContent='No se pudo generar aquí. Pega un enlace aprobado.';return}
+   enlace.value='https://meet.jit.si/VolcanVivo-'+crypto.randomUUID().replaceAll('-','');alerta('Enlace preparado, todavía no guardado.',false)
+  })
+  n(editor,'p','Jitsi público puede pedir autenticación al anfitrión o no estar disponible. También puedes pegar tu propio enlace de los servicios indicados.')
+  const participantes=n(editor,'fieldset');n(participantes,'legend','Verán el enlace y la minuta en el panel')
+  const opciones=Array.isArray(datos.opciones)?datos.opciones:[],marcados=new Set(datos.invitados||[]),controles=[]
+  if(!opciones.length)n(participantes,'p','No hay integrantes vigentes para invitar.')
+  for(const p of opciones){const l=n(participantes,'label','','vv-reunion22-check');const c=n(l,'input');c.type='checkbox';c.value=p.id;c.checked=marcados.has(p.id);n(l,'span',p.nombre);controles.push(c)}
+  if(datos.privada)n(editor,'p','Reunión privada: el voluntariado no puede ser invitado.')
+  const minuta={}
+  for(const k of material){minuta[k]=etiqueta(labels[k],'textarea',datos[k]);minuta[k].maxLength=6000;minuta[k].rows=k==='agenda'?3:2}
+  const notaGranola=etiqueta('Enlace de la nota de Granola (opcional)','url',datos.nota_granola);notaGranola.maxLength=480
+  n(editor,'p','Pega manualmente el enlace de la nota. El panel no vincula notas automáticamente ni cambia sus permisos en Granola.')
+  n(editor,'p','Anota solo acuerdos reales. Si no se nombraron responsables o plazos, déjalos sin indicar. No se crean tareas automáticamente.')
+  const msg=n(editor,'p','','vv-reunion22-error');msg.role='alert'
+  const alerta=(texto,error=true)=>{msg.role=error?'alert':'status';msg.classList.toggle('vv-reunion22-error',error);msg.textContent=texto}
+  const acciones=n(editor,'div','','vv-tab-acciones')
+  const cancelar=b(acciones,'Cerrar edición',()=>{pintar()})
+  const guardar=n(acciones,'button','Guardar enlace y minuta','vv-tab-primario');guardar.type='submit'
+  editor.noValidate=true
+  editor.onsubmit=async e=>{
+   e.preventDefault();if(guardar.disabled)return
+   if(!hora.value){alerta('Indica la hora real de la reunión.');hora.focus();return}
+   const url=enlace.value.trim()
+   if(url&&!vvReunionUrl02200(url)){alerta('Revisa el enlace HTTPS de Jitsi Meet, Google Meet o Zoom.');enlace.focus();return}
+   const nota=notaGranola.value.trim()
+   if(nota&&!vvNotaGranolaUrl02200(nota)){alerta('Pega el enlace HTTPS de la nota de Granola.');notaGranola.focus();return}
+   guardar.disabled=cancelar.disabled=true;alerta('Guardando…',false)
+   try{
+    const resp=await rpc('guardar',{fecha:datos.fecha,hora:hora.value,enlace:url,version:datos.version,invitados:controles.filter(c=>c.checked).map(c=>c.value),agenda:minuta.agenda.value,acuerdos:minuta.acuerdos.value,tareas:minuta.tareas.value,nota_granola:nota})
+    if(!resp||resp.version<=datos.version)throw Error('No se confirmó el guardado. Vuelve a abrir la reunión antes de reintentar.')
+    datos=resp;pintar()
+    const ok=n(caja,'p','Enlace y minuta guardados en esta reunión.');ok.role='status'
+   }catch(err){alerta(err?.message||'No se pudo guardar.')}
+   finally{guardar.disabled=cancelar.disabled=false}
+  }
+ }
+ try{datos=await rpc('leer');pintar()}
+ catch(err){
+  if(!caja.isConnected)return
+  if(!coordina&&['PGRST202','42883','42501'].includes(err?.code)){caja.remove();return}
+  caja.hidden=false
+  const x=n(caja,'p',['PGRST202','42883'].includes(err?.code)?'Videollamada y minuta reservada requieren la actualización pendiente 02200.':'No se pudo consultar la reunión. '+(err?.message||''),'vv-reunion22-error');x.role='alert'
+ }
+}
+
+// Apuntarse no confirma el estado de la app ni crea notas en el panel.
+const vvAbrirGranola02200='granola://new-document?creation_source=volcanvivo-panel'
+async function vvGranolaMontar02200(padre,{client,actividad}){
+ if(!vvEsReunion02200(actividad)||!actividad.id)return
+ const n=(p,t,s='',c='')=>{const e=document.createElement(t);e.textContent=s;if(c)e.className=c;p.append(e);return e}
+ const b=(p,s,f)=>{const e=n(p,'button',s,'vv-tab-subvista');e.type='button';e.onclick=f;return e}
+ const link=(p,s,url,externo=false)=>{const e=n(p,'a',s,'vv-tab-cal-link');e.href=url;if(externo){e.target='_blank';e.rel='noopener noreferrer';e.referrerPolicy='no-referrer'}return e}
+ const caja=n(padre,'section','','vv-reunion22 vv-granola22')
+ caja.setAttribute('aria-label','Apunte para Granola')
+ n(caja,'h3','Apunte para Granola')
+ const contenido=n(caja,'div'),aviso=n(caja,'p','Consultando apunte…','vv-reunion22-error')
+ aviso.role='status'
+ let datos=null,enCurso=false
+ function mensaje(s,err=false){aviso.role=err?'alert':'status';aviso.textContent=s||''}
+ function pintar(){
+  if(!caja.isConnected)return
+  contenido.replaceChildren()
+  if(!datos){caja.remove();return}
+  if(datos.bloqueado){n(contenido,'p',datos.mensaje);return}
+  n(contenido,'p','Avisa a las personas antes de transcribir. El panel no puede verificar si Granola está transcribiendo ni crea una nota.')
+  const acciones=n(contenido,'div','','vv-tab-acciones')
+  if(datos.apunte){
+   const estado=datos.estado==='confirmado'?'Confirmó que está transcribiendo':'Se apuntó'
+   n(contenido,'p',estado+' · '+(datos.nombre||'Integrante del proyecto')).role='status'
+   if(datos.mio){
+    if(datos.estado==='apuntado'){
+     link(acciones,'Abrir Granola',vvAbrirGranola02200)
+     link(acciones,'Si no abre, abre Granola y crea una nota nueva', 'https://app.granola.ai',true)
+     if(datos.puede_confirmar)b(acciones,'Confirmar que está transcribiendo',()=>operar('confirmar'))
+     b(acciones,'Cancelar apunte',()=>operar('cancelar'))
+    }else b(acciones,'Terminar confirmación',()=>operar('terminar'))
+   }else if(datos.puede_liberar){
+    const abrir=b(acciones,'Liberar apunte',()=>{
+     abrir.hidden=true;conf.hidden=false;no.focus()
+    })
+    const conf=n(contenido,'div','','vv-granola22-confirmar');conf.hidden=true
+    n(conf,'p','Comprueba primero que la persona no está usando Granola para esta reunión. Quedará registrado quién liberó el apunte.')
+    const no=b(conf,'Conservar apunte',()=>{conf.hidden=true;abrir.hidden=false;abrir.focus()})
+    b(conf,'Sí, liberar apunte',()=>operar('liberar'))
+   }
+  }else if(datos.puede_apuntarse)b(acciones,'Grabar con Granola',()=>operar('apuntarse'))
+  else n(contenido,'p','Esta cuenta no puede apuntarse para transcribir esta reunión.')
+  b(acciones,'Actualizar apunte',()=>operar('leer'))
+ }
+ async function operar(op){
+  if(enCurso||!caja.isConnected)return
+  enCurso=true
+  const botones=[...contenido.querySelectorAll('button')];botones.forEach(x=>x.disabled=true)
+  try{
+   const r=await client.rpc('vv_granola_02200',{op,reunion:actividad.id,apunte:datos?.apunte||null,confirma_liberacion:op==='liberar'})
+   if(r.error)throw r.error
+   if(!caja.isConnected)return
+   datos=r.data;pintar()
+   if(datos?.mensaje&&!datos.bloqueado)mensaje(datos.mensaje,true)
+   else if(op==='apuntarse'&&datos?.mio&&datos.estado==='apuntado'){
+    mensaje('Se guardó el apunte. Si Granola no abre, usa el enlace manual.')
+    // Solo se intenta abrir tras la confirmación del servidor; la salida manual queda visible.
+    window.location.assign(vvAbrirGranola02200)
+   }else mensaje({cancelar:'Apunte cancelado.',terminar:'Confirmación terminada.',liberar:'Apunte liberado y registrado.'}[op]||'')
+  }catch(err){
+   mensaje(['PGRST202','42883'].includes(err?.code)?'El apunte de Granola requiere la actualización pendiente 02200.':err?.message||'No se pudo consultar o guardar el apunte.',true)
+   if(op==='leer'&&!contenido.querySelector('button'))b(contenido,'Actualizar apunte',()=>operar('leer'))
+  }finally{enCurso=false;botones.forEach(x=>x.disabled=false)}
+ }
+ await operar('leer')
+}
 // Tablero de actividades y tareas del colectivo, a pantalla completa.
 // Vistas: Resumen, Semana, Mes, Tablero (por estado), Lista y Gantt. Usa vv_actividades_proyecto, vv_tareas_proyecto
 // y vv_avances_tarea con los permisos de Supabase: cada persona ve los proyectos y tareas que le corresponden.
@@ -3678,48 +3834,14 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
    estado.notaTipo=datos.tipo;d.close();aviso('Nota guardada · '+datos.titulo);pintar();
   };
  }
- async function reunionGranola(padre,x){
-  const esReunion=x.tipo==='reunion'||/reuni[oó]n/i.test(x.titulo||'');
-  if(!esReunion)return;
-  const caja=nodo('section','','vv-nota-acuerdos',padre);
-  nodo('h3','Orden del día y grabación',null,caja);
-  const proyecto=proyectos.find(p=>p.id===x.proyecto_id);
-  const [notaR,grabR]=await Promise.all([
-   client.from('vv_notas_proyecto').select('id,titulo').eq('proyecto_id',x.proyecto_id).eq('tipo','orden_dia').eq('fijada',true).eq('archivada',false).maybeSingle(),
-   client.from('vv_grabaciones_reunion').select('id,persona_id,estado,inicio,fin,granola_enlace').eq('actividad_id',x.id).order('inicio',{ascending:false})
-  ]);
-  if(notaR.error||grabR.error){
-   nodo('p','Falta aplicar en Supabase la migración de Notas y minutas para enlazar el orden del día y marcar quién graba.','vv-tab-gris',caja);
-   return;
-  }
-  if(notaR.data)boton(caja,'Abrir orden del día · '+notaR.data.titulo,()=>{
+ async function reunionOrdenDelDia(padre,x){
+  if(!vvEsReunion02200(x))return;
+  const r=await client.from('vv_notas_proyecto').select('id,titulo').eq('proyecto_id',x.proyecto_id).eq('tipo','orden_dia').eq('fijada',true).eq('archivada',false).maybeSingle();
+  if(!padre.isConnected||r.error||!r.data)return;
+  boton(padre,'Abrir orden del día · '+r.data.titulo,()=>{
    estado.vista='misproyectos';estado.proyectoAbierto=x.proyecto_id;estado.pestanaProyecto='notas';estado.notaTipo='orden_dia';
    padre.closest('dialog')?.close();pintar();
   },'vv-tab-subvista');
-  else nodo('p','Este proyecto todavía no tiene hoja de orden del día fijada. Créala en Notas y minutas.','vv-tab-gris',caja);
-  const activas=(grabR.data||[]).filter(g=>['grabando','respaldo'].includes(g.estado));
-  for(const g of activas)nodo('p','Ya está grabando '+(personas.get(g.persona_id)||'una persona del equipo')+(g.estado==='respaldo'?' como respaldo':'')+' desde las '+new Date(g.inicio).toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'})+'.','vv-tab-gris',caja);
-  nodo('p','Avisa a las personas participantes que la sesión se transcribe antes de grabar. El panel no graba, Granola se abre en tu dispositivo.','vv-tab-gris',caja);
-  const mia=persona&&activas.find(g=>g.persona_id===persona.id);
-  const acc=nodo('div','','vv-tab-acciones',caja);
-  if(mia){
-   boton(acc,'Terminé de grabar',async()=>{
-    const u=await client.from('vv_grabaciones_reunion').update({estado:'terminada'}).eq('id',mia.id).select('id').single();
-    if(u.error){aviso('No se pudo marcar el fin. '+(u.error.message||''));return}
-    aviso('Grabación marcada como terminada. La minuta se emparejará en la revisión de Granola.');padre.closest('dialog')?.close();pintar();
-   },'vv-tab-primario');
-  }else if(persona){
-   const texto=activas.length?'Grabar respaldo con Granola':'Grabar con Granola';
-   boton(acc,texto,async()=>{
-    if(!await vvPreguntarEnPagina('¿Quieres grabar la sesión con Granola en este dispositivo? Avisa antes a las personas participantes que se transcribe.','Sí, abrir Granola','Grabar reunión'))return;
-    const u=await client.from('vv_grabaciones_reunion').insert({actividad_id:x.id,proyecto_id:x.proyecto_id,persona_id:persona.id,estado:activas.length?'respaldo':'grabando'}).select('id').single();
-    if(u.error){aviso('No se pudo marcar quién graba. '+(u.error.message||''));return}
-    aviso('Marcado en el panel. Abriendo Granola, confirma ahí que sí empezó a grabar.');
-    location.href='granola://new-document?creation_source=volcanvivo-panel';
-   },'vv-tab-primario');
-   const alt=nodo('a','Si no abre, abre Granola y crea una nota nueva','vv-tab-cal-link',acc);
-   alt.href='https://app.granola.ai';alt.target='_blank';alt.rel='noopener noreferrer';
-  }else nodo('p','Entra con tu cuenta personal para marcar que tú grabas. La cuenta general solo consulta.','vv-tab-gris',caja);
  }
 
 
@@ -6007,7 +6129,8 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
    nodo('p',(i?vvTabCorta(i):'Sin fecha')+(f&&f>i?' a '+vvTabCorta(f):'')+(x.ubicacion?' · '+x.ubicacion:'')+' · '+vvTabEstadosActividad[x.estado],'vv-tab-gris',d);
    if(x.responsable_id)nodo('p','Responsable · '+(personas.get(x.responsable_id)||'Integrante'),null,d)
    if(x.descripcion)nodo('p',x.descripcion,null,d);
-   cuidadosDe(d,x);calendarioDe(d,x,'actividad');reunionGranola(d,x);if(vvAyudaEvento(x))void vvAyudaProtocolos(d,x.proyecto_id,true);
+   cuidadosDe(d,x);calendarioDe(d,x,'actividad');void reunionOrdenDelDia(d,x);void vvGranolaMontar02200(d,{client,actividad:x});if(vvAyudaEvento(x))void vvAyudaProtocolos(d,x.proyecto_id,true);
+   if(vvEsReunion02200(x))void vvReunionMontar02200(d,{client,actividad:x,coordina:!!persona&&asignaciones.some(a=>a.proyecto_id===x.proyecto_id&&a.rol==='coordinacion')});
    const ts=tareas.filter(t=>t.actividad_id===x.id);
    if(ts.length){nodo('h3','Tareas de esta actividad',null,d);for(const t of ts){const b=nodo('button',(t.estado==='completada'?'✓ ':'○ ')+tituloInterno(t)+' · '+(nombres33(t)||'sin asignar'),'vv-tab-item',d);b.type='button';b.onclick=()=>{d.close();detalle(t,'tarea')}}}
    if(gest){const acc=nodo('div','','vv-tab-acciones',d);boton(acc,'✎ Editar',()=>{d.close();formularioActividad(x)});boton(acc,'＋ Tarea para esta actividad',()=>{d.close();formularioTarea({proyecto_id:x.proyecto_id,actividad_id:x.id})});

@@ -1339,6 +1339,22 @@ dialog .vv-ayuda-sombra{pointer-events:none}
 .vv-soporte-telefono{display:inline-flex;align-items:center;margin:.3rem 0;background:var(--vv-ap-boton,#62448c);color:white!important;border-radius:.55rem;padding:0 .65rem}
 .vv-soporte-config:not([hidden])>details,.vv-soporte-config:not([hidden])>section{margin-top:.55rem}
 
+.vv-reunion22{max-width:100%;padding:.9rem;margin:.75rem 0;border:1px solid #d7cdf3;background:#fffaf1;border-radius:14px;min-width:0;overflow-wrap:anywhere;color:#16283a}
+.vv-reunion22 h3,.vv-reunion22 h4,.vv-reunion22 p{margin:.35rem 0}
+.vv-reunion22 :where(summary,button,input[type=checkbox]){cursor:pointer}
+.vv-reunion22 :where(button,a,summary){min-height:44px}
+.vv-reunion22-form{display:grid;gap:.45rem;margin:.6rem 0}
+.vv-reunion22-form[hidden]{display:none}
+.vv-reunion22-form fieldset{margin:.35rem 0;min-width:0;max-height:200px;overflow:auto;border:1px solid #8b8990;border-radius:8px}
+.vv-reunion22-campo,.vv-reunion22-check{display:flex;gap:.35rem;min-width:0}
+.vv-reunion22-campo{flex-direction:column}
+.vv-reunion22-check{min-height:44px;align-items:center}
+.vv-reunion22-campo :is(input,textarea){padding:.5rem;min-height:42px;box-sizing:border-box;max-width:100%;width:100%;font:inherit;border:1px solid #737680;border-radius:8px;background:white;color:#16283a}
+.vv-reunion22-error{color:#8e271e;font-weight:650}
+.vv-reunion22-error:empty{display:none}
+.vv-reunion22-texto{white-space:pre-wrap}
+.vv-reunion22 :focus-visible{outline:3px solid #49378f;outline-offset:2px}
+
 .vv-energia-datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(9rem,100%),1fr));gap:.65rem;margin:.75rem 0}.vv-energia-datos>div{border-radius:1rem;background:#f5f1e9;color:#16283a;padding:.65rem .8rem;display:grid;gap:.1rem;min-width:0}.vv-energia-datos strong{font-size:1.25rem}.vv-energia-datos span{font-size:.9rem}.vv-energia-aviso:empty{display:none}.vv-energia-aviso[role=alert]{color:#832840}.vv-energia-compartir{margin-top:.85rem}.vv-energia-compartir summary{cursor:pointer;min-height:2.75rem;padding-top:.55rem}.vv-energia-compartir button,.vv-energia-compartir select{min-height:2.75rem;margin:.15rem .25rem .15rem 0;max-width:100%}.vv-energia-equipo{margin-top:1rem}
 
 /* Solo Inicio del panel; los colores de cada proyecto usan la paleta guardada. */

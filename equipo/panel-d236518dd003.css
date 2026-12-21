@@ -1573,3 +1573,19 @@ dialog.vv-ap-dialogo{
 .vv-foro-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(16rem,100%),1fr)); gap: .6rem }
 .vv-foro-hijos { border-inline-start: 2px solid #e7dccb; padding-inline-start: .6rem }
 @media (max-width: 480px) {.vv-foro-hijos { padding-inline-start: .3rem }}
+
+/* Legibilidad sobre superficies claras: conserva la paleta base del panel. */
+body.vv-acceso .bar :is(h1,small),
+body.vv-acceso :is(.vv-acceso-titulo,.vv-acceso-opcion strong,.vv-acceso-equipo h3),
+body.vv-acceso #vv-tablero .vv-enfoque-dialogo :is(.vv-enfoque-etiqueta,.vv-enfoque-ayuda,.vv-enfoque-pasos,.vv-enfoque-ahora) {color:#2b2552}
+
+.vv-ayuda-oferta:has(+ .vv-acceso-diarios) + .vv-acceso-diarios {display:none}
+.vv-mio-grupo {margin-block:.55rem;border:1px solid #d7cdf3;border-radius:12px;padding:.4rem .65rem}
+.vv-mio-grupo > summary {padding:.65rem .25rem;cursor:pointer;font-weight:700;min-block-size:44px;box-sizing:border-box}
+.vv-mio-grupo .vv-tab-item {height:auto;min-height:48px;max-width:100%;width:100%;white-space:normal}
+.vv-mio-grupo .vv-tab-item :is(span,strong,small) {min-width:0;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.vv-tab .vv-notas-zona {grid-template-columns:minmax(0,1fr)}
+.vv-inv-disponibles {display:flex!important;grid-auto-flow:column;align-items:center;gap:.5rem;justify-content:start;min-height:44px}
+.vv-inv-disponibles input[type=checkbox] {width:1.2rem;min-height:1.2rem;accent-color:#49378f}
+.vv-urgente-ficha {margin-block:.85rem;padding:.6rem .8rem;border:1px solid #d7cdf3;border-radius:.65rem;background:var(--vv-crema);color:var(--vv-tinta)}
+.vv-urgente-ficha .vv-soporte-telefono {display:inline-flex;max-width:100%;text-wrap:wrap;box-sizing:border-box}

@@ -1510,6 +1510,152 @@ body.vv-tab-abierto #vv-inicio-nav-global017{display:none}
 .vv-inicio-nav017 .vv-inicio-rutas017 button[data-vista]>span{font:600 14px/1.25 Inter,system-ui,sans-serif}
 .vv-resumen-proyecto .vv-resumen-enlace+.vv-resumen-enlace{margin-inline-start:.75rem}
 
+/* Un solo menú izquierdo: logo arriba, vistas del tablero dentro de la misma barra y Ayuda al final. */
+.vv-inicio-marca017{display:flex;align-items:center;gap:10px;margin:.15rem .35rem .75rem;color:#fff;cursor:pointer;border-radius:8px}
+.vv-inicio-marca017 img{height:42px;width:auto}
+.vv-inicio-marca017 strong{font:700 19px/1.1 Fraunces,Georgia,serif}
+.vv-inicio-marca017:focus-visible{outline:3px solid #fff;outline-offset:2px}
+body.vv-inicio-con-nav017:not(.vv-tab-abierto) #vv-inicio-nav-global017{display:flex;flex-direction:column}
+body.vv-inicio-con-nav017:not(.vv-tab-abierto)>header .vv-logo{visibility:hidden}
+.vv-inicio-vistas017{display:grid;gap:4px;margin-block:.35rem;padding-block:.35rem;border-block:1px solid rgba(255,255,255,.18)}
+.vv-inicio-vistas017[hidden]{display:none}
+.vv-inicio-nav017 .vv-inicio-vista017{display:flex;align-items:center;gap:.4rem;width:100%;box-sizing:border-box;min-height:44px;padding:.4rem .65rem;border:1px solid transparent;border-radius:8px;font:600 14px/1.25 Inter,system-ui,sans-serif;color:#fff;background:transparent}
+.vv-inicio-nav017 .vv-inicio-vista017:hover{border-color:#f6d1b7;background:rgba(255,255,255,.08)}
+.vv-inicio-nav017 .vv-inicio-vista017 .vv-tab-contador{margin-inline-start:auto}
+.vv-inicio-nav017 .vv-inicio-rutas017 button .vv-icono-panel{margin:0}
+/* Marcado activo: mamey de la cima del volcán del logo, con tinta oscura (contraste 4.7:1). */
+.vv-inicio-nav017 button[aria-current=page],.vv-tab .vv-inicio-nav017 .vv-inicio-vista017[aria-current]{color:#120f26;background:#ce7581;border-color:transparent;border-inline-start:0}
+.vv-inicio-nav017 :is(button,[role=link]):focus-visible,.vv-tab .vv-tab-lateral .vv-inicio-nav017 :focus-visible{outline:3px solid #fff;outline-offset:2px}
+.vv-inicio-nav017 button[aria-current]:focus-visible{box-shadow:0 0 0 5px #2f2a5c}
+.vv-inicio-nav017 .vv-inicio-ayuda017{margin-top:.35rem}
+.vv-tab .vv-tab-lateral>.vv-inicio-nav017{background:transparent;padding:0}
+
+/* Botones de solo símbolo: Contraer o expandir, Apariencia, Contraseña, Configuración y Salir. */
+.vv-solo-icono017{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-width:44px;min-height:44px;box-sizing:border-box}
+.vv-solo-icono017 .vv-icono-panel{margin:0!important}
+:is(.vv-solo-icono017,.vv-inicio-nav017 .vv-inicio-rutas017 button) .vv-etq017{white-space:normal}
+.vv-solo-icono017 .vv-etq017,.vv-oculto017{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body[data-vv-ap-etiquetas=si] .vv-solo-icono017 .vv-etq017{position:static;width:auto;height:auto;overflow:visible;clip-path:none}
+.vv-solo-icono017:not(.vv-inicio-menu017):not(.vv-inicio-contraer017){padding:.45rem}
+body[data-vv-ap-etiquetas=si] .vv-solo-icono017{padding-inline:.75rem}
+.vv-inicio-nav017 .vv-inicio-contraer017{align-self:flex-start;justify-content:flex-start;padding-inline:calc(.65rem + 1px)}
+.vv-inicio-nav017 .vv-inicio-contraer017,.vv-inicio-nav017 .vv-inicio-menu017{width:44px;height:44px;margin:0 0 .45rem;border:1px solid rgba(255,255,255,.35);border-radius:10px;color:#f4efff;background:transparent}
+body[data-vv-ap-etiquetas=si] .vv-inicio-nav017 :is(.vv-inicio-contraer017,.vv-inicio-menu017){width:auto;padding-inline:.65rem;justify-content:flex-start}
+#vv-tablero .vv-tab-pie{display:flex;gap:6px;flex-wrap:wrap}
+#vv-tablero .vv-tab-pie .vv-solo-icono017{border-radius:10px}
+.vv-corta017{display:none}
+
+/* Globito accesible, compartido por todos los botones de solo símbolo y por el menú compacto. */
+.vv-globo017{position:fixed;z-index:4000;max-width:16rem;padding:.35rem .6rem;border-radius:8px;background:#120f26;color:#fff;font:600 13px/1.3 Inter,system-ui,sans-serif;box-shadow:0 4px 14px rgba(18,15,38,.3);pointer-events:none}
+.vv-globo017[hidden]{display:none}
+
+/* Menú compacto: solo símbolos centrados en el mismo eje, con etiqueta corta solo en los ambiguos.
+   Aplica con el menú contraído en pantalla amplia y siempre en celular, salvo que Apariencia pida texto. */
+@media(min-width:901px){
+ html.vv-menu-contraido017 #vv-tablero{grid-template-columns:76px minmax(0,1fr)}
+ html.vv-menu-contraido017 #vv-tablero .vv-tab-lateral{padding-inline:10px;align-items:stretch}
+ html.vv-menu-contraido017 #vv-tablero :is(.vv-tab-marca strong,.vv-tab-hola,.vv-tab-sub,.vv-tab-filtros,.vv-tab-mio,.vv-tab-colabora){display:none}
+ html.vv-menu-contraido017 #vv-tablero .vv-tab-marca{justify-content:center}
+ html.vv-menu-contraido017 #vv-tablero .vv-tab-marca img{height:38px}
+ html.vv-menu-contraido017 #vv-tablero .vv-tab-pie{flex-direction:column;align-items:center}
+ html.vv-menu-contraido017 #vv-tablero .vv-inicio-contraer017{margin-inline:auto;align-self:center;justify-content:center;padding-inline:0}
+ html.vv-menu-contraido017 body:not([data-vv-ap-etiquetas=si]) #vv-tablero .vv-inicio-nav017 .vv-inicio-rutas017{justify-items:center}
+ html.vv-menu-contraido017 body:not([data-vv-ap-etiquetas=si]) #vv-tablero .vv-inicio-nav017 .vv-inicio-rutas017 button{flex-direction:column;justify-content:center;align-items:center;gap:2px;width:52px;min-height:44px;padding:6px 0;margin-inline:auto;border-radius:12px;position:relative}
+ html.vv-menu-contraido017 body:not([data-vv-ap-etiquetas=si]) #vv-tablero .vv-inicio-nav017 .vv-inicio-rutas017 button>.vv-etq017{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ html.vv-menu-contraido017 body:not([data-vv-ap-etiquetas=si]) #vv-tablero .vv-inicio-nav017 .vv-corta017{display:block;font:600 10px/1.1 Inter,system-ui,sans-serif;text-align:center;max-width:52px;overflow-wrap:anywhere}
+ html.vv-menu-contraido017 body:not([data-vv-ap-etiquetas=si]) #vv-tablero .vv-inicio-nav017 .vv-tab-contador{position:absolute;top:2px;right:2px;margin:0;font-size:11px}
+ html.vv-menu-contraido017 body[data-vv-ap-etiquetas=si] #vv-tablero{grid-template-columns:200px minmax(0,1fr)}
+ html body #vv-tablero .vv-tab-lateral .vv-inicio-nav017 .vv-inicio-rutas017 .vv-inicio-ayuda017.vv-inicio-ayuda017{position:sticky;bottom:-22px;z-index:3;background:var(--lat-fondo,#2f2a5c);box-shadow:0 -10px 12px -6px var(--lat-fondo,#2f2a5c),0 14px 0 8px var(--lat-fondo,#2f2a5c)}
+}
+@media(min-width:831px){
+ html.vv-menu-contraido017 body.vv-inicio-con-nav017:not(.vv-tab-abierto){padding-inline-start:4.75rem}
+ html.vv-menu-contraido017 #vv-inicio-nav-global017{width:4.75rem;padding-inline:.6rem}
+ html.vv-menu-contraido017 #vv-inicio-nav-global017 :is(.vv-inicio-marca017,.vv-inicio-contraer017){justify-content:center;margin-inline:auto;align-self:center;padding-inline:0}
+ html.vv-menu-contraido017 #vv-inicio-nav-global017 .vv-inicio-marca017 strong{display:none}
+ html.vv-menu-contraido017 #vv-inicio-nav-global017 .vv-inicio-marca017 img{height:36px}
+ html.vv-menu-contraido017 body:not([data-vv-ap-etiquetas=si]) #vv-inicio-nav-global017 .vv-inicio-rutas017{justify-items:center}
+ html.vv-menu-contraido017 body:not([data-vv-ap-etiquetas=si]) #vv-inicio-nav-global017 .vv-inicio-rutas017 button{flex-direction:column;justify-content:center;align-items:center;gap:2px;width:52px;min-height:44px;padding:6px 0;margin-inline:auto;border-radius:12px}
+ html.vv-menu-contraido017 body:not([data-vv-ap-etiquetas=si]) #vv-inicio-nav-global017 .vv-inicio-rutas017 button>.vv-etq017{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ html.vv-menu-contraido017 body:not([data-vv-ap-etiquetas=si]) #vv-inicio-nav-global017 .vv-corta017{display:block;font:600 10px/1.1 Inter,system-ui,sans-serif;text-align:center;max-width:52px}
+ html.vv-menu-contraido017 body[data-vv-ap-etiquetas=si] #vv-inicio-nav-global017{width:11.75rem}
+ html.vv-menu-contraido017 body[data-vv-ap-etiquetas=si].vv-inicio-con-nav017:not(.vv-tab-abierto){padding-inline-start:11.75rem}
+ #vv-inicio-nav-global017 .vv-inicio-rutas017 .vv-inicio-ayuda017.vv-inicio-ayuda017{position:sticky;bottom:-.85rem;background:#2f2a5c}
+}
+/* Celular: el menú se abre con el símbolo de menú dentro del flujo, sin tapar contenido; contraer no aplica. */
+@media(max-width:830px){
+ #vv-inicio-nav-global017 :is(.vv-inicio-contraer017,.vv-inicio-marca017){display:none}
+ body.vv-inicio-con-nav017:not(.vv-tab-abierto)>header .vv-logo{visibility:visible}
+ #vv-inicio-nav-global017 .vv-inicio-menu017{display:flex}
+}
+@media(max-width:900px){
+ #vv-tablero .vv-inicio-nav017 .vv-inicio-contraer017{display:none}
+ #vv-tablero .vv-inicio-nav017 .vv-inicio-menu017{display:flex}
+ #vv-tablero .vv-inicio-nav017 .vv-inicio-menu017[aria-expanded=false]+.vv-inicio-rutas017{display:none}
+ #vv-tablero .vv-tab-lateral{max-height:none}
+}
+@media(max-width:900px){
+ body:not([data-vv-ap-etiquetas=si]) :is(#vv-tablero .vv-inicio-nav017,#vv-inicio-nav-global017) .vv-inicio-rutas017,
+ body:not([data-vv-ap-etiquetas=si]) #vv-tablero .vv-inicio-nav017 .vv-inicio-vistas017{grid-template-columns:repeat(auto-fill,minmax(60px,1fr));justify-items:center}
+ body:not([data-vv-ap-etiquetas=si]) :is(#vv-tablero .vv-inicio-nav017,#vv-inicio-nav-global017) .vv-inicio-rutas017 button{flex-direction:column;justify-content:center;align-items:center;gap:2px;width:56px;min-height:48px;padding:6px 0;border-radius:12px;position:relative}
+ body:not([data-vv-ap-etiquetas=si]) :is(#vv-tablero .vv-inicio-nav017,#vv-inicio-nav-global017) .vv-inicio-rutas017 button>.vv-etq017{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ body:not([data-vv-ap-etiquetas=si]) :is(#vv-tablero .vv-inicio-nav017,#vv-inicio-nav-global017) .vv-corta017{display:block;font:600 10px/1.1 Inter,system-ui,sans-serif;text-align:center;max-width:56px}
+ body:not([data-vv-ap-etiquetas=si]) #vv-tablero .vv-inicio-nav017 .vv-inicio-vistas017{grid-column:1/-1;width:100%}
+ body:not([data-vv-ap-etiquetas=si]) #vv-tablero .vv-inicio-nav017 .vv-tab-contador{position:absolute;top:2px;right:2px;margin:0;font-size:11px}
+ body[data-vv-ap-etiquetas=si] #vv-tablero .vv-inicio-nav017 .vv-inicio-rutas017{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body[data-vv-ap-etiquetas=si] #vv-tablero .vv-inicio-nav017 .vv-inicio-vistas017{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #vv-tablero .vv-inicio-nav017 .vv-inicio-ayuda017{margin-top:0}
+ :is(#vv-tablero .vv-inicio-nav017,#vv-inicio-nav-global017) .vv-inicio-rutas017{flex:1 1 100%;width:100%;box-sizing:border-box}
+}
+/* Pestañas de proyecto: en pantalla amplia se acomodan en varias filas sin cortarse; en angosta se desplazan. */
+#vv-tablero .vv-tab-secciones017{flex-wrap:wrap}
+#vv-tablero .vv-tab-secciones017 .vv-tab-subvista{flex:0 0 auto}
+@media(max-width:600px){
+ #vv-tablero .vv-tab-secciones017{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding-bottom:10px;scrollbar-width:thin;scrollbar-color:#5b4bb8 #e6dff5;
+  -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+ #vv-tablero .vv-tab-secciones017 .vv-tab-subvista{scroll-snap-align:start;white-space:nowrap}
+ #vv-tablero .vv-tab-secciones017::-webkit-scrollbar{height:6px}
+ #vv-tablero .vv-tab-secciones017::-webkit-scrollbar-thumb{background:#5b4bb8;border-radius:6px}
+}
+/* Barra compacta en celular: logo, menú, Solo lo mío y símbolos en una sola línea arriba. */
+@media(max-width:900px){
+ #vv-tablero .vv-tab-lateral{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:8px 12px;border-radius:0 0 18px 18px}
+ #vv-tablero .vv-tab-lateral>.inicioFijo30{position:static;padding:0;order:1;flex:0 0 auto}
+ #vv-tablero .vv-tab-marca strong{font-size:15px}
+ #vv-tablero .vv-tab-marca img{height:28px}
+ #vv-tablero .vv-tab-lateral>.vv-inicio-nav017{display:contents}
+ #vv-tablero .vv-inicio-nav017 .vv-inicio-menu017{order:2;width:40px;height:40px;min-width:40px;min-height:40px;margin:0;flex:0 0 40px}
+ #vv-tablero .vv-inicio-nav017 .vv-inicio-rutas017{order:10;flex:1 1 100%}
+ #vv-tablero .vv-tab-lateral>.vv-tab-mio{order:3;margin:0;padding:4px 8px;gap:6px;font-size:13px;border-width:1px;border-radius:8px;min-height:40px;box-sizing:border-box}
+ #vv-tablero .vv-tab-lateral>.vv-tab-pie{order:4;margin:0 0 0 auto;padding:0;border:0;gap:2px;flex-wrap:nowrap}
+ #vv-tablero .vv-tab-pie .vv-solo-icono017{min-width:40px;min-height:40px;padding:0}
+}
+/* Apariencia y Configuración juntas, discretas, sin círculo protagonista. */
+#vv-tablero .vv-tab-pie .vv-ap-abrir{border:0;background:transparent;box-shadow:none;color:var(--lat-texto,#f6f2ff);padding:0;border-radius:10px;justify-content:center;min-width:40px}
+@media(max-width:420px){
+ #vv-tablero .vv-tab-marca strong{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ #vv-tablero .vv-tab-lateral{gap:6px}
+}
+/* Encabezado compacto: título, buscador y botones en una línea en 1280 y en dos líneas claras en 360. */
+#vv-tablero .vv-tab-cabeza{gap:8px 12px;margin-bottom:10px}
+#vv-tablero .vv-tab-cabeza h1{flex:0 1 auto;margin-inline-end:auto}
+#vv-tablero .vv-tab-herramientas{flex-wrap:nowrap;gap:8px}
+#vv-tablero .vv-tab-herramientas .vv-tab-buscar{min-width:0;width:200px}
+#vv-tablero .vv-tab-mio-filtro017{display:inline-flex;align-items:center;gap:6px;margin:0;padding:6px 10px;border:1px solid #cfc6e3;border-radius:999px;font-size:13px;color:var(--t-tinta);white-space:nowrap}
+#vv-tablero .vv-tab-mio-filtro017[hidden]{display:none}
+#vv-tablero .vv-tab-mio-filtro017 input{accent-color:#5b4bb8}
+@media(max-width:600px){
+ #vv-tablero .vv-tab-cabeza h1{flex:1 1 100%;font-size:26px}
+ #vv-tablero .vv-tab-herramientas{flex:1 1 100%;flex-wrap:wrap}
+ #vv-tablero .vv-tab-herramientas .vv-tab-buscar{flex:1 1 56px;width:auto;padding-inline:10px}
+ #vv-tablero .vv-tab-herramientas{gap:6px}
+ #vv-tablero .vv-tab-herramientas .vv-tab-primario{padding:6px 10px;gap:4px}
+ #vv-tablero .vv-tab-refresco{font-size:0}
+ #vv-tablero .vv-tab-refresco button{font-size:14px}
+}
+#vv-tablero .vv-tab-mensaje:empty{display:none}
+#vv-tablero .vv-tab-contenido>.vv-color-equipo{margin-block:4px 10px}
+@media(max-width:600px){#vv-tablero .vv-tab-refresco small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+
 /* Solo panel privado. Los tonos principales siempre tienen una tinta emparejada.
    La variante original no necesita atributos; la cabecera verde se conserva. */
 body.vv-acceso{--vv-ap-fondo:#2f2a5c;--vv-ap-tinta:#fffaf1;--vv-ap-papel:#fffaf2;--vv-ap-boton:#5b4bb8}

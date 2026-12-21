@@ -91,6 +91,9 @@ const vvIconosPanel=Object.freeze({
  "cog": "<path d=\"M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z\" /><path d=\"M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z\" /><path d=\"M12 2v2\" /><path d=\"M12 22v-2\" /><path d=\"m17 20.66-1-1.73\" /><path d=\"M11 10.27 7 3.34\" /><path d=\"m20.66 17-1.73-1\" /><path d=\"m3.34 7 1.73 1\" /><path d=\"M14 12h8\" /><path d=\"M2 12h2\" /><path d=\"m20.66 7-1.73 1\" /><path d=\"m3.34 17 1.73-1\" /><path d=\"m17 3.34-1 1.73\" /><path d=\"m11 13.73-4 6.93\" />",
  "focus": "<circle cx=\"12\" cy=\"12\" r=\"3\" /><path d=\"M3 7V5a2 2 0 0 1 2-2h2\" /><path d=\"M17 3h2a2 2 0 0 1 2 2v2\" /><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\" /><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\" />",
  "moon": "<path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\" />",
+ "panel-left-close": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" /><path d=\"M9 3v18\" /><path d=\"m16 15-3-3 3-3\" />",
+ "panel-left-open": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" /><path d=\"M9 3v18\" /><path d=\"m14 9 3 3-3 3\" />",
+ "droplet": "<path d=\"M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z\" />",
  "pause": "<rect x=\"14\" y=\"4\" width=\"4\" height=\"16\" rx=\"1\" /><rect x=\"6\" y=\"4\" width=\"4\" height=\"16\" rx=\"1\" />",
  "square": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" />",
  "play": "<polygon points=\"6 3 20 12 6 21 6 3\" />",
@@ -3311,7 +3314,7 @@ const vvTabLunes=d=>{const x=vvTabDia(d),w=(x.getDay()+6)%7;return vvTabSumar(x,
 const vvTabCorta=d=>d.toLocaleDateString('es-MX',{day:'2-digit',month:'2-digit',year:'numeric'});
 const vvTabVistas=[['mio',vvIconosRuta.mio,'Mis tareas'],['colectivo',vvIconosRuta.colectivo,'Coordinación general'],['resumen',vvIconosRuta.resumen,'Resumen'],['semana',vvIconosRuta.semana,'Semana'],['mes',vvIconosRuta.mes,'Mes'],['tablero',vvIconosRuta.tablero,'Tablero'],['porAsignar',vvIconosRuta.porAsignar,'Tareas por asignar'],['lista',vvIconosRuta.lista,'Lista'],['gantt',vvIconosRuta.gantt,'Gantt'],['disponibilidad',vvIconosRuta.disponibilidad,'Disponibilidad'],['misproyectos',vvIconosRuta.misproyectos,'Mis proyectos'],['documentacion',vvIconosRuta.documentacion,'Documentos'],['controles',vvIconosRuta.controles,'Controles'],['inventario',vvIconosRuta.inventario,'Inventario'],['mapa',vvIconosRuta.mapa,'Cartografía'],['equipo',vvIconosRuta.equipo,'Equipo y cuidados'],['ayuda',vvIconosRuta.ayuda,'Ayuda']];
 // Grupos de la barra: las vistas parecidas van juntas y se eligen con pestañas arriba del contenido.
-const vvTabGrupos=[['mio'],['resumen'],['colectivo'],['g-cal','calendar-days','Calendario',['semana','mes']],['g-tareas','list-todo','Tareas',['tablero','porAsignar','lista','gantt']],['g-equipo','users-round','Equipo y cuidados',['disponibilidad','equipo']],['misproyectos'],['documentacion'],['controles'],['inventario'],['mapa'],['ayuda']];
+const vvTabGrupos=[['mio'],['resumen'],['colectivo'],['g-cal','calendar-days','Calendario',['semana','mes']],['g-tareas','columns-3','Tareas',['tablero','porAsignar','lista','gantt']],['g-equipo','users-round','Equipo y cuidados',['disponibilidad','equipo']],['misproyectos'],['documentacion'],['controles'],['inventario'],['mapa'],['ayuda']];
 const vvTabSubNombre={equipo:'Equipo',proyectos:'Proyectos nuevos',enlaces:'Carpetas y calendario',documentos:'Documentos'};
 // Energía que pide una actividad o tarea, y su tipo: ayudan a repartir la carga y a cuidarnos en colectivo.
 // Colores de la barra izquierda: [nombre, fondo, ¿es claro?]. Todos con contraste alto con su texto y su logo.
@@ -3691,7 +3694,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   titulo.textContent=proyecto?'Notas y minutas · '+proyecto.nombre:'Notas y minutas · Coordinación general';
   const caja=nodo('article','','vv-tab-caja vv-notas',contenido);
   if(proyecto)caja.style.setProperty('--nota-color',colorDe(proyecto.id));
-  nodo('h2',proyecto?proyecto.nombre:'Coordinación general',null,caja);
+  nodo('h2',proyecto?'Notas y minutas':'Coordinación general',null,caja);
   nodo('p',proyecto?'Solo lo ve el equipo de este proyecto. Los archivos se quedan en Drive y aquí va el enlace.':'Orden del día general y correcciones del panel. Solo Coordinación General y administración.','vv-tab-gris',caja);
   const estadoNota=nodo('p','Cargando notas…','vv-tab-gris',caja);estadoNota.setAttribute('role','status');
   let q=client.from('vv_notas_proyecto').select('id,proyecto_id,actividad_id,tipo,titulo,cuerpo,fijada,autor_id,editor_id,granola_nota_id,granola_enlace,creado,actualizado').eq('archivada',false).order('fijada',{ascending:false}).order('actualizado',{ascending:false}).limit(200);
@@ -3965,7 +3968,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
  const menu=nodo('div','','vv-tab-menu',lateral);menu.setAttribute('role','navigation');menu.setAttribute('aria-label','Vistas del tablero');
  nodo('h3','Proyectos','vv-tab-sub',lateral);
  const filtros=nodo('div','','vv-tab-filtros',lateral);
- const mioEtiqueta=nodo('label','','vv-tab-mio',lateral);const mioCaja=nodo('input','','',mioEtiqueta);mioCaja.type='checkbox';mioCaja.checked=estado.soloMio;nodo('span','Solo lo mío',null,mioEtiqueta);
+ const mioEtiqueta=nodo('label','','vv-tab-mio',lateral);const mioCaja=nodo('input','','',mioEtiqueta);mioCaja.type='checkbox';mioCaja.checked=estado.soloMio;nodo('span','Ver solo mis tareas',null,mioEtiqueta);
  mioCaja.disabled=!persona
  mioCaja.onchange=()=>{estado.soloMio=!!persona&&mioCaja.checked;if(!estado.soloMio&&estado.vista==='mio')estado.vista='lista';pintar()}
  const pie=nodo('div','','vv-tab-pie',lateral);
@@ -4057,17 +4060,16 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   pestanas.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const bs=[...pestanas.children],i=bs.indexOf(document.activeElement);if(i<0)return;const n=bs[(i+(e.key==='ArrowRight'?1:bs.length-1))%bs.length];n.focus();n.click()});
   mostrar(inicial);
  };
- const configBoton=boton(pie,'⚙ Configuración',()=>abrirConfiguracion(),'vv-tab-enlace');vvAyudaMarca(configBoton,'configuracion');configBoton.setAttribute('aria-label','Configuración: apariencia, vistas y avisos por correo');
+ const configBoton=boton(pie,'⚙ Configuración',()=>abrirConfiguracion(),'vv-tab-enlace');vvAyudaMarca(configBoton,'configuracion');vvSoloIcono017(configBoton,'Configuración','settings','Configuración: apariencia, vistas y avisos por correo');
 
- if(typeof vvAccesoSalir==='function')boton(pie,'⏻ Salir',()=>{cerrar();vvAccesoSalir()},'vv-tab-enlace');
+ if(typeof vvAccesoSalir==='function')vvSoloIcono017(boton(pie,'⏻ Salir',()=>{cerrar();vvAccesoSalir()},'vv-tab-enlace'),'Salir','log-out','Cerrar sesión');
  const principal=nodo('div','','vv-tab-principal',app);
- vvRotularIcono(boton(principal,'Volver a mi inicio',vvNav30.casa,'volver30'),'Volver a mi inicio','arrow-left')
  const cabeza=nodo('div','','vv-tab-cabeza',principal);
  const titulo=nodo('h1','','',cabeza);
- if(vvAparienciaClave())vvRotularIcono(boton(cabeza,'Apariencia',vvAparienciaAbrir,'vv-ap-abrir'),'Apariencia','palette');
+ if(vvAparienciaClave())pie.prepend(vvSoloIcono017(boton(pie,'Apariencia',vvAparienciaAbrir,'vv-tab-enlace vv-ap-abrir'),'Apariencia','palette'));
  const navFechas=nodo('div','','vv-tab-fechas',cabeza);
  const herramientas=nodo('div','','vv-tab-herramientas',cabeza);
- const buscar=nodo('input','','vv-tab-buscar',herramientas);buscar.type='search';buscar.placeholder='Título o proyecto…';buscar.setAttribute('aria-label','Buscar por título o proyecto');
+ const buscar=nodo('input','','vv-tab-buscar',herramientas);buscar.type='search';buscar.placeholder=matchMedia('(max-width:600px)').matches?'Buscar…':'Título o proyecto…';buscar.setAttribute('aria-label','Buscar por título o proyecto');
  buscar.value=estado.buscar||'';buscar.oninput=()=>{estado.buscar=buscar.value.trim().toLowerCase();pintar()};
  const crearActividad=boton(herramientas,'＋ Actividad',()=>formularioActividad({proyecto_id:estado.vista==="misproyectos"&&puedeGestionar(estado.proyectoAbierto)?estado.proyectoAbierto:undefined}),'vv-tab-primario');
  const crearTarea=boton(herramientas,'＋ Tarea',()=>estado.vista==='colectivo'?formCG31():formularioTarea({proyecto_id:estado.vista==="misproyectos"&&puedeGestionar(estado.proyectoAbierto)?estado.proyectoAbierto:undefined}),'vv-tab-primario');
@@ -4079,6 +4081,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
  const aviso=t=>{const d=app.querySelector('dialog[open]');if(d){let msg=d.querySelector('.alerta28');if(!msg){msg=nodo('p','','alerta28',d);msg.setAttribute('role','alert');d.prepend(msg)}msg.textContent=t;msg.scrollIntoView({block:'nearest'})}mensaje.textContent=t;clearTimeout(aviso.t);aviso.t=setTimeout(()=>mensaje.textContent='',6000)};
  // Actualización automática: el tablero vuelve a leer los datos cada minuto y al regresar a la ventana,
  // para ver lo que cambió el resto del equipo. No lo hace si hay una ventana abierta o estás escribiendo o arrastrando.
+ herramientas.append(mioEtiqueta);mioEtiqueta.classList.add('vv-tab-mio-filtro017');
  const refresco=nodo('span','','vv-tab-refresco',herramientas);
  const horaRefresco=nodo('small','','',refresco);
  const botonRefresco=vvRotularIcono(boton(refresco,'Actualizar',()=>refrescar(true)),'Actualizar','history',true);botonRefresco.title='Actualizar ahora con los cambios del equipo';botonRefresco.setAttribute('aria-label','Actualizar ahora con los cambios del equipo');
@@ -4719,7 +4722,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   }
  }
  function volver(texto){
-  const b=boton(contenido,'← Mis proyectos',()=>{estado.proyectoAbierto=null;pintar()},'vv-tab-volver');b.setAttribute('aria-label','Volver a Mis proyectos');
+
  }
  function webApi(p,accion,params={}){
   return client.rpc('vv_web_proyecto',{p_proyecto:p.id,p_accion:accion,...params}).then(({data,error})=>{
@@ -4797,7 +4800,9 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
  function administrarProyecto(p){
   if(!coordinaProyecto(p.id))return
   const caja=nodo('article','','vv-tab-caja',contenido)
+  // El color del proyecto se elige aquí, con los mismos permisos de antes.
   accionesWeb(p,caja,true)
+  if(puedeCambiarColor(p.id)){const fila=nodo('div','','vv-web27-row',caja);vvRotularIcono(boton(fila,'Elegir color del proyecto',()=>elegirColor(p),'vv-tab-subvista'),'Elegir color del proyecto','droplet')}
   caja.classList.add('vv-web27-pagina');const paso=nodo('article','','vv-tab-caja',contenido);pasos(p,paso)
   const equipo=nodo('article','','vv-tab-caja',contenido);equipo.style.marginTop='16px'
   nodo('h2','Administrar equipo · '+p.nombre,null,equipo)
@@ -5306,12 +5311,12 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   inicial(identidad,p.id)
   nodo('span',vvTiposProyecto01100[vvTipoProyecto01100(p)],'vv-tipo-proyecto',identidad)
   if(p.descripcion_corta)nodo('p',p.descripcion_corta,'vv-descripcion-proceso',identidad)
-  if(puedeCambiarColor(p.id))boton(identidad,'Elegir color del proyecto',()=>elegirColor(p),'vv-tab-subvista')
   const pestanas=[['avance','Avance'],...(puedeGestionar(p.id)?[['cuidados','Equipo y cuidados']]:[]),...(coordinaProyecto(p.id)?[['adminweb','Administración']]:[]),['memoria','Cierre y memoria'],...(!archivos31.has(p.id)?[['inventario','Inventario']]:[]),['notas','Notas y minutas'],['enlaces','Carpetas y calendario'],['documentos','Documentos del proyecto'],...(coordinaProyecto(p.id)?[['controles','Controles']]:[])]
    .filter(([id])=>!esAliada||id==='avance'||(id==='enlaces'&&(aliadaPuede('enlaces')||aliadaPuede('calendario')))||(id==='documentos'&&aliadaPuede('documentos')));
   if(!pestanas.some(x=>x[0]===estado.pestanaProyecto))estado.pestanaProyecto='avance';
-  const fila=nodo('div','','vv-tab-subvistas',contenido);fila.setAttribute('role','tablist');fila.setAttribute('aria-label','Secciones de '+p.nombre);
+  const fila=nodo('div','','vv-tab-subvistas vv-tab-secciones017',contenido);fila.setAttribute('role','tablist');fila.setAttribute('aria-label','Secciones de '+p.nombre);
   for(const [id,t] of pestanas){const b=nodo('button',t,'vv-tab-subvista',fila);if(id==='avance')vvAyudaMarca(b,'proyecto');if(id==='notas')vvAyudaMarca(b,'notas');if(id==='cuidados')vvAyudaMarca(b,'equipo');b.type='button';vvRotularIcono(b,t,vvIconosRuta[id]);b.setAttribute('role','tab');b.setAttribute('aria-selected',String(id===estado.pestanaProyecto));b.onclick=()=>{estado.pestanaProyecto=id;pintar()}}
+  requestAnimationFrame(()=>{const a=fila.querySelector('[aria-selected=true]');if(a&&fila.scrollWidth>fila.clientWidth)fila.scrollLeft=Math.max(0,a.offsetLeft-fila.offsetLeft-24)})
   if(archivos31.has(p.id))nodo('p','Proyecto cerrado · Consulta su historia en Cierre y memoria.','vv-tab-gris',contenido)
   estado.dentroProyecto=p.id;
   try{
@@ -5428,7 +5433,14 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   try{sessionStorage.setItem('vv-tablero-vista',JSON.stringify({usuario:real?.user?.id,vista:estado.vista,proyecto:estado.proyectoAbierto,pestana:estado.pestanaProyecto,notaTipo:estado.notaTipo,foroTemaProyecto:estado.foroTemaProyecto,foroTemaId:estado.foroTemaId,soloMio:estado.soloMio,proyectoLibre:estado.proyectoLibre,soloSinEquipo:estado.soloSinEquipo,soloRevision:estado.soloRevision,inventarioVencidos:estado.inventarioVencidos,controlProyecto:estado.controlProyecto,controlTipo:estado.controlTipo,verCanceladas:!!estado.verCanceladas,ocultos:[...estado.proyectosOcultos],buscar:estado.buscar,area31:estado.area31,etapa32:estado.etapa32,filtro31:estado.filtro31,ruta:location.hash.replace(/^#\//,'')}))}catch{}
   if(['disponibilidad','equipo'].includes(estado.vista)&&!dispo.listo&&!dispo.cargando&&(miembros.length||persona)){dispo.cargando=true;cargarDisponibilidad().then(()=>{dispo.cargando=false;if(app.isConnected)pintar()}).catch(()=>{dispo.cargando=false})}
   menu.replaceChildren();
-  menu.hidden=['mio','ayuda'].includes(estado.vista);
+  // Un solo menú: con la barra principal presente, las vistas propias del tablero entran en ella
+  // y se omiten las que la barra ya ofrece (Mis tareas, Calendario, Proyectos, Documentación, Inventario y Ayuda).
+  const unido=lateral.querySelector(':scope > .vv-inicio-nav017 .vv-inicio-vistas017');
+  const enBarra=new Set(unido?[...lateral.querySelectorAll(':scope > .vv-inicio-nav017 [data-vista]')].map(x=>x.dataset.vista):[]);
+  const yaEnBarra=g=>g[0]==='mio'?enBarra.has('mis-tareas'):g[0]==='g-cal'?enBarra.has('calendario'):enBarra.has(g[0]);
+  const destino=unido||menu;
+  if(unido){unido.replaceChildren();unido.hidden=false;menu.hidden=true}
+  else menu.hidden=['mio','ayuda'].includes(estado.vista);
   const datosVista=id=>vvTabVistas.find(v=>v[0]===id);
   const visibles=ids=>ids.filter(id=>disponible(id)&&(!estado.vistasOcultas?.has(id)||id==='mio'||id===estado.vista));
   estado.ultimaEnGrupo=estado.ultimaEnGrupo||{};
@@ -5436,11 +5448,14 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   for(const g of vvTabGrupos){
    const ids=visibles(g.length===1?[g[0]]:g[3]);if(!ids.length)continue;
    const unico=ids.length===1&&g.length===1, [icono,texto]=g.length===1?datosVista(g[0]).slice(1):[g[1],g[2]];
-   const b=nodo('button','','vv-tab-vista',menu);b.type='button';vvRotularIcono(b,texto,icono);
+   if(unido&&yaEnBarra(g)){if(!unico&&g.length>1&&ids.includes(estado.vista))grupoActual=ids;continue}
+   const b=nodo('button','',unido?'vv-tab-vista vv-inicio-vista017':'vv-tab-vista',destino);b.type='button';vvRotularIcono(b,texto,icono);
+   if(unido){const t=b.lastChild;const e=document.createElement('span');e.textContent=t.textContent;t.replaceWith(e);vvInicioEtiquetar017(b,texto,g[0])}
    if(ids.includes('misproyectos')&&estado.solicitudesPendientes){const n=nodo('span',String(estado.solicitudesPendientes),'vv-tab-contador',b);n.setAttribute('aria-label',estado.solicitudesPendientes+' solicitudes por revisar')}
    if(ids.includes(estado.vista)){b.setAttribute('aria-current','page');if(!unico&&g.length>1){grupoActual=ids;estado.ultimaEnGrupo[g[0]]=estado.vista}}
    b.onclick=()=>{if(ids.includes('ayuda')&&estado.vista!=='ayuda')soporteEntrada={origen:soporteOrigen()};const u=estado.ultimaEnGrupo[g[0]];estado.vista=ids.includes(u)?u:ids[0];pintar()};
   }
+  if(unido){if(estado.vista==='porAsignar'&&grupoActual)unido.querySelector('[aria-current]')?.removeAttribute('aria-current');vvInicioMenu017(estado.vista==='mio'?'mis-tareas':estado.vista);vvInicioAplicarContraido017()}
   // Pestañas del grupo abierto (por ejemplo Tablero · Lista · Gantt).
   subvistas.replaceChildren();subvistas.hidden=!(grupoActual&&grupoActual.length>1);
   if(!subvistas.hidden)for(const id of grupoActual){const s=nodo('button',vvTabSubNombre[id]||datosVista(id)[2],'vv-tab-subvista',subvistas);s.type='button';vvRotularIcono(s,s.textContent,vvIconosRuta[id]);s.setAttribute('role','tab');s.setAttribute('aria-selected',String(id===estado.vista));s.onclick=()=>{estado.vista=id;pintar()}}
@@ -5450,7 +5465,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   if(esAyuda)vvInicioMenu017('ayuda')
   if(esAyuda)crearActividad.hidden=crearTarea.hidden=true
   const enLibres=estado.vista==='porAsignar'
-  filtros.hidden=filtros.previousElementSibling.hidden=enLibres||esAyuda;mioEtiqueta.hidden=enLibres||esAyuda||!persona
+  filtros.hidden=filtros.previousElementSibling.hidden=enLibres||esAyuda;mioEtiqueta.hidden=enLibres||esAyuda||!persona||['mio','misproyectos','colectivo','controles','documentacion','inventario','mapa'].includes(estado.vista)
   buscar.hidden=estado.vista==='ayuda'||estado.vista==='inventario'||estado.vista==='misproyectos'&&!!estado.proyectoAbierto&&estado.pestanaProyecto==='inventario'
   mioCaja.checked=estado.soloMio
   navFechas.replaceChildren();
@@ -7221,11 +7236,73 @@ function vvInicioRuta017(r=location.hash.replace(/^#\//,'')){
  return r||'inicio'
 }
 function vvInicioMenu017(vista){
- for(const n of document.querySelectorAll('.vv-inicio-nav017 [data-vista]')){
-  if(n.dataset.vista===vvInicioRuta017(vista))n.setAttribute('aria-current','page')
-  else n.removeAttribute('aria-current')
+ for(const nav of document.querySelectorAll('.vv-inicio-nav017')){
+  // Si una vista del tablero dentro del mismo menú está activa, solo ella queda marcada.
+  const vistaTablero=!!nav.querySelector('.vv-inicio-vistas017 [aria-current]')
+  for(const n of nav.querySelectorAll('[data-vista]')){
+   if(!vistaTablero&&n.dataset.vista===vvInicioRuta017(vista))n.setAttribute('aria-current','page')
+   else n.removeAttribute('aria-current')
+  }
  }
 }
+// Menú contraído a solo iconos: se recuerda en este navegador.
+const vvInicioClaveContraido017='vv-menu-contraido-017'
+// Etiqueta corta visible solo para símbolos que se repiten o no se entienden solos.
+const vvInicioCortas017=Object.freeze({porAsignar:'Por asignar',permisos:'Permisos',colectivo:'General','g-equipo':'Cuidados',resumen:'Resumen',controles:'Controles'})
+function vvInicioContraido017(){try{return localStorage.getItem(vvInicioClaveContraido017)==='1'}catch{return false}}
+// Botón de solo símbolo: el texto queda para lectores de pantalla y el globito lo muestra al pasar el cursor o enfocar.
+function vvSoloIcono017(b,texto,icono,etiqueta=texto){
+ if(!b)return b
+ vvRotularIcono(b,texto,icono)
+ const t=b.lastChild;if(t&&t.nodeType===3){const s=document.createElement('span');s.className='vv-etq017';s.textContent=t.textContent;t.replaceWith(s)}
+ b.classList.add('vv-solo-icono017');b.setAttribute('aria-label',etiqueta);b.dataset.globo017=texto;b.removeAttribute('title')
+ return b
+}
+function vvInicioEtiquetar017(b,texto,clave){
+ const s=b.lastElementChild?.tagName==='SPAN'?b.lastElementChild:null;if(s)s.classList.add('vv-etq017')
+ b.setAttribute('aria-label',texto);b.dataset.globo017=texto;b.removeAttribute('title')
+ const corta=vvInicioCortas017[clave];if(corta&&!b.querySelector('.vv-corta017')){const c=document.createElement('span');c.className='vv-corta017';c.textContent=corta;c.setAttribute('aria-hidden','true');b.append(c)}
+}
+function vvInicioAplicarContraido017(contraido=vvInicioContraido017()){
+ document.documentElement.classList.toggle('vv-menu-contraido017',contraido)
+ for(const b of document.querySelectorAll('.vv-inicio-contraer017')){
+  vvSoloIcono017(b,contraido?'Expandir menú':'Contraer menú',contraido?'panel-left-open':'panel-left-close')
+  b.setAttribute('aria-expanded',String(!contraido))
+ }
+}
+function vvInicioCambiarContraido017(){
+ const contraido=!vvInicioContraido017()
+ try{localStorage.setItem(vvInicioClaveContraido017,contraido?'1':'0')}catch{}
+ vvInicioAplicarContraido017(contraido)
+ vvInicioGlobo017.ocultar()
+}
+// Globito único y accesible: aparece al pasar el cursor o al enfocar con teclado si el texto no está a la vista.
+const vvInicioGlobo017=(()=>{
+ let g=null,actual=null
+ const textoVisible=el=>{const s=el.querySelector(':scope > .vv-etq017');if(!s)return false;const c=getComputedStyle(s);return c.display!=='none'&&c.clipPath==='none'&&s.getBoundingClientRect().width>2}
+ const ocultar=()=>{if(g)g.hidden=true;actual=null}
+ const mostrar=el=>{
+  if(!el?.dataset.globo017||textoVisible(el)){ocultar();return}
+  if(!g){g=document.createElement('div');g.className='vv-globo017';g.setAttribute('role','tooltip');g.id='vv-globo017';g.hidden=true;document.body.append(g)}
+  actual=el;g.textContent=el.dataset.globo017;g.hidden=false
+  const r=el.getBoundingClientRect(),w=g.offsetWidth,h=g.offsetHeight,lado=!!el.closest('.vv-inicio-nav017,.vv-tab-lateral')&&r.right+w+12<innerWidth
+  let x=lado?r.right+10:r.left+r.width/2-w/2,y=lado?r.top+r.height/2-h/2:r.bottom+8
+  if(!lado&&y+h>innerHeight-4)y=r.top-h-8
+  g.style.left=Math.max(4,Math.min(innerWidth-w-4,x))+'px';g.style.top=Math.max(4,y)+'px'
+  g.dataset.lado=lado?'derecha':'abajo'
+ }
+ const objetivo=e=>e.target?.closest?.('[data-globo017]')
+ document.addEventListener('pointerover',e=>{const el=objetivo(e);if(el&&e.pointerType!=='touch')mostrar(el);else if(actual&&!el)ocultar()})
+ document.addEventListener('pointerout',e=>{const el=objetivo(e);if(el&&!el.contains(e.relatedTarget)&&document.activeElement!==el)ocultar()})
+ document.addEventListener('focusin',e=>{const el=objetivo(e);if(el&&el.matches(':focus-visible'))mostrar(el);else ocultar()})
+ document.addEventListener('focusout',ocultar)
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')ocultar()})
+ // Al desplazar, el globito sigue al botón; si el botón ya no se ve, se oculta.
+ const recolocar=()=>{if(!actual)return;const r=actual.getBoundingClientRect();if(!actual.isConnected||r.bottom<0||r.top>innerHeight)ocultar();else mostrar(actual)}
+ document.addEventListener('scroll',recolocar,true)
+ addEventListener('resize',recolocar)
+ return {ocultar}
+})()
 function vvInicioNavegar017(padre,global=false){
  if(padre.querySelector(':scope > .vv-inicio-nav017'))return
  const real=window.__vvAccesoReal,persona=vvAccesoPersona
@@ -7234,9 +7311,18 @@ function vvInicioNavegar017(padre,global=false){
  const coord=vvProyectosCoordinados().length>0||real.rol==='general'
  const admin=real.rol==='admin',miembros=admin||!!persona&&!aliada
  const nav=document.createElement('nav');nav.className='vv-inicio-nav017';nav.setAttribute('aria-label','Navegación principal del panel')
- if(global)nav.id='vv-inicio-nav-global017'
+ if(global){
+  nav.id='vv-inicio-nav-global017'
+  // Logo una sola vez, arriba del menú.
+  const marca=document.createElement('div');marca.className='vv-inicio-marca017'
+  const logo=document.querySelector('body>header .vv-logo');if(logo){const l=logo.cloneNode();l.removeAttribute('id');l.alt='';marca.append(l)}
+  const nombre=document.createElement('strong');nombre.textContent='Volcán Vivo';marca.append(nombre)
+  vvNav30.marca(marca);nav.append(marca)
+ }
+ const contraer=document.createElement('button');contraer.type='button';contraer.className='vv-inicio-contraer017';nav.append(contraer)
+ contraer.onclick=vvInicioCambiarContraido017
  const rotularNav=(b,t,i)=>{vvRotularIcono(b,t,i);const etiqueta=document.createElement('span');etiqueta.textContent=t;b.lastChild.replaceWith(etiqueta)}
- const menu=document.createElement('button');menu.type='button';menu.className='vv-inicio-menu017';rotularNav(menu,'Menú del panel','menu');menu.setAttribute('aria-expanded','false');nav.append(menu)
+ const menu=document.createElement('button');menu.type='button';menu.className='vv-inicio-menu017';vvSoloIcono017(menu,'Menú del panel','menu');menu.setAttribute('aria-expanded','false');nav.append(menu)
  const cuerpo=document.createElement('div');cuerpo.className='vv-inicio-rutas017';nav.append(cuerpo);cuerpo.id='vv-inicio-rutas-'+(global?'inicio':'tablero');menu.setAttribute('aria-controls',cuerpo.id)
  const expandir=v=>menu.setAttribute('aria-expanded',String(v))
  menu.onclick=()=>expandir(menu.getAttribute('aria-expanded')!=='true')
@@ -7252,13 +7338,20 @@ function vvInicioNavegar017(padre,global=false){
   ['ayuda','Ayuda',()=>vvTablero('ayuda'),true],
   ['permisos','Equipo y permisos',()=>vvAccesoAbrir('Equipo y permisos',admin?vvEquipoAdmin:vvEquipoAmbito),admin||coord&&!aliada]
  ]
+ // Las vistas propias del tablero se agregan aquí, en el mismo menú; Ayuda queda al final.
+ const vistas=document.createElement('div');vistas.className='vv-inicio-vistas017';vistas.hidden=true
+ let ayudaBoton=null
  for(const [id,t,fn,permitida] of rutas){
   if(!permitida)continue
-  const b=document.createElement('button');b.type='button';rotularNav(b,t,vvIconosRuta[id]);b.dataset.vista=id;cuerpo.append(b)
+  const b=document.createElement('button');b.type='button';rotularNav(b,t,vvIconosRuta[id]);b.dataset.vista=id;vvInicioEtiquetar017(b,t,id)
+  if(id==='ayuda'){b.classList.add('vv-inicio-ayuda017');ayudaBoton=b}else cuerpo.append(b)
   b.onclick=async()=>{if(root.antesSalir30&&!await root.antesSalir30())return;expandir(false);if(id==='inicio')fn();else if(id==='ayuda'&&global)vvAyudaAyuda();else if(b.getAttribute('aria-current')!=='page')vvNav30.abrir(id,fn)}
  }
- padre.prepend(nav)
+ cuerpo.append(vistas);if(ayudaBoton)cuerpo.append(ayudaBoton)
+ const ancla=!global&&(padre.querySelector(':scope > .vv-tab-hola')||padre.querySelector(':scope > .inicioFijo30'))
+ if(ancla)ancla.after(nav);else padre.prepend(nav)
  if(global)document.body.classList.add('vv-inicio-con-nav017')
+ vvInicioAplicarContraido017()
  vvInicioMenu017()
 }
 function vvInicioLogoID017(v){
@@ -7543,7 +7636,8 @@ const vvAparienciaCampos=[
  ['bordes','Bordes de tarjetas','si','Con borde','no','Sin borde'],
  ['letra','Tamaño de letra','normal','Normal','grande','Grande'],
  ['contraste','Contraste','normal','Normal','alto','Alto'],
- ['movimiento','Reducir movimiento','no','No','si','Sí']
+ ['movimiento','Reducir movimiento','no','No','si','Sí'],
+ ['etiquetas','Texto en menús y botones','no','Solo símbolos','si','Con texto']
 ];
 const vvAparienciaOriginal={color:'morado',...Object.fromEntries(vvAparienciaCampos.map(([k,,v])=>[k,v]))};
 let vvAparienciaSecuencia=0;
@@ -7909,9 +8003,9 @@ function vvAccesoCabecera(){
  el('account').replaceChildren();
  const who=add(el('account'),'span',vvEsCuentaAdministrativa()?'Administración · Volcán Vivo':vvAccesoPersona?.nombre_completo||vvAccesoPersona?.nombre||window.__vvAccesoReal?.user?.email||'','vv-acceso-quien');
  who.title='Cuenta con la que entraste';
- if(vvAparienciaClave())vvRotularIcono(button(el('account'),'Apariencia',vvAparienciaAbrir,'soft vv-ap-abrir'),'Apariencia','palette');
- const clave=button(el('account'),'🔑 Contraseña',vvCambiarContrasena,'soft');clave.title='Cambiar mi contraseña';clave.setAttribute('aria-label','Cambiar mi contraseña');
- const salir=button(el('account'),'⏻ Salir',vvAccesoSalir,'soft');salir.title='Cerrar sesión';salir.setAttribute('aria-label','Cerrar sesión');
+ if(vvAparienciaClave())vvSoloIcono017(button(el('account'),'Apariencia',vvAparienciaAbrir,'soft vv-ap-abrir'),'Apariencia','palette');
+ const clave=button(el('account'),'🔑 Contraseña',vvCambiarContrasena,'soft');vvSoloIcono017(clave,'Cambiar mi contraseña','key-round');
+ const salir=button(el('account'),'⏻ Salir',vvAccesoSalir,'soft');vvSoloIcono017(salir,'Cerrar sesión','log-out');
 }
 function vvAccesoInicio(){
  // La barra de Inicio no conserva la selección de una vista que ya se cerró.

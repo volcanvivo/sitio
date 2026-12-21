@@ -3690,7 +3690,14 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
    estadoAvisos.textContent=(activo.checked?'Listo: recibirás avisos '+(frec.value==='diario'?'cada día':'cada '+dia.selectedOptions[0].textContent.toLowerCase())+' a las '+hora.selectedOptions[0].textContent.replace(/\.$/,'')+'.':'Listo: no recibirás avisos por correo.');
   };
  };
- const secciones=[...(vvAparienciaClave()?[['apariencia','Apariencia',vvAparienciaControles]]:[]),['vistas','Mis vistas',seccionVistas],['avisos','Avisos por correo',seccionAvisos]];
+ const soporteOrigen=()=>{
+  const id=estado.vista==='equipo'?estado.proyectoEquipo:estado.vista==='misproyectos'?estado.proyectoAbierto:estado.proyectoLibre;
+  const p=proyectos.find(k=>k.id===id)||(proyectos.length===1?proyectos[0]:null);
+  return {vista:estado.vista,proyecto:p?.id||null,nombre:p?.nombre};
+ };
+ let soporteEntrada=opciones.ayudaSoporte;
+ const seccionAyuda=box=>{const x=vvAyudaContexto();if(x)vvSoporteReportar(box,x,soporteOrigen())};
+ const secciones=[...(vvAparienciaClave()?[['apariencia','Apariencia',vvAparienciaControles]]:[]),['vistas','Mis vistas',seccionVistas],['avisos','Avisos por correo',seccionAvisos],['ayuda','Reportar un problema',seccionAyuda]];
  const abrirConfiguracion=(inicial=secciones[0][0])=>{
   const d=ventana('Configuración');d.classList.add('vv-tab-config');
   const pestanas=nodo('div','','vv-tab-config-pestanas',d);pestanas.setAttribute('role','tablist');pestanas.setAttribute('aria-label','Secciones de configuración');
@@ -5078,7 +5085,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
    const b=nodo('button','','vv-tab-vista',menu);b.type='button';vvRotularIcono(b,texto,icono);
    if(ids.includes('misproyectos')&&estado.solicitudesPendientes){const n=nodo('span',String(estado.solicitudesPendientes),'vv-tab-contador',b);n.setAttribute('aria-label',estado.solicitudesPendientes+' solicitudes por revisar')}
    if(ids.includes(estado.vista)){b.setAttribute('aria-current','page');if(!unico&&g.length>1){grupoActual=ids;estado.ultimaEnGrupo[g[0]]=estado.vista}}
-   b.onclick=()=>{const u=estado.ultimaEnGrupo[g[0]];estado.vista=ids.includes(u)?u:ids[0];pintar()};
+   b.onclick=()=>{if(ids.includes('ayuda')&&estado.vista!=='ayuda')soporteEntrada={origen:soporteOrigen()};const u=estado.ultimaEnGrupo[g[0]];estado.vista=ids.includes(u)?u:ids[0];pintar()};
   }
   // Pestañas del grupo abierto (por ejemplo Tablero · Lista · Gantt).
   subvistas.replaceChildren();subvistas.hidden=!(grupoActual&&grupoActual.length>1);
@@ -5111,7 +5118,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
    nodo('p','Avance · '+vvAvancePanel(todas.filter(t=>delTipo01100(t,'propio')))+' · '+vvCalculoAvance,'vv-tab-gris',contenido)
    avancesSeparados01100(contenido,todas)
   }
-  ;({porAsignar,colectivo,mio,resumen,semana,mes,tablero,lista,gantt,disponibilidad,misproyectos,documentacion,controles:()=>controles(),equipo,notas_general:()=>notasPanel(null),inventario:()=>inventario(),ayuda:()=>{titulo.textContent='Ayuda';void vvAyudaPanel(contenido)},mapa:()=>{titulo.textContent='Cartografía';return vvTabMapa({client,nodo,boton,ventana,campo,elegir,aviso,contenido,estado,pintar,yo:real?.user?.id})}})[estado.vista]();
+  ;({porAsignar,colectivo,mio,resumen,semana,mes,tablero,lista,gantt,disponibilidad,misproyectos,documentacion,controles:()=>controles(),equipo,notas_general:()=>notasPanel(null),inventario:()=>inventario(),ayuda:()=>{titulo.textContent='Ayuda';void vvAyudaPanel(contenido,soporteEntrada)},mapa:()=>{titulo.textContent='Cartografía';return vvTabMapa({client,nodo,boton,ventana,campo,elegir,aviso,contenido,estado,pintar,yo:real?.user?.id})}})[estado.vista]();
  }
  const chip=(padre,item,tipo,marca="")=>{
   const c=nodo('button','','vv-tab-chip vv-tab-chip-'+tipo,padre);c.type='button';c.style.setProperty('--c',colorDe(item.proyecto_id));
@@ -5472,21 +5479,23 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   const accionesEnfoque=nodo('div','','vv-enfoque-acciones',hoyCaja)
   vvAyudaMarca(vvRotularIcono(boton(accionesEnfoque,'Modo Enfoque',()=>enfoque(),'vv-enfoque-entrada'),'Modo Enfoque','focus'),'enfoque')
   boton(accionesEnfoque,'Mis tareas para hoy',()=>enfoque(null,true),'vv-tab-subvista')
-  vvRotularIcono(boton(accionesEnfoque,'Ayuda',vvAyudaAyuda,'vv-tab-subvista'),'Ayuda','circle-help')
+  const ayudaDesdeTareas=modo=>vvNav30.abrir('ayuda',()=>vvTablero('ayuda',{ayudaSoporte:{modo,origen:soporteOrigen()}}));
+  vvRotularIcono(boton(accionesEnfoque,'Ayuda',()=>ayudaDesdeTareas('buscar'),'vv-tab-subvista'),'Ayuda','circle-help');
+  vvRotularIcono(boton(accionesEnfoque,'Ver opciones para pausar hoy',()=>ayudaDesdeTareas('cuidados'),'vv-tab-subvista'),'Ver opciones para pausar hoy','pause');
   const memoria=vvEnfoqueMemoria(real.user.id,()=>sessionStorage).datos
   const hoyElegidas=memoria.hoy?.dia===vvHoyPanel()?abiertas.filter(t=>(memoria.hoy.ids||[]).includes(t.id)).slice(0,3):[]
   if(hoyElegidas.length){const l=nodo('ul','','vv-enfoque-hoy-lista',hoyCaja);for(const t of hoyElegidas)nodo('li',tituloInterno(t),null,l)}
   if(!abiertas.length)nodo('p','No tienes tareas pendientes. Tómate un respiro. 🌿','vv-tab-gris',hoyCaja);
   if(abiertas.length)nodo('p',abiertas.length===1?'1 tarea pendiente en los proyectos visibles.':abiertas.length+' tareas pendientes en los proyectos visibles.','vv-tab-gris',hoyCaja)
-  abiertas.forEach((t,i)=>{
+  const filasPausa=[];abiertas.forEach((t,i)=>{
    const b=nodo('button','','vv-tab-item'+(i===0?' vv-tab-primera':''),hoyCaja);b.type='button';b.onclick=()=>detalle(t,'tarea');
    inicial(b,t.proyecto_id);
-   const tx=nodo('span','','',b);nodo('strong',tituloInterno(t),null,tx);
+   const tx=nodo('span','','',b);nodo('strong',tituloInterno(t),null,tx);filasPausa.push([t.id,tx]);
    nodo('small',[vvTabEnergia[t.energia]?.[0],t.fecha_limite?'vence '+vvTabCorta(vvTabFecha(t.fecha_limite)):'',(t.pasos||[]).length?vvPorcentaje(t.pasos.filter(x=>x.hecho).length,t.pasos.length)+'% de pasos':''].filter(Boolean).join(' · '),null,tx);
    if(t.colectivo)nodo('small',nombreProyecto(t.proyecto_id),null,tx)
    if(t.fecha_limite&&vvTabFecha(t.fecha_limite)<hoy)nodo('em','Atrasada','vv-tab-atrasada',b);
   });
-
+  const xs=vvAyudaContexto();if(xs?.personal)vvSoporteInicio(hoyCaja,xs,filasPausa);
 
   // La carga considera todas las tareas personales, aunque se oculte su proyecto en una vista.
   const enCaja=vvAyudaMarca(nodo('article','','vv-tab-caja',fila),'google');vvRotularIcono(nodo('h2','Mi energía esta semana',null,enCaja),'Mi energía esta semana','calendar-clock');
@@ -5590,6 +5599,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   }
   if(!gente.length)nodo('p','Este proyecto todavía no tiene personas asignadas.','vv-tab-gris',caja);
   if(asignaciones.some(a=>a.proyecto_id===id&&a.rol==='coordinacion'&&(!a.vence||a.vence>=vvHoyPanel())))void vvEnergiaEquipo(contenido,{client,proyecto:id,personas,nodo});
+  const xs=vvAyudaContexto();if(xs?.proyectos.some(p=>p.id===id&&p.coord))void vvSoporteCoordinacion(caja,xs,id);
   const tipoCaja=nodo('article','','vv-tab-caja',contenido);tipoCaja.style.marginTop='16px';nodo('h2','Tipos de trabajo abiertos',null,tipoCaja);
   const conteo={};for(const t of abiertas)conteo[t.tipo||'sin']=(conteo[t.tipo||'sin']||0)+1;
   const chips=nodo('div','','vv-tab-insignias',tipoCaja);
@@ -5958,7 +5968,7 @@ const vvAyudaTemas={
  configuracion:['Mi configuración','Aquí puedes ajustar cómo ves el panel. No hace falta cambiar nada para seguir.','mio',['[data-vv-ayuda="configuracion"]','dialog[open] .vv-tab-config-pestana'],'ajustes preferencias perfil modo calma colores'],
  proyecto:['Mi proyecto o proyectos','Abre uno de tus proyectos para ver avances, documentación y equipo según tu rol.','misproyectos',['[data-vv-ayuda="proyecto"]'],'mis proyectos asignados mi equipo'],
  conducta:['Código de conducta','Consulta el documento vigente aprobado para la plataforma.','ayuda',['[data-vv-ayuda="conducta"]'],'normas acuerdos convivencia conducta'],
- genero:['Protocolo de género','Consulta el protocolo vigente aprobado. El panel no sustituye ese documento.','ayuda',['[data-vv-ayuda="genero"]'],'protocolo género genero'],
+ genero:['Protocolo de género','El protocolo sigue en piloto. Ayuda explica las opciones sin recopilar datos ni enviar avisos.','ayuda',['[data-vv-ayuda="genero"]'],'protocolo género genero'],
  tareas:['Mis tareas','Aquí están las tareas asignadas a ti. Abre una para consultar su estado y próximos pasos.','mio',['[data-vv-ayuda="tareas"]'],'pendientes lista avance'],
  agregar:['Agregar una tarea','Abre el formulario de tarea. Deja sin asignar la persona o la fecha si todavía no las conoces.','lista',['[data-vv-ayuda="agregar"]','dialog[open] .vv-tab-form input[type="text"]'],'creo crear agrego agregar alta nueva tarea'],
  'por-asignar':['Tareas por asignar y «Yo lo hago»','«Yo lo hago» aplica a una tarea disponible que tú decidas tomar. No tienes que tomar una para terminar este paso.','porAsignar',['[data-vv-ayuda="tomar"]'],'yo lo hago tomar asumir postular voluntariado'],
@@ -6043,7 +6053,8 @@ function vvAyudaGuarda(x,aplicar){
 }
 function vvAyudaAyuda(){
  const x=vvAyudaContexto();if(!x)return
- return vvNav30.abrir('ayuda',()=>vvTablero('ayuda'))
+ const unico=x.proyectos.length===1?x.proyectos[0]:null
+ return vvNav30.abrir('ayuda',()=>vvTablero('ayuda',{ayudaSoporte:{origen:{vista:'inicio',proyecto:unico?.id||null,nombre:unico?.nombre}}}))
 }
 function vvAyudaOfrecer(padre){
  const x=vvAyudaContexto();if(!x?.personal||x.real.user.user_metadata?.clave_propia===false)return
@@ -6119,6 +6130,7 @@ async function vvAyudaPaso(navegar){
  const tema=t.ruta[t.i],info=vvAyudaTemas[tema],pid=t.proyecto?.id||t.x.proyectos.find(p=>!['editar-web','equipo'].includes(tema)||p.coord)?.id
  const seleccionado=t.x.proyectos.find(p=>p.id===pid)
  let vista=info[2],opts={}
+ if(vista==='ayuda')opts.ayudaSoporte={modo:tema==='ayuda'?'buscar':'capacitacion'}
  if(tema==='configuracion'&&t.x.aliada)vista='resumen'
  if(tema==='equipo'&&t.x.admin&&!pid)vista='resumen'
  if(vista==='misproyectos'&&pid&&!(tema==='proyecto'&&!t.proyecto&&t.x.proyectos.length>1))opts={proyecto:pid,pestana:{notas:'notas','editar-web':'adminweb',equipo:'cuidados',documentos:'documentos',inventario:'inventario'}[tema]||'avance'}
@@ -6144,7 +6156,7 @@ async function vvAyudaPaso(navegar){
   tema==='enfoque'?'Enfoque aparece cuando tienes una tarea pendiente o la función está habilitada para tu cuenta.':
   'Ese control no está disponible en esta vista o para tu cuenta ahora. Puedes continuar sin hacer cambios.'
  t.sinAncla=!ancla
- if(vvAyudaDocumentos.includes(tema)&&!vvAyudaDrive(t.cfg?.[tema]))aviso='Pendiente de contenido aprobado. Puedes omitir este paso y volver cuando esté listo.'
+ if(tema==='conducta'&&!vvAyudaDrive(t.cfg?.conducta))aviso='Pendiente de contenido aprobado. Puedes omitir este paso y volver cuando esté listo.'
  vvAyudaGlobito(t,info,ancla,aviso,false)
 }
 async function vvAyudaSiguiente(t,abierto=false){
@@ -6158,7 +6170,7 @@ async function vvAyudaSiguiente(t,abierto=false){
   const tema=t.ruta[t.i],fin=t.i===t.ruta.length-1
   const dialogo=document.querySelector('dialog[open]')
   if(!fin&&dialogo){t.error='Cierra el formulario y pulsa Siguiente. El recorrido no descarta cambios ni guarda datos.';t.aviso?.(t.error);return}
-  const faltaDocumento=vvAyudaDocumentos.includes(tema)&&!vvAyudaDrive(t.cfg?.[tema])
+  const faltaDocumento=tema==='genero'||tema==='conducta'&&!vvAyudaDrive(t.cfg?.conducta)
   const fallo=vvAyudaGuarda(t.x,z=>{
    if(!faltaDocumento&&!t.sinAncla&&!z.hechas.includes(tema))z.hechas.push(tema)
    if(fin&&t.modo==='bienvenida')z.bienvenida=true
@@ -6191,7 +6203,7 @@ function vvAyudaGlobito(t,info,ancla,ayuda,pendiente){
  vvAyudaNodo(g,'small','Paso '+(t.i+1)+' de '+t.ruta.length)
  vvAyudaNodo(g,'h2',info[0]);vvAyudaNodo(g,'p',info[1])
  if(ayuda)vvAyudaNodo(g,'p',ayuda,'vv-ayuda-pista')
- const omite=!pendiente&&(!ancla||vvAyudaDocumentos.includes(t.ruta[t.i])&&!vvAyudaDrive(t.cfg?.[t.ruta[t.i]]))
+ const omite=!pendiente&&(!ancla||t.ruta[t.i]==='genero'||vvAyudaDocumentos.includes(t.ruta[t.i])&&!vvAyudaDrive(t.cfg?.[t.ruta[t.i]]))
  const proximo=t.ruta[t.i+1]
  if(!pendiente)vvAyudaNodo(g,'p',proximo?'Siguiente tema: '+vvAyudaTemas[proximo][0]+'.':'Al terminar, volverás a Ayuda.','vv-ayuda-proximo')
  const mensaje=vvAyudaNodo(g,'p',t.error||'','vv-ayuda-error');mensaje.setAttribute('role','alert');t.aviso=s=>mensaje.textContent=s
@@ -6253,7 +6265,7 @@ async function vvAyudaProtocolos(padre,id,evento=false){
  if(!c.isConnected||!vvAyudaVigente(x))return
  e.remove()
  if(datos.error){const err=vvAyudaNodo(c,'p','No se pudieron consultar los protocolos. '+datos.error);err.setAttribute('role','alert');return}
- for(const [k,n] of [['salvaguarda','Salvaguarda'],['seguridad','Seguridad presencial']]){
+ for(const [k,n] of [['salvaguarda','Salvaguarda de niñeces, adolescencias y participantes externos'],['seguridad','Seguridad presencial']]){
   const bloque=vvAyudaNodo(c,'div');vvAyudaNodo(bloque,'h3',n);vvAyudaEnlace(bloque,datos[k],'Abrir protocolo aprobado')
  }
 }
@@ -6283,7 +6295,7 @@ function vvAyudaEditor(x,padre,cfg,proyecto){
  vvAyudaBoton(f,'Añadir paso',()=>{if(campo.value&&!ruta.includes(campo.value))ruta.push(campo.value);pintar()})
  pintar()
  const campos={}
- for(const [k,n] of proyecto?[['salvaguarda','Enlace aprobado de salvaguarda'],['seguridad','Enlace aprobado de seguridad presencial']]:[['conducta','Enlace aprobado del código de conducta'],['genero','Enlace aprobado del protocolo de género']]){
+ for(const [k,n] of proyecto?[['salvaguarda','Enlace aprobado de salvaguarda'],['seguridad','Enlace aprobado de seguridad presencial']]:[['conducta','Enlace aprobado del código de conducta']]){
   const label=vvAyudaNodo(f,'label',n),input=vvAyudaNodo(label,'input');input.type='url';input.value=cfg[k]||'';input.maxLength=1200;campos[k]=input
  }
  const l=vvAyudaNodo(f,'label',''),ck=vvAyudaNodo(l,'input');ck.type='checkbox'
@@ -6300,7 +6312,7 @@ function vvAyudaEditor(x,padre,cfg,proyecto){
   }catch(e){errores.textContent='No se pudo guardar. '+vvAyudaMensaje(e)}finally{guardar.disabled=false}
  }
 }
-async function vvAyudaPanel(padre){
+async function vvAyudaPanel(padre,seleccion){
  const x=vvAyudaContexto();if(!x)return
  const panel=vvAyudaNodo(padre,'div','','vv-ayuda-panel')
  const estado=vvAyudaEstado(x),guardado=estado.val
@@ -6351,23 +6363,32 @@ async function vvAyudaPanel(padre){
     if(!ctx.open||ctx.dataset.consulta)return;ctx.dataset.consulta='1';const cfg=await vvAyudaConfig(x,p.id)
     if(!ctx.isConnected||!vvAyudaVigente(x))return
     if(cfg.edita)vvAyudaEditor(x,ctx,cfg,p)
-    else vvAyudaNodo(ctx,'p',cfg.error?'No se pudo abrir la configuración. '+cfg.error:'La edición compartida no está disponible por ahora.')
+    else vvAyudaNodo(ctx,'p',cfg.error?'No se pudo abrir la configuración. '+cfg.error:'La edición compartida no está disponible en esta cuenta. Puedes consultar el recorrido sin editar.')
     if(cfg.edita)await vvAyudaVerResumen(x,ctx,p.id)
    })
   }
  }
+ const widgets={buscar:[busqueda],capacitacion:[opciones,aprobados,proyecto]}
+ const nivel=vvAyudaNodo(panel,'div','','vv-soporte-config')
+ widgets.capacitacion.push(nivel)
+ vvSoporteMenu(panel,x,widgets,seleccion)
  const cfg=await vvAyudaConfig(x)
  if(!panel.isConnected||!vvAyudaVigente(x))return
  for(const k of ['conducta','genero']){
   doc[k].replaceChildren()
+  if(k==='genero'){
+   if(marcas[k])marcas[k].textContent=' Piloto · requiere acuerdo colectivo'
+   doc[k].textContent='No está vigente. Lee las opciones en Protocolo de género y acompañamiento, en Ayuda. Aquí no se reciben reportes.'
+   continue
+  }
   if(marcas[k]&&!vvAyudaDrive(cfg[k]))marcas[k].textContent=' Pendiente de contenido aprobado'
   if(cfg.error){doc[k].textContent='No se pudo consultar este documento. '+cfg.error;doc[k].setAttribute('role','alert')}
   else vvAyudaEnlace(doc[k],cfg[k],'Abrir documento aprobado')
  }
- if(cfg.edita)vvAyudaEditor(x,panel,cfg,null)
- if(cfg.sinSQL)vvAyudaNodo(panel,'p','Puedes seguir la capacitación en este navegador. El avance compartido no está disponible por ahora.')
+ if(cfg.edita)vvAyudaEditor(x,nivel,cfg,null)
+ if(cfg.sinSQL)vvAyudaNodo(nivel,'p','No pudimos consultar la configuración compartida. Puedes seguir la capacitación en este navegador.')
  if(!cfg.sinSQL&&!cfg.error&&x.personal){
-  const caja=vvAyudaNodo(panel,'details');vvAyudaNodo(caja,'summary','Privacidad de mi avance')
+  const caja=vvAyudaNodo(nivel,'details');vvAyudaNodo(caja,'summary','Privacidad de mi avance')
   vvAyudaNodo(caja,'p','Administración recibe un conteo general. Si lo autorizas, tu coordinación recibe solo conteos de su equipo, nunca nombres ni pasos individuales.')
   const label=vvAyudaNodo(caja,'label'),ck=vvAyudaNodo(label,'input');ck.type='checkbox';ck.disabled=true
   vvAyudaNodo(label,'span','Incluir mi avance en el resumen de mis proyectos')
@@ -6379,7 +6400,7 @@ async function vvAyudaPanel(padre){
    }
   }catch(err){m.textContent='No se pudo leer tu preferencia. '+vvAyudaMensaje(err)}
  }
- if(!cfg.sinSQL&&!cfg.error&&x.admin)await vvAyudaVerResumen(x,panel,null)
+ if(!cfg.sinSQL&&!cfg.error&&x.admin)await vvAyudaVerResumen(x,nivel,null)
 }
 async function vvAyudaVerResumen(x,padre,id){
  const box=vvAyudaNodo(padre,'section','','vv-ayuda-resumen')
@@ -6389,6 +6410,203 @@ async function vvAyudaVerResumen(x,padre,id){
   vvAyudaNodo(box,'p',d.insuficiente?'Todavía no hay suficientes personas que compartan su avance.':
    d.completadas+' de '+d.registradas+' registros completaron la bienvenida. No incluye nombres ni pasos individuales.')
  }catch(err){const e=vvAyudaNodo(box,'p','No se pudo consultar el resumen. '+vvAyudaMensaje(err));e.setAttribute('role','alert')}
+}
+// Ayuda guiada. No hay chat, analítica, correo, mensajes externos ni captura de datos de género.
+const vvSoporteRPC=async(x,p_op,p_datos={})=>{
+ const r=await x.client.rpc('vv_soporte_02000',{p_op,p_datos});if(r.error)throw r.error;return r.data
+}
+const vvSoporteError=e=>vvAyudaSinSQL(e)?'Esta función requiere aprobar y aplicar la actualización 02000. No se envió nada.':vvAyudaMensaje(e)
+const vvSoporteH=(box,t,text)=>vvAyudaNodo(box,t,text)
+const vvSoporteEstado=box=>{const n=vvSoporteH(box,'p','');n.setAttribute('role','status');return n}
+const vvSoporteAlerta=box=>{const n=vvSoporteH(box,'p','');n.className='vv-ayuda-error';n.setAttribute('role','alert');return n}
+function vvSoporteLink(box,text,url){
+ const a=vvSoporteH(box,'a',text);a.href=url;if(url.startsWith('https:')){a.target='_blank';a.rel='noopener noreferrer'}return a
+}
+const vvSoporteRecursos=[
+ ['Línea de la Vida · 800 911 2000','tel:+528009112000','Orientación y apoyo emocional en México, las 24 horas.','https://www.gob.mx/conasama/articulos/linea-de-la-vida-800-911-2000'],
+ ['Emergencias en México · 911','tel:911','Atención inmediata si hay peligro; disponible todo el día. Llamada gratuita, sin cuenta. Pueden pedir tu ubicación para enviar ayuda.','https://www.gob.mx/911/es/articulos/servicio-de-atencion-de-llamadas-de-emergencias-9-1-1?idiom=es']
+]
+function vvSoporteUrgente(box){
+ vvSoporteH(box,'h2','Ayuda urgente')
+ vvSoporteH(box,'p','Si estás en peligro inmediato, llama al 911 ahora. No necesitas llenar un formulario del panel.')
+ for(const [nombre,tel,info,fuente] of vvSoporteRecursos){
+  const a=vvSoporteLink(box,nombre,tel);a.className='vv-soporte-telefono'
+  vvSoporteH(box,'p',info);vvSoporteLink(box,'Fuente oficial · revisada el 20 de diciembre de 2026',fuente)
+ }
+ vvSoporteH(box,'p','Si es seguro, ve a un lugar donde haya alguien de confianza y pídele que se quede contigo o te ayude a llamar. En una emergencia, sigue las indicaciones de quien atienda.')
+ vvSoporteH(box,'p','El panel no vigila esta pantalla ni sustituye la atención profesional.')
+}
+function vvSoporteGenero(box,urgente){
+ vvSoporteH(box,'h2','Protocolo de género y acompañamiento')
+ vvSoporteH(box,'p','En proceso · requiere acuerdo colectivo. Esta ruta no recibe, guarda ni envía reportes.')
+ vvSoporteH(box,'p','¿Qué necesitas hoy? Puedes leer las opciones sin escribir nada ni identificarte.')
+ const respuestas=vvSoporteH(box,'div',''),exp=vvSoporteH(box,'div','');exp.setAttribute('aria-live','polite')
+ const textos={
+  'Solo información':'El borrador del protocolo sigue en piloto y no está vigente. Cuando se apruebe, la ruta indicará quién recibe cada tipo de comunicación antes de que compartas información.',
+  'Contar una situación':'En la ruta confidencial propuesta, solo una persona designada conocería la identidad y el resto del comité recibiría el caso sin nombre. La ruta anónima no pide identidad ni permite seguimiento personal.',
+  'Hacer una denuncia':'Podrías elegir una vía anónima, sin identidad ni seguimiento personal, o confidencial, con la identidad limitada a la persona designada. El eventual formulario será externo y no estará disponible para Administración ni para coordinación del proyecto.',
+  'Activar el protocolo':'Activar el protocolo sería solicitar el procedimiento formal y avisar al comité autorizado, según las reglas que se aprueben. No se ha activado ningún procedimiento ni se ha avisado a nadie.'
+ }
+ for(const [n,t] of Object.entries(textos))vvAyudaBoton(respuestas,n,()=>{
+  exp.replaceChildren();vvSoporteH(exp,'h3',n);vvSoporteH(exp,'p',t)
+  if(n==='Contar una situación'||n==='Hacer una denuncia'){
+   vvAyudaBoton(exp,'Continuar sin compartir identidad',()=>{d.textContent='Sigues sin compartir identidad. No se ha enviado ningún reporte.'})
+   vvAyudaBoton(exp,'Ver qué implicaría compartirla',()=>{d.textContent='Antes de compartir, el formulario aprobado tendría que decir quién conocería tu nombre, qué nombre decides dar y qué pasaría después, y pedir tu confirmación. Hoy no se solicita ni se puede compartir tu identidad aquí.'})
+  }
+  const d=vvSoporteEstado(exp)
+  vvSoporteH(exp,'p','Sin formulario ni avisos activos: falta aprobar el protocolo, designar comité y punto focal y acordar accesos, folio, acuse y conservación.')
+ })
+ vvAyudaBoton(respuestas,'Necesito ayuda urgente',urgente)
+}
+async function vvSoporteCaptura(file){
+ if(!file)return null
+ if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>6*1024*1024)throw Error('Elige una imagen PNG, JPG o WebP de hasta 6 MB.')
+ const b=await createImageBitmap(file)
+ try{
+  const escala=Math.min(1,1250/Math.max(b.width,b.height));const c=document.createElement('canvas')
+  c.width=Math.max(1,Math.round(b.width*escala));c.height=Math.max(1,Math.round(b.height*escala))
+  c.getContext('2d').drawImage(b,0,0,c.width,c.height)
+  const uri=c.toDataURL('image/jpeg',.76)
+  if(uri.length>420000)throw Error('La captura es demasiado pesada. Recórtala o envía sin captura.')
+  return uri
+ }finally{b.close()}
+}
+function vvSoporteReportar(box,x,pre){
+ vvSoporteH(box,'h2','Reportar un problema de la página')
+ vvSoporteH(box,'p','Administración podrá leer el informe técnico. No incluyas correos, contraseñas, notas, datos personales ni reportes de género; revisa también la captura.')
+ const f=vvSoporteH(box,'form','')
+ vvSoporteH(f,'p','Vista: '+pre.vista+(pre.nombre?' · Proyecto: '+pre.nombre:' · Sin proyecto seleccionado'))
+ const inputs=['¿Qué intentaste hacer?','¿Qué pasó?'].map((s,i)=>{
+  const n=vvSoporteH(vvSoporteH(f,'label',s),'textarea','');n.required=true;n.maxLength=i?900:450;return n
+ })
+ const archivo=vvSoporteH(vvSoporteH(f,'label','Captura recortada (opcional)'),'input','');archivo.type='file';archivo.accept='image/png,image/jpeg,image/webp'
+ const consentimiento=vvSoporteH(f,'label',''),ck=vvSoporteH(consentimiento,'input','');ck.type='checkbox'
+ vvSoporteH(consentimiento,'span','Revisé que la captura no tenga datos privados.');consentimiento.hidden=true
+ archivo.onchange=()=>{consentimiento.hidden=!archivo.files.length;ck.checked=false;ck.required=!!archivo.files.length}
+ const enviar=vvSoporteH(f,'button','Enviar problema a Administración');enviar.type='submit'
+ const est=vvSoporteEstado(f),err=vvSoporteAlerta(f)
+ f.onsubmit=async e=>{
+  e.preventDefault();if(enviar.disabled||!vvAyudaVigente(x))return
+  err.textContent='';est.textContent='';enviar.disabled=true
+  try{
+   const captura=await vvSoporteCaptura(archivo.files[0])
+   if(!vvAyudaVigente(x)||!f.isConnected)return
+   const d=await vvSoporteRPC(x,'crear',{intento:inputs[0].value.trim(),problema:inputs[1].value.trim(),proyecto:pre.proyecto,vista:pre.vista,captura})
+   if(!d?.folio)throw Error('No se recibió folio.')
+   f.reset();consentimiento.hidden=true;ck.required=false
+   est.textContent='Recibido. Folio '+d.folio+'. El aviso de resolución aparecerá aquí.'
+   await ver()
+  }catch(e){err.textContent='No se pudo guardar el reporte. '+vvSoporteError(e)}finally{enviar.disabled=false}
+ }
+ const cambios=vvSoporteEstado(box)
+ const m=vvSoporteH(box,'details','')
+ vvSoporteH(m,'summary',x.admin?'Bandeja de correcciones':'Mis reportes y resoluciones')
+ const resultados=vvSoporteH(m,'div','')
+ m.ontoggle=()=>{if(m.open)void ver()}
+ if(!x.admin)void ver()
+ async function ver(){
+  resultados.replaceChildren();const aviso=vvSoporteEstado(resultados)
+  try{
+   const rows=await vvSoporteRPC(x,x.admin?'bandeja':'mis-reportes')
+   if(!vvAyudaVigente(x)||!aviso.isConnected)return
+   if(!Array.isArray(rows))throw Error('No se recibió la bandeja.')
+   const cerrados=rows.filter(r=>r.resuelto).length
+   cambios.textContent=!x.admin&&cerrados?'Administración marcó '+cerrados+' de tus reportes recientes como resueltos.':''
+   aviso.textContent=rows.length?'Últimos '+rows.length+' reportes.':'No hay reportes.'
+   for(const row of rows){
+    const item=vvSoporteH(resultados,'article','')
+    vvSoporteH(item,'h3',(row.resuelto?'Resuelto · ':'Por revisar · ')+row.folio)
+    vvSoporteH(item,'p',row.vista+' · Prioridad '+row.prioridad)
+    vvSoporteH(item,'p',row.intento);vvSoporteH(item,'p',row.problema)
+    if(x.admin&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(row.captura||'')){
+     const d=vvSoporteH(item,'details','');vvSoporteH(d,'summary','Ver captura adjunta')
+     const img=vvSoporteH(d,'img','');img.loading='lazy';img.alt='Captura del problema técnico reportado';img.src=row.captura
+    }
+    if(row.resuelto)vvSoporteH(item,'p','Administración marcó resuelto el '+new Date(row.resuelto).toLocaleDateString('es-MX')+'.')
+    if(x.admin&&!row.resuelto){
+     const e=vvSoporteAlerta(item),p=vvSoporteH(vvSoporteH(item,'label','Prioridad para revisar'),'select','')
+     for(const k of ['alta','normal','baja'])p.add(new Option(k,k,false,k===row.prioridad))
+     const accion=(label,resolver)=>{const b=vvAyudaBoton(item,label,async()=>{
+      if(!vvAyudaVigente(x))return;b.disabled=true;e.textContent=''
+      try{await vvSoporteRPC(x,'clasificar',{folio:row.folio,prioridad:p.value,resolver});await ver()}
+      catch(err){e.textContent=vvSoporteError(err);b.disabled=false}
+     })}
+     accion('Guardar prioridad',false);accion('Marcar resuelto',true)
+    }
+   }
+  }catch(e){aviso.textContent='No se pudo consultar el estado. '+vvSoporteError(e)}
+ }
+}
+function vvSoporteCuidados(box,x,urgente){
+ vvSoporteH(box,'h2','Estoy sobrecargada')
+ vvSoporteH(box,'p','Puedes ajustar lo de hoy sin explicar por qué. Este espacio de cuidados del equipo no es terapia ni atiende emergencias.')
+ const a=vvSoporteH(box,'div',''),nota=vvSoporteEstado(box),err=vvSoporteAlerta(box)
+ const consejos=[
+  ['Pedir apoyo a coordinación','Puedes decir: «¿Podemos repartir o reprogramar esta tarea?» No tienes que contar nada personal. Abre Equipo y permisos en tu proyecto para ubicar a tu coordinación.','misproyectos','Ver mis proyectos'],
+  ['Mover una tarea','Revisa la fecha en Mis tareas. Si tu rol no permite cambiarla, acuerda una fecha con quien coordina. Nada se mueve desde esta pantalla.','mio','Ver mis tareas'],
+  ['Bajar carga esta semana','Revisa tu carga y elige qué puedes dejar para después; conserva los compromisos ya acordados hasta revisarlos.','mio','Ver Mi energía esta semana'],
+  ['Hablar con alguien de confianza','Puedes pedir que te escuchen o que te ayuden a dar el siguiente paso. El panel no contacta a nadie por ti.']
+ ]
+ for(const [n,t,v,b] of consejos){const k=vvSoporteH(a,'details','');vvSoporteH(k,'summary',n);vvSoporteH(k,'p',t);if(v&&x.personal)vvAyudaBoton(k,b,()=>void vvNav30.abrir(v,()=>vvTablero(v)))}
+ vvAyudaBoton(a,'Ver recursos externos gratuitos',urgente)
+ if(!x.personal)return
+ const p=vvSoporteH(a,'details','');vvSoporteH(p,'summary','Pausar hoy')
+ vvSoporteH(p,'p','Marca como no disponibles hoy las tareas pendientes que tienes asignadas y vencen hoy (hora de Ciudad de México). No se borran ni cambian sus fechas; la marca termina al cambiar el día.')
+ const l=vvSoporteH(p,'label',''),ck=vvSoporteH(l,'input','');ck.type='checkbox'
+ vvSoporteH(l,'span','Compartir con las coordinaciones autorizadas de mis proyectos solo las tareas que necesitan apoyo o reprogramación. No se comparte un motivo ni tu calendario.')
+ const b=vvAyudaBoton(p,'Confirmar pausa de hoy',()=>void guardar('pausar',ck.checked))
+ const cancelar=vvAyudaBoton(p,'Quitar la pausa de hoy',()=>void guardar('reanudar',false));cancelar.hidden=true
+ async function guardar(op,compartir){
+  if(!vvAyudaVigente(x))return
+  b.disabled=cancelar.disabled=true;err.textContent=''
+  try{const r=await vvSoporteRPC(x,op,{compartir});if(!p.isConnected||!vvAyudaVigente(x))return
+   cancelar.hidden=!r?.pausada
+   ck.checked=!!r?.compartir
+   nota.textContent=r?.pausada?'Pausa de hoy guardada. '+r.total+' tareas marcadas. '+(r.compartir?'El aviso queda en el panel de tu coordinación, sin correo.':'No se compartió con coordinación.'):'No hay una pausa activa hoy.'
+  }catch(e){err.textContent='No se pudo consultar o guardar la pausa. '+vvSoporteError(e)}
+  finally{b.disabled=cancelar.disabled=false}
+ }
+ p.ontoggle=()=>{if(p.open)void guardar('mi-pausa',false)}
+}
+function vvSoporteInicio(box,x,items){
+ void vvSoporteRPC(x,'mi-pausa').then(r=>{
+  if(!box.isConnected||!vvAyudaVigente(x)||!r.pausada)return
+  vvSoporteH(box,'p','Pausa de hoy activa. Tus tareas conservan su fecha.')
+  const ids=new Set(r.tareas||[])
+  for(const [id,n] of items)if(ids.has(id))vvSoporteH(n,'small','No disponible hoy')
+ }).catch(e=>{if(box.isConnected&&vvAyudaVigente(x)&&!vvAyudaSinSQL(e))vvSoporteH(vvSoporteAlerta(box),'span','No se pudo revisar la pausa. '+vvSoporteError(e))})
+}
+async function vvSoporteCoordinacion(box,x,proyecto){
+ try{
+  const rows=await vvSoporteRPC(x,'avisos-coordinacion',{proyecto})
+  if(!box.isConnected||!vvAyudaVigente(x)||!rows.length)return
+  vvSoporteH(box,'h3','Tareas que necesitan apoyo hoy')
+  for(const r of rows)vvSoporteH(box,'p',r.tarea+' · '+r.persona+' compartió que requiere apoyo o reprogramación.')
+ }catch(e){if(box.isConnected&&vvAyudaVigente(x)&&!vvAyudaSinSQL(e))vvSoporteH(vvSoporteAlerta(box),'span','No se pudieron consultar los avisos de este proyecto. '+vvSoporteError(e))}
+}
+function vvSoporteMenu(panel,x,widgets,seleccion){
+ const opciones=vvAyudaNodo(panel,'nav','','vv-soporte-menu');opciones.setAttribute('aria-label','Tipos de ayuda')
+ const extras=vvAyudaNodo(panel,'section','','vv-soporte-extra')
+ let botones=[]
+ const lista=[
+  ['buscar','Necesito encontrar una función'],['capacitacion','Quiero recorrer la capacitación de la plataforma'],['reporte','Reportar un problema de la página'],
+  ['cuidados','Estoy sobrecargada'],['genero','Protocolo de género y acompañamiento · En proceso'],['urgente','Ayuda urgente']
+ ]
+ function mostrar(k,focus=false){
+  botones.forEach(([id,b])=>b.setAttribute('aria-pressed',String(id===k)))
+  for(const [id,els] of Object.entries(widgets))for(const el of els)el.hidden=id!==k
+  extras.replaceChildren();extras.hidden=!!widgets[k]
+  if(k==='reporte')vvSoporteReportar(extras,x,seleccion?.origen||{vista:'ayuda',proyecto:null})
+  if(k==='cuidados')vvSoporteCuidados(extras,x,()=>mostrar('urgente',true))
+  if(k==='genero')vvSoporteGenero(extras,()=>mostrar('urgente',true))
+  if(k==='urgente')vvSoporteUrgente(extras)
+  if(focus){const n=extras.querySelector('h2')||widgets[k]?.[0]?.querySelector('h2,input');if(n){if(n.tagName!=='INPUT')n.tabIndex=-1;n.focus()}}
+ }
+ const iconos={buscar:'search',capacitacion:'file-text',reporte:'megaphone',cuidados:'heart',genero:'shield',urgente:'circle-help'}
+ botones=lista.map(([id,label])=>[id,vvAyudaBoton(opciones,label,()=>mostrar(id,true),iconos[id])])
+ // Antes de los bloques guía; permite abrir directamente una ruta sin clicks artificiales.
+ panel.insertBefore(opciones,panel.children[1]);opciones.after(extras)
+ mostrar(seleccion?.modo||'buscar')
 }
 // Perfil público: cada integrante escribe su semblanza, elige su foto y decide si aparece en «Quiénes somos».
 // Coordinación general (o la cuenta de acceso general) ve la lista del equipo y puede corregir u ocultar perfiles.

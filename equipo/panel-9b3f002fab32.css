@@ -1326,6 +1326,18 @@ dialog .vv-ayuda-sombra{pointer-events:none}
 .vv-ayuda-panel{min-width:0;grid-template-columns:minmax(0,1fr)}
 .vv-ayuda-busqueda :is(label,input[type=search]){min-width:0;max-width:100%}
 .vv-ayuda-busqueda button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.vv-soporte-menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:.6rem;margin:0 0 1rem}
+.vv-ayuda-panel [hidden]{display:none!important}
+.vv-soporte-menu button,.vv-soporte-extra button,.vv-soporte-telefono{min-height:44px;overflow-wrap:anywhere}
+.vv-soporte-menu button{background:var(--vv-ap-boton,#62448c)!important;color:white!important;text-align:left;margin:0!important}
+.vv-soporte-menu button[aria-pressed="true"]{outline:2px solid #a55643;outline-offset:2px}
+.vv-soporte-extra{min-width:0;overflow-wrap:anywhere}
+.vv-soporte-extra form,.vv-tab-config-cuerpo form:has(input[accept^="image"]) {display:grid;gap:.65rem}
+.vv-soporte-extra textarea,.vv-tab-config-cuerpo textarea{display:block;box-sizing:border-box;width:100%;min-height:4.5rem;font:inherit}
+.vv-soporte-extra img,.vv-tab-config-cuerpo img{display:block;max-width:100%;height:auto}
+.vv-soporte-extra details{margin:.65rem 0}
+.vv-soporte-telefono{display:inline-flex;align-items:center;margin:.3rem 0;background:var(--vv-ap-boton,#62448c);color:white!important;border-radius:.55rem;padding:0 .65rem}
+.vv-soporte-config:not([hidden])>details,.vv-soporte-config:not([hidden])>section{margin-top:.55rem}
 
 .vv-energia-datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(9rem,100%),1fr));gap:.65rem;margin:.75rem 0}.vv-energia-datos>div{border-radius:1rem;background:#f5f1e9;color:#16283a;padding:.65rem .8rem;display:grid;gap:.1rem;min-width:0}.vv-energia-datos strong{font-size:1.25rem}.vv-energia-datos span{font-size:.9rem}.vv-energia-aviso:empty{display:none}.vv-energia-aviso[role=alert]{color:#832840}.vv-energia-compartir{margin-top:.85rem}.vv-energia-compartir summary{cursor:pointer;min-height:2.75rem;padding-top:.55rem}.vv-energia-compartir button,.vv-energia-compartir select{min-height:2.75rem;margin:.15rem .25rem .15rem 0;max-width:100%}.vv-energia-equipo{margin-top:1rem}
 

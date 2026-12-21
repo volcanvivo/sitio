@@ -2949,7 +2949,6 @@ const vvTabGrupos=[['mio'],['resumen'],['colectivo'],['g-cal','calendar-days','C
 const vvTabSubNombre={equipo:'Equipo',proyectos:'Proyectos nuevos',enlaces:'Carpetas y calendario',documentos:'Documentos'};
 // Energía que pide una actividad o tarea, y su tipo: ayudan a repartir la carga y a cuidarnos en colectivo.
 // Colores de la barra izquierda: [nombre, fondo, ¿es claro?]. Todos con contraste alto con su texto y su logo.
-const vvTabTemas={noche:['Noche','#2f2a5c',false],morado:['Morado','#4a3d96',false],oceano:['Océano','#1d3b57',false],bosque:['Bosque','#28483a',false],lavanda:['Lavanda','#e4dcf7',true],papel:['Papel','#f3ecdf',true],durazno:['Durazno','#f7dccf',true]};
 const vvTabEnergia={baja:['●○○','Poca energía',1],media:['●●○','Energía media',2],alta:['●●●','Mucha energía',3]};
 const vvTabTipos={territorio:['tree-deciduous','En territorio'],escritorio:['laptop','Escritorio'],comunicacion:['megaphone','Comunicación'],cuidados:['heart','Cuidados'],logistica:['package','Logística y materiales'],creativa:['palette','Creativa'],reunion:['users-round','Reunión']};
 const vvTabPuntos=t=>vvTabEnergia[t.energia]?.[2]||2;
@@ -3608,16 +3607,10 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
  const lateral=nodo('aside','','vv-tab-lateral',app);
  const fijo=nodo('div','','inicioFijo30',lateral),marca=nodo('div','','vv-tab-marca',fijo);vvNav30.marca(marca)
  const logo=document.querySelector('.vv-logo');if(logo){const l=logo.cloneNode();l.classList.add('vv-tab-logo');marca.append(l)}
- // Color de la barra: se guarda en la cuenta de cada persona. Los fondos claros usan el logo oscuro y texto oscuro.
- const temaGuardado=()=>real?.user?.user_metadata?.color_panel||(()=>{try{return localStorage.getItem('vv-color-panel')}catch{return null}})()||'noche';
- const aplicarTema=id=>{
-  if(!vvTabTemas[id])id='noche';
-  for(const k of Object.keys(vvTabTemas))app.classList.remove('vv-tab-tema-'+k);app.classList.add('vv-tab-tema-'+id);
-  const claro=vvTabTemas[id][2],img=marca.querySelector('.vv-tab-logo'),fuente=document.querySelector(claro?'.vv-logo-oscuro':'.vv-logo');
-  if(img&&fuente)img.src=fuente.src;
-  try{localStorage.setItem('vv-color-panel',id)}catch{}
- };
- aplicarTema(temaGuardado());
+ // Valores seguros para el tablero original y preferencias de la cuenta activa.
+ app.style.setProperty('--t-morado','var(--vv-ap-boton,#5b4bb8)');
+ app.style.setProperty('--t-oscuro','var(--vv-ap-boton,#5b4bb8)');
+ vvAparienciaActivar();
  nodo('strong','Volcán Vivo',null,marca);
  nodo('p',institucional?'Administración':persona?'Hola, '+persona.nombre:'Hola','vv-tab-hola',lateral);
  if(asignaciones.length&&asignaciones.every(a=>a.rol==='aliada')){const ids=[...new Set(asignaciones.map(a=>a.organizacion_id).filter(Boolean))];
@@ -3628,59 +3621,8 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
  const mioEtiqueta=nodo('label','','vv-tab-mio',lateral);const mioCaja=nodo('input','','',mioEtiqueta);mioCaja.type='checkbox';mioCaja.checked=estado.soloMio;nodo('span','Solo lo mío',null,mioEtiqueta);
  mioCaja.disabled=!persona
  mioCaja.onchange=()=>{estado.soloMio=!!persona&&mioCaja.checked;if(!estado.soloMio&&estado.vista==='mio')estado.vista='lista';pintar()}
- // Modo calma: menos color y sin movimiento, letra más grande. Se recuerda en este navegador.
- const calma=nodo('label','','vv-tab-mio');const calmaCaja=nodo('input','','',calma);calmaCaja.type='checkbox';nodo('span','Modo calma',null,calma);
- try{calmaCaja.checked=localStorage.getItem('vv-tab-calma')==='1'}catch{}
- app.classList.toggle('vv-tab-calma',calmaCaja.checked);
- calmaCaja.onchange=()=>{app.classList.toggle('vv-tab-calma',calmaCaja.checked);try{localStorage.setItem('vv-tab-calma',calmaCaja.checked?'1':'0')}catch{}};
  const pie=nodo('div','','vv-tab-pie',lateral);
- // ── Configuración: color, modo calma, vistas y avisos por correo, todo en una ventana ──
- // Colores de recuadros y botones: el fondo del panel no cambia. Todos salen de la paleta de Volcán Vivo.
- // Recuadros: tonos claros con texto oscuro. Botones: tonos oscuros con texto blanco (contraste 4.5:1 o más).
- const vvRecuadros={crema:['Crema','#fffaf2'],lavanda:['Lavanda','#f1ecfb'],azul:['Azul cielo','#eaf2fb'],lima:['Lima','#f1f6e6'],durazno:['Durazno','#fcebe4'],amarillo:['Amarillo','#fdf4da']};
- const vvBotones={morado:['Morado','#5b4bb8'],noche:['Noche','#2f2a5c'],oceano:['Océano','#22618f'],bosque:['Bosque','#3f6b3c'],terracota:['Terracota','#a24d32']};
- // Combinaciones sugeridas: barra + recuadros + botones que se ven bien juntos.
- const vvSugeridas=[['Volcán Vivo','noche','crema','morado'],['Lavanda nocturna','morado','lavanda','noche'],['Agua','oceano','azul','oceano'],['Milpa','bosque','lima','bosque'],['Atardecer','durazno','durazno','terracota'],['Papel y sol','papel','amarillo','noche']];
- const meta=()=>real?.user?.user_metadata||{};
- const ponerMeta=x=>{if(real?.user)real.user.user_metadata={...meta(),...x}};
- const leer=(k,def,dic)=>{let v=meta()[k];if(!v)try{v=localStorage.getItem('vv-'+k)}catch{}return dic[v]?v:def};
- const aplicarAcentos=(rec,bot)=>{app.style.setProperty('--t-crema',vvRecuadros[rec][1]);app.style.setProperty('--t-morado',vvBotones[bot][1]);app.style.setProperty('--t-oscuro',vvBotones[bot][1]);try{localStorage.setItem('vv-color_recuadros',rec);localStorage.setItem('vv-color_botones',bot)}catch{}};
- aplicarAcentos(leer('color_recuadros','crema',vvRecuadros),leer('color_botones','morado',vvBotones));
- const guardarColores=async(datos,texto)=>{
-  const r=await client.auth.updateUser({data:datos});
-  if(r.error){aviso('Se usará en esta computadora, pero no se pudo guardar en tu cuenta.');return}
-  aviso(texto);
- };
- const seccionApariencia=d=>{
-  const pintarSeccion=()=>{d.replaceChildren();seccionApariencia(d)};
-  const actualTema=temaGuardado(),actualRec=leer('color_recuadros','crema',vvRecuadros),actualBot=leer('color_botones','morado',vvBotones);
-  nodo('h3','Combinaciones sugeridas','vv-tab-config-sub',d);
-  nodo('p','Colores de Volcán Vivo que combinan entre sí. Elige una y, si quieres, ajústala abajo. El fondo del panel no cambia.','vv-tab-gris',d);
-  const sug=nodo('div','','vv-tab-temas',d);sug.setAttribute('role','radiogroup');sug.setAttribute('aria-label','Combinaciones sugeridas');
-  for(const [nombre,tema,rec,bot] of vvSugeridas){
-   const b=boton(sug,'',async()=>{aplicarTema(tema);aplicarAcentos(rec,bot);ponerMeta({color_panel:tema,color_recuadros:rec,color_botones:bot});pintarSeccion();await guardarColores({color_panel:tema,color_recuadros:rec,color_botones:bot},'Listo: usas la combinación «'+nombre+'».')},'vv-tab-tema');
-   b.setAttribute('role','radio');b.setAttribute('aria-checked',String(tema===actualTema&&rec===actualRec&&bot===actualBot));b.setAttribute('aria-label',nombre);
-   const m=nodo('span','','vv-tab-tema-muestra vv-tab-muestra-triple',b);m.setAttribute('aria-hidden','true');
-   m.style.background='linear-gradient(90deg,'+vvTabTemas[tema][1]+' 0 34%,'+vvRecuadros[rec][1]+' 34% 67%,'+vvBotones[bot][1]+' 67%)';
-   nodo('span',nombre,null,b);
-  }
-  const fila=(titulo,ayuda,dic,actual,aplicar,clave)=>{
-   nodo('h3',titulo,'vv-tab-config-sub',d);nodo('p',ayuda,'vv-tab-gris',d);
-   const g=nodo('div','','vv-tab-colores',d);g.setAttribute('role','radiogroup');g.setAttribute('aria-label',titulo);
-   for(const [id,v] of Object.entries(dic)){const [nombre,color]=Array.isArray(v)?v:[v[0],v[1]];
-    const b=boton(g,'',async()=>{aplicar(id);ponerMeta({[clave]:id});pintarSeccion();await guardarColores({[clave]:id},'Listo: '+titulo.toLowerCase()+' en '+nombre.toLowerCase()+'.')},'vv-tab-color');
-    b.setAttribute('role','radio');b.setAttribute('aria-checked',String(id===actual));b.title=nombre;b.setAttribute('aria-label',nombre);
-    const c=nodo('span','','vv-tab-color-punto',b);c.style.background=color;nodo('span',nombre,null,b);
-   }
-  };
-  fila('Barra','El color de la barra de la izquierda.',Object.fromEntries(Object.entries(vvTabTemas).map(([k,v])=>[k,[v[0],v[1]]])),actualTema,id=>aplicarTema(id),'color_panel');
-  fila('Recuadros','El color de las tarjetas y cajas.',vvRecuadros,actualRec,id=>aplicarAcentos(id,leer('color_botones','morado',vvBotones)),'color_recuadros');
-  fila('Botones','El color de los botones principales y de la pestaña elegida.',vvBotones,actualBot,id=>aplicarAcentos(leer('color_recuadros','crema',vvRecuadros),id),'color_botones');
-   nodo('h3','Modo calma','vv-tab-config-sub',d);
-  nodo('p','Menos color, sin movimiento y letra más grande. Se recuerda en este navegador.','vv-tab-gris',d);
-  const cajaCalma=nodo('div','','vv-tab-config-lista',d);cajaCalma.append(calma);
- };
- // Mis vistas: cada persona elige qué pestañas ve. Se guarda en su cuenta, como el color.
+ // Mis vistas: cada persona elige qué pestañas ve. Se guarda en su cuenta, si está disponible.
  // «Mi espacio» siempre queda, porque es su punto de partida.
  const ocultasGuardadas=()=>{const m=real?.user?.user_metadata?.vistas_ocultas;if(Array.isArray(m))return m;try{return JSON.parse(localStorage.getItem('vv-vistas-ocultas')||'[]')}catch{return []}};
  estado.vistasOcultas=new Set(ocultasGuardadas());
@@ -3748,26 +3690,27 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
    estadoAvisos.textContent=(activo.checked?'Listo: recibirás avisos '+(frec.value==='diario'?'cada día':'cada '+dia.selectedOptions[0].textContent.toLowerCase())+' a las '+hora.selectedOptions[0].textContent.replace(/\.$/,'')+'.':'Listo: no recibirás avisos por correo.');
   };
  };
- const secciones=[['apariencia','🎨 Apariencia',seccionApariencia],['vistas','☰ Mis vistas',seccionVistas],['avisos','✉ Avisos por correo',seccionAvisos]];
- const abrirConfiguracion=(inicial='apariencia')=>{
+ const secciones=[...(vvAparienciaClave()?[['apariencia','Apariencia',vvAparienciaControles]]:[]),['vistas','Mis vistas',seccionVistas],['avisos','Avisos por correo',seccionAvisos]];
+ const abrirConfiguracion=(inicial=secciones[0][0])=>{
   const d=ventana('Configuración');d.classList.add('vv-tab-config');
   const pestanas=nodo('div','','vv-tab-config-pestanas',d);pestanas.setAttribute('role','tablist');pestanas.setAttribute('aria-label','Secciones de configuración');
   const cuerpo=nodo('div','','vv-tab-config-cuerpo',d);cuerpo.setAttribute('role','tabpanel');
   const mostrar=id=>{
    pestanas.querySelectorAll('button').forEach(b=>{const si=b.dataset.id===id;b.setAttribute('aria-selected',String(si));b.tabIndex=si?0:-1});
-   cuerpo.replaceChildren();calma.remove();secciones.find(s=>s[0]===id)[2](cuerpo);
+   cuerpo.replaceChildren();secciones.find(s=>s[0]===id)[2](cuerpo);
   };
   for(const [id,texto] of secciones){const b=nodo('button',texto,'vv-tab-config-pestana',pestanas);b.type='button';b.dataset.id=id;vvRotularIcono(b,texto);b.setAttribute('role','tab');b.onclick=()=>mostrar(id)}
   pestanas.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const bs=[...pestanas.children],i=bs.indexOf(document.activeElement);if(i<0)return;const n=bs[(i+(e.key==='ArrowRight'?1:bs.length-1))%bs.length];n.focus();n.click()});
   mostrar(inicial);
  };
- const configBoton=boton(pie,'⚙ Configuración',()=>abrirConfiguracion(),'vv-tab-enlace');vvAyudaMarca(configBoton,'configuracion');configBoton.setAttribute('aria-label','Configuración: color, modo calma, vistas y avisos por correo');
+ const configBoton=boton(pie,'⚙ Configuración',()=>abrirConfiguracion(),'vv-tab-enlace');vvAyudaMarca(configBoton,'configuracion');configBoton.setAttribute('aria-label','Configuración: apariencia, vistas y avisos por correo');
 
  if(typeof vvAccesoSalir==='function')boton(pie,'⏻ Salir',()=>{cerrar();vvAccesoSalir()},'vv-tab-enlace');
  const principal=nodo('div','','vv-tab-principal',app);
  vvRotularIcono(boton(principal,'Volver a mi inicio',vvNav30.casa,'volver30'),'Volver a mi inicio','arrow-left')
  const cabeza=nodo('div','','vv-tab-cabeza',principal);
  const titulo=nodo('h1','','',cabeza);
+ if(vvAparienciaClave())vvRotularIcono(boton(cabeza,'Apariencia',vvAparienciaAbrir,'vv-ap-abrir'),'Apariencia','palette');
  const navFechas=nodo('div','','vv-tab-fechas',cabeza);
  const herramientas=nodo('div','','vv-tab-herramientas',cabeza);
  const buscar=nodo('input','','vv-tab-buscar',herramientas);buscar.type='search';buscar.placeholder='Título o proyecto…';buscar.setAttribute('aria-label','Buscar por título o proyecto');
@@ -7004,6 +6947,99 @@ async function vvPrestamosVencidosResumen(cliente){
  if(r.data?.version!==8||!Array.isArray(r.data.bienes))throw Error('Falta habilitar el inventario 00800.')
  return r.data.bienes.filter(m=>m.reservas.some(x=>x.estado==='prestado'&&x.hasta&&x.hasta<(r.data.hoy||vvHoyPanel()))).length
 }
+// Preferencias visuales locales: nunca leer colores sin cuenta ni escribir metadatos de Supabase.
+const vvAparienciaColores=Object.freeze({morado:'Morado original',verde:'Verde original',terracota:'Terracota suave',ambar:'Ámbar',rosa:'Rosa volcán',agua:'Azul agua'});
+const vvAparienciaCampos=[
+ ['esquinas','Esquinas','redondas','Redondeadas','rectas','Rectas'],
+ ['bordes','Bordes de tarjetas','si','Con borde','no','Sin borde'],
+ ['letra','Tamaño de letra','normal','Normal','grande','Grande'],
+ ['contraste','Contraste','normal','Normal','alto','Alto'],
+ ['movimiento','Reducir movimiento','no','No','si','Sí']
+];
+const vvAparienciaOriginal={color:'morado',...Object.fromEntries(vvAparienciaCampos.map(([k,,v])=>[k,v]))};
+let vvAparienciaSecuencia=0;
+function vvAparienciaClave(){
+ const cuenta=window.__vvAccesoReal;
+ return cuenta?.permitido&&cuenta.user?.id&&vvAccesoPersona&&!vvEsCuentaAdministrativa()
+  ?'vv-apariencia-v1:'+cuenta.user.id:null;
+}
+function vvAparienciaLeer(clave){
+ const valores={...vvAparienciaOriginal};
+ if(!clave)return valores;
+ try{
+  const dato=JSON.parse(localStorage.getItem(clave)||'null');
+  if(dato&&Object.hasOwn(vvAparienciaColores,dato.color))valores.color=dato.color;
+  for(const [k,,a,,b] of vvAparienciaCampos){if(dato?.[k]===a||dato?.[k]===b)valores[k]=dato[k]}
+ }catch{}
+ return valores;
+}
+function vvAparienciaAplicar(valores=null){
+ const cuerpo=document.body;
+ for(const [k,v] of Object.entries(vvAparienciaOriginal)){
+  const attr='data-vv-ap-'+k;
+  if(valores&&valores[k]!==v)cuerpo.setAttribute(attr,valores[k]);
+  else cuerpo.removeAttribute(attr);
+ }
+ // Los colores claros necesitan la variante oscura del logo; no tocar los logos de proyectos.
+ const claro=['terracota','ambar','rosa','agua'].includes(valores?.color);
+ const marca=document.querySelector('#vv-tablero .vv-tab-logo');
+ const fuente=document.querySelector(claro?'.vv-logo-oscuro':'.vv-logo');
+ if(marca&&fuente&&marca.src!==fuente.src)marca.src=fuente.src;
+}
+function vvAparienciaActivar(){const clave=vvAparienciaClave();vvAparienciaAplicar(clave?vvAparienciaLeer(clave):null)}
+function vvAparienciaNodo(p,tag,texto,clase){
+ const el=document.createElement(tag);if(clase)el.className=clase;if(texto)el.textContent=texto;p.append(el);return el;
+}
+function vvAparienciaControles(padre){
+ const clave=vvAparienciaClave();
+ if(!clave){vvAparienciaNodo(padre,'p','La apariencia personal requiere una cuenta personal del panel.');return}
+ const cuenta=window.__vvAccesoReal;
+ let valores=vvAparienciaLeer(clave);
+ const forma=vvAparienciaNodo(padre,'div',null,'vv-ap-controles');
+ vvAparienciaNodo(forma,'p','Los cambios se ven al instante y solo se guardan en este navegador para tu cuenta. Los colores de los proyectos no cambian.');
+ const campos=vvAparienciaNodo(forma,'div',null,'vv-ap-campos');
+ const controles={};
+ const selector=(k,titulo,opciones)=>{
+  const grupo=vvAparienciaNodo(campos,"div",null,"vv-ap-campo");
+  const l=vvAparienciaNodo(grupo,"label",titulo),s=vvAparienciaNodo(grupo,"select");
+  s.id="vv-ap-"+k+"-"+(++vvAparienciaSecuencia);l.htmlFor=s.id;
+  for(const [v,nombre] of opciones){const o=vvAparienciaNodo(s,'option',nombre);o.value=v}
+  s.value=valores[k];controles[k]=s;
+  s.addEventListener('change',()=>{
+   if(cuenta!==window.__vvAccesoReal||clave!==vvAparienciaClave())return;
+   valores={...valores,[k]:s.value};
+   vvAparienciaAplicar(valores);persistir(false);
+  });
+ };
+ selector('color','Color principal',Object.entries(vvAparienciaColores));
+ for(const [k,n,a,na,b,nb] of vvAparienciaCampos)selector(k,n,[[a,na],[b,nb]]);
+ const muestra=vvAparienciaNodo(forma,'div',null,'vv-ap-muestra');
+ vvAparienciaNodo(muestra,'strong','Vista previa');
+ vvAparienciaNodo(muestra,'p','Así se ven tus tarjetas y tus acciones.');
+ vvAparienciaNodo(muestra,'span','Acción principal','vv-ap-ejemplo');
+ const restaurar=vvAparienciaNodo(forma,'button','Volver a colores de Volcán Vivo','vv-ap-restaurar');restaurar.type='button';
+ const aviso=vvAparienciaNodo(forma,'p',null,'vv-ap-estado');aviso.setAttribute('role','status');
+ function persistir(reset){
+  try{
+   if(reset)localStorage.removeItem(clave);else localStorage.setItem(clave,JSON.stringify(valores));
+   aviso.textContent=reset?'Volviste a la apariencia de Volcán Vivo.':'Guardado en este navegador.';
+  }catch{aviso.textContent='El navegador no pudo guardar el cambio. Se aplicó solo temporalmente.'}
+ }
+ restaurar.onclick=()=>{
+  if(cuenta!==window.__vvAccesoReal||clave!==vvAparienciaClave())return;
+  valores={...vvAparienciaOriginal};for(const [k,s] of Object.entries(controles))s.value=valores[k];
+  vvAparienciaAplicar(valores);persistir(true);
+ };
+}
+function vvAparienciaAbrir(){
+ if(!vvAparienciaClave()||document.querySelector('.vv-ap-dialogo[open]'))return;
+ const d=vvAparienciaNodo(document.body,'dialog',null,'vv-ap-dialogo');
+ d.setAttribute('aria-label','Apariencia');
+ const cab=vvAparienciaNodo(d,'div',null,'vv-ap-cabecera');
+ vvAparienciaNodo(cab,'h2','Apariencia');
+ const cerrar=vvAparienciaNodo(cab,'button','Cerrar','vv-ap-cerrar');cerrar.type='button';cerrar.onclick=()=>d.close();
+ vvAparienciaControles(d);d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();
+}
 // Entrada al panel con cuenta real de Supabase.
 // 1) Página general de inicio de sesión. 2) «Hola, nombre» con lo que cada persona puede hacer según sus accesos.
 // Solo se entra con cuenta: ya no hay demostración con datos de ejemplo.
@@ -7154,6 +7190,7 @@ async function vvAcceso(){
  vvAccesoPantallaLogin('');
 }
 function vvAccesoPantallaLogin(aviso){
+ vvAparienciaAplicar();
  vvAccesoLimpiar();
  el('mode').textContent='VOLCÁN VIVO · EQUIPO';el('heading').textContent='Panel del equipo';
  const card=add(root,'section','','vv-acceso-card');
@@ -7252,6 +7289,7 @@ async function vvAccesoEntrar(user){
  if(!user.user_metadata?.clave_propia)vvSegVentanaClave({obligatoria:true});
 }
 async function vvAccesoAbrirPanelInicial(user){
+ vvAparienciaActivar();
  const rutaRecarga=location.hash.replace(/^#\//,'')
  vvNav30.inicio();
  if(user.user_metadata?.clave_propia&&await vvAyudaReanudarRecarga())return
@@ -7261,6 +7299,7 @@ async function vvAccesoAbrirPanelInicial(user){
  }else vvAccesoInicio();
 }
 async function vvAccesoSalir(mensaje){
+ vvAparienciaAplicar();
  vvAyudaCerrar(false);vvAyudaAbrirError='';vvNav30.salir();vvNav30.cerrarTablero()
  vvSegDetener();
  document.querySelectorAll('dialog[open]').forEach(d=>{try{d.close()}catch{}});
@@ -7273,6 +7312,7 @@ function vvAccesoCabecera(){
  el('account').replaceChildren();
  const who=add(el('account'),'span',vvEsCuentaAdministrativa()?'Administración · Volcán Vivo':vvAccesoPersona?.nombre_completo||vvAccesoPersona?.nombre||window.__vvAccesoReal?.user?.email||'','vv-acceso-quien');
  who.title='Cuenta con la que entraste';
+ if(vvAparienciaClave())vvRotularIcono(button(el('account'),'Apariencia',vvAparienciaAbrir,'soft vv-ap-abrir'),'Apariencia','palette');
  const clave=button(el('account'),'🔑 Contraseña',vvCambiarContrasena,'soft');clave.title='Cambiar mi contraseña';clave.setAttribute('aria-label','Cambiar mi contraseña');
  const salir=button(el('account'),'⏻ Salir',vvAccesoSalir,'soft');salir.title='Cerrar sesión';salir.setAttribute('aria-label','Cerrar sesión');
 }

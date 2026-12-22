@@ -2204,6 +2204,78 @@ body[data-vv-ap-fondo=oscuro] :is(small.vv-tab-carga,#vv-oscuro-carga){backgroun
 /* La etiqueta de la barra lateral no lleva caja en oscuro. */
 body[data-vv-ap-fondo=oscuro] .vv-etq017{background:transparent!important;border:0!important}
 
+/* Enfoque lateral: vista sencilla mientras se define el Ecosistema. Círculo, un botón morado y especies. */
+#vv-tablero .vv-tab-logros,dialog.vv-enfoque-lateral{--enf-papel:#FFFAF2;--enf-tinta:#2A2238;--enf-tinta2:#5A4E66;--enf-aro:#E4DAF7;--enf-avance:#6A4C93;--enf-tarjeta:#fff;--enf-linea:#D7CDF3;--enf-verde:#386641}
+dialog.vv-enfoque-lateral{position:fixed;inset:0 0 0 auto;margin:0;width:min(100vw,420px);max-width:100vw;height:100dvh;max-height:100dvh;border:0;border-left:1.5px solid var(--enf-linea);border-radius:0;padding:14px 20px 28px;box-shadow:-10px 0 34px rgba(46,39,71,.18);overflow:hidden auto;overscroll-behavior:contain}
+body[data-vv-ap-fondo=oscuro] #vv-tablero .vv-tab-logros,body[data-vv-ap-fondo=oscuro] dialog.vv-enfoque-lateral{--enf-papel:#2E2747;--enf-tinta:#F3EDFF;--enf-tinta2:#D9CFF2;--enf-aro:#4A3F6E;--enf-avance:#CDBFF5;--enf-tarjeta:#3C3360;--enf-linea:#5A4D86;--enf-verde:#BFE0A8}
+body[data-vv-ap-fondo=oscuro] dialog.vv-enfoque-lateral,body[data-vv-ap-fondo=oscuro] dialog.vv-enfoque-lateral .vv-enfoque{background:#2E2747!important}
+dialog.vv-enfoque-lateral::backdrop{background:rgba(46,39,71,.28)}
+.vv-enfoque-lateral .vv-tab-ventana-cab{margin:0 0 4px}
+.vv-enfoque-lateral .vv-enfoque>div{display:flex;flex-direction:column}
+.vv-enfoque-lateral .vv-enfoque h3{font-size:18px;margin:4px 0}
+.vv-enfoque-lateral .vv-enfoque-titulo017{margin:-.3rem 0 .2rem;font-weight:500;font-size:14px}
+.vv-enfoque-circulo{position:relative;width:min(208px,62vw);aspect-ratio:1;margin:10px auto 12px;display:grid;place-items:center;text-align:center}
+.vv-enfoque-circulo svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.vv-enfoque-circulo circle{fill:none;stroke-width:11}
+.vv-enfoque-circulo .vv-aro-base{stroke:var(--enf-aro)}
+.vv-enfoque-circulo .vv-aro-avance{stroke:var(--enf-avance);stroke-dasharray:100;stroke-dashoffset:100}
+dialog.vv-enfoque-lateral .vv-enfoque-circulo .vv-enfoque-reloj{margin:0;font-size:54px;line-height:1;color:var(--enf-tinta)!important}
+dialog.vv-enfoque-lateral .vv-enfoque-circulo .vv-enfoque-unidad{margin:6px 0 0;font-size:15px;color:var(--enf-tinta2)!important}
+.vv-enfoque-bloques{display:flex;justify-content:center;gap:8px;margin:0 0 14px}
+.vv-enfoque-lateral .vv-enfoque-bloques label{position:relative;margin:0;display:block}
+dialog.vv-enfoque-lateral .vv-enfoque-bloques input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}
+.vv-enfoque-bloques span{display:grid;place-items:center;min-height:44px;padding:0 16px;border:1.5px solid var(--enf-linea);border-radius:999px;font-weight:600}
+dialog.vv-enfoque-lateral .vv-enfoque-bloques input:checked+span{border-color:#6A4C93;background:#CDBFF5;color:#2A2238!important}
+.vv-enfoque-bloques input:focus-visible+span{outline:3px solid var(--enf-avance);outline-offset:2px}
+dialog.vv-enfoque-lateral .vv-enfoque button.vv-enfoque-iniciar{justify-content:center;width:100%;min-height:52px;font-size:17px;border:0}
+.vv-enfoque-lateral .vv-enfoque-acciones{justify-content:center}
+.vv-enfoque-lateral .vv-enfoque-ahora{background:var(--enf-tarjeta);border-left-color:var(--enf-avance)}
+.vv-enfoque-logro{padding:.7rem .9rem;border-radius:14px;background:var(--enf-tarjeta);border:1.5px solid var(--enf-verde);font-weight:600}
+.vv-especies{margin:20px 0 6px}
+body :is(dialog.vv-enfoque-lateral,#vv-tablero .vv-tab-logros) .vv-especies-nota{margin:0 0 10px;font-size:14px;color:var(--enf-tinta2)!important}
+.vv-especies-lista{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+body :is(dialog.vv-enfoque-lateral,#vv-tablero .vv-tab-logros) button.vv-especie.vv-especie.vv-especie{position:relative;display:flex;flex-direction:column;align-items:center;gap:0;width:100%;height:100%;padding:6px 4px 9px;border:1.5px solid var(--enf-linea)!important;border-radius:16px!important;background:var(--enf-tarjeta)!important;color:var(--enf-tinta)!important;text-align:center}
+body :is(dialog.vv-enfoque-lateral,#vv-tablero .vv-tab-logros) button.vv-especie.vv-especie.vv-especie:is(:hover,[aria-expanded=true]){border-color:var(--enf-avance)!important}
+body :is(dialog.vv-enfoque-lateral,#vv-tablero .vv-tab-logros) button.vv-especie.vv-especie.vv-especie.vv-especie-nueva{border:2.5px solid var(--enf-verde)!important}
+.vv-especie-dibujo{width:100%;max-width:84px;aspect-ratio:1;background:#EEF3DF;border-radius:12px;padding:5px;box-sizing:border-box}
+.vv-especie strong{font-size:14px;line-height:1.2;margin-top:6px}
+body :is(dialog.vv-enfoque-lateral,#vv-tablero .vv-tab-logros) .vv-especie small{font-size:12px!important;line-height:1.35;color:var(--enf-verde)!important;font-weight:600}
+body :is(dialog.vv-enfoque-lateral,#vv-tablero .vv-tab-logros) .vv-especie-veces{position:absolute;top:8px;right:8px;padding:0 6px;border-radius:999px;background:#6A4C93;color:#fff!important;font-size:12px;font-weight:700}
+.vv-especie-ficha{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;margin-top:10px;padding:12px;border:1.5px solid var(--enf-avance);border-radius:16px;background:var(--enf-tarjeta)}
+.vv-especie-ficha[hidden]{display:none}
+.vv-especie-ficha h4{margin:0;font-size:17px;color:var(--enf-tinta)}
+.vv-especie-ficha p{margin:.4rem 0;font-size:14px;line-height:1.45}
+.vv-especie-ficha em{font-size:14px;color:var(--enf-tinta2)}
+.vv-especie-ficha a{color:inherit;text-decoration:underline;overflow-wrap:anywhere}
+.vv-enfoque-lateral :focus-visible{outline-color:var(--enf-avance)}
+@media(max-width:600px){dialog.vv-enfoque-lateral{width:100vw;border-left:0;padding:10px 16px 24px}}
+
+/* Lo que has logrado: a todo lo ancho, resumen a un lado y especies al otro. */
+#vv-tablero .vv-tab-logros{grid-column:1/-1;container-type:inline-size}
+@media(min-width:901px){#vv-tablero .vv-tab-fila-mio{grid-template-columns:1.2fr 1fr}}
+.vv-logros-cuerpo{display:grid;gap:20px 32px}
+.vv-logros-cuerpo>*{min-width:0}
+@container(min-width:660px){.vv-logros-cuerpo{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.vv-logros-cuerpo .vv-especies{margin-top:0}.vv-logros-cuerpo .vv-especies-lista{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.vv-logros-cifras{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.vv-logros-cifras>div{position:relative;padding:12px;border:1.5px solid var(--enf-linea);border-radius:16px;background:var(--enf-tarjeta)}
+.vv-logros-cifras strong{display:block;font-size:26px;line-height:1.15;font-variant-numeric:tabular-nums;color:var(--enf-tinta)}
+#vv-tablero .vv-logros-cifras span{display:block;font-size:14px;line-height:1.3;color:var(--enf-tinta)}
+body #vv-tablero .vv-tab-logros .vv-logros-cifras small{display:block;margin-top:4px;font-size:12px!important;line-height:1.35;color:var(--enf-tinta2)!important}
+.vv-semilla{position:absolute;top:10px;right:10px;width:26px;height:26px}
+.vv-logros-grafica{margin:16px 0 0}
+.vv-logros-grafica figcaption{font-size:14px;font-weight:600;color:var(--enf-tinta)}
+.vv-logros-grafica ul{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;height:132px}
+.vv-logros-grafica li{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:13px}
+.vv-logros-grafica i{display:block;width:min(24px,70%);border-radius:4px 4px 0 0;background:var(--enf-verde)}
+#vv-tablero .vv-logros-grafica .vv-dia-valor{color:var(--enf-tinta);font-weight:600}
+#vv-tablero .vv-logros-grafica .vv-dia-nombre{width:100%;margin-top:0;padding-top:5px;border-top:1.5px solid var(--enf-linea);text-align:center;color:var(--enf-tinta2)}
+#vv-tablero .vv-logros-grafica .vv-dia-hoy .vv-dia-nombre{color:var(--enf-tinta);font-weight:700}
+.vv-solo-lector{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.vv-especie-pendiente{display:flex;flex-direction:column;align-items:center;height:100%;box-sizing:border-box;padding:6px 4px 9px;border:1.5px dashed var(--enf-linea);border-radius:16px;text-align:center;color:var(--enf-tinta)}
+.vv-especie-pendiente .vv-especie-dibujo{filter:grayscale(1);opacity:.45}
+body #vv-tablero .vv-tab-logros .vv-especie-pendiente small{color:var(--enf-tinta2)!important;font-weight:500}
+body :is(dialog.vv-enfoque-lateral,#vv-tablero .vv-tab-logros) .vv-especie-ficha button{min-height:44px;padding:8px 18px!important;border:1.5px solid var(--enf-linea)!important;background:transparent!important;color:var(--enf-tinta)!important}
+
 /* Calendario semanal: estas reglas solo estilizan el calendario y su detalle. */
 .vv-cal50-activo{--cal50-papel:#fffaf2;--cal50-tinta:#35253f;--cal50-suave:#665272;--cal50-borde:#dbcce3;--cal50-lila:#efe4f6;--cal50-hoy:#6a4c93;--cal50-sobre-hoy:#fff8ee;--cal50-ficha:#fff}
 [data-vv-ap-fondo=oscuro] .vv-cal50-activo{--cal50-papel:#291b30;--cal50-tinta:#fff3e4;--cal50-suave:#e2cde8;--cal50-borde:#816689;--cal50-lila:#45324e;--cal50-hoy:#6a4c93;--cal50-sobre-hoy:#fff8ee;--cal50-ficha:#38283e}

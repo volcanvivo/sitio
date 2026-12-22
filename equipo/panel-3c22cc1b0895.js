@@ -2354,21 +2354,166 @@ function vvCombinarTareas01100(ordinarias,conjuntas){
  for(const t of conjuntas)porTarea.set(t.id,t)
  return [...porTarea.values()]
 }
-// Modo Enfoque: notas y temporizador de la pestaña; jardín simbólico en este navegador.
+// Especies ganadas en Enfoque. Cada tarea completada suma una especie; el tiempo solo llena el círculo.
+// Regla de datos: el registro solo crece. Ningún cambio de diseño, tarea reabierta u oculta quita una especie.
+const vvEspeciesFuentes={
+ parota:['UACh, monografía de semillas forestales','https://rngr.net/publications/semillas-de-especies-forestales/monografias/enterolobium-cyclocarpum-jacq.-griseb.-mimosaceae/at_download/file'],
+ rosamorada:['UACh, monografía de semillas forestales','https://npn.rngr.net/publications/semillas-de-especies-forestales/monografias/tabebuia-rosea-berol-dc-bignoniaceae/at_download/file'],
+ primavera:['J. K. Francis, árboles de Puerto Rico','https://npn.rngr.net/publications/arboles-de-puerto-rico/tabebuia-donnell-smithii/at_download/file'],
+ guasima:['CONAFOR, ficha de la guásima','https://idefor.cnf.gob.mx/documents/1502/download'],
+ garrobo:['Vélez-Hernández et al., 2012','https://www.redalyc.org/pdf/1730/173024970003.pdf'],
+ ciruelo:['Mandujano et al., 1994, selva seca de Jalisco','https://revistas.ucr.ac.cr/index.php/rbt/article/download/22466/22630/53285'],
+ iguana:['Morales Mávil, 2010, UNAM','https://ru.dgb.unam.mx/bitstream/20.500.14330/TES01000665633/3/0665633_A1.pdf'],
+ chachalaca:['BirdLife International','https://datazone.birdlife.org/species/factsheet/west-mexican-chachalaca-ortalis-poliocephala/details'],
+ parotaSelva:['Pineda-Herrera et al., 2017','https://core.ac.uk/download/228949385.pdf'],
+ rosaSelva:['Pineda-Herrera et al., 2016','https://www.redalyc.org/pdf/416/41647012003.pdf'],
+ tecoman:['Selva baja de Tecomán, Madera y Bosques, 2021','https://www.scielo.org.mx/pdf/mb/v27n1/2448-7597-mb-27-01-e2712091-s1.pdf'],
+ iguanaMancha:['Iguana verde en La Mancha, UADY','https://www.revista.ccba.uady.mx/ojs/index.php/TSA/article/download/1280/1272'],
+ tlacuache:['Therya ixmana, tlacuaches de México','https://theryaixmana.mastozoologiamexicana.com/index.php/theryaixmana/article/download/241/250/4530'],
+ colima:['Estrategia estatal de biodiversidad de Colima','https://admiweb.col.gob.mx/archivos_prensa/banco_img/file_63d934cc850c6_EstrategiaECUSBEC.pdf']
+}
+// El orden es el orden en que se ganan. «bioma» solo aparece cuando una fuente de la ficha lo respalda.
+const vvEspecies=[
+ {id:'parota',nombre:'Parota',ciencia:'Enterolobium cyclocarpum',tipo:'planta',texto:'Árbol de 20 a 30 metros que pierde sus hojas cada año. Su vaina enroscada tiene forma de oreja. Los árboles adultos resisten el fuego y la sequía, y por eso se usa en restauración.',bioma:'Selva mediana subcaducifolia',fuentes:['parota','parotaSelva'],
+  dibujo:'<path d="M30 57c1-9 0-15-3-22l4-1 2 7 5-8 3 2c-5 7-6 13-5 22z" fill="#7A5238"/><path d="M4 30c0-7 6-10 11-10 2-7 9-11 17-11s15 4 17 11c6 0 11 4 11 10 0 5-5 7-10 6-4 3-9 3-12 0-4 2-9 2-12 0-4 3-9 3-12 0-5 1-10-1-10-6z" fill="#386641"/><path d="M11 26c2-3 6-4 9-2 2-6 8-9 14-8 5 1 9 4 10 8 4-1 7 0 9 3" fill="none" stroke="#7FA65A" stroke-width="4" stroke-linecap="round"/><path d="M53 45c4 0 7 3 7 6s-3 6-7 6-6-3-6-5 2-4 4-3 2 3 0 3" fill="none" stroke="#5A3726" stroke-width="3.4" stroke-linecap="round"/><path d="M12 58h34" stroke="#A9825E" stroke-width="2.4" stroke-linecap="round"/>'},
+ {id:'garrobo',nombre:'Garrobo',ciencia:'Ctenosaura pectinata',tipo:'animal',texto:'Iguana negra endémica de México y especie amenazada. En la selva seca de Jalisco come frutos de ciruelo y deja las semillas lejos del árbol.',bioma:'Selva baja caducifolia',fuentes:['garrobo','ciruelo'],
+  dibujo:'<path d="M3 55h58" stroke="#A9825E" stroke-width="5" stroke-linecap="round"/><path d="M27 43C16 45 8 42 5 31c-1-5 2-8 5-6-2 7 5 11 17 9z" fill="#4A4A55"/><path d="M8 32l5-2M10 38l4-4M16 42l2-6M22 44l1-7" stroke="#C9BFA6" stroke-width="2"/><path d="M23 35c6-7 18-8 25-5 5-5 12-4 13 1 0 4-4 6-9 6-4 7-20 9-29 5z" fill="#4A4A55"/><path d="M27 32l1-5 3 3 2-5 3 4 3-5 2 5 3-3 1 4z" fill="#2E2747"/><path d="M29 40l-4 11h-5M46 38l3 12h5" fill="none" stroke="#4A4A55" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="55" cy="30" r="1.7" fill="#F2C14E"/><path d="M34 35c4 3 9 3 13 0" fill="none" stroke="#8A8794" stroke-width="2" stroke-linecap="round"/>'},
+ {id:'primavera',nombre:'Primavera',ciencia:'Roseodendron donnell-smithii',tipo:'planta',texto:'Árbol de la familia de las bignonias, conocido por sus flores amarillas. Crece de forma natural en suelos aluviales y en suelos de ceniza volcánica.',fuentes:['primavera'],
+  dibujo:'<path d="M29 58c1-10 0-16-6-25l3-2 6 9 6-12 3 2-6 15c-1 4-1 8 0 13z" fill="#8A6547"/><g fill="#E0A100"><circle cx="17" cy="28" r="9"/><circle cx="46" cy="26" r="10"/><circle cx="32" cy="15" r="11"/><circle cx="32" cy="29" r="8"/></g><g fill="#FFD84D"><circle cx="14" cy="25" r="4"/><circle cx="22" cy="20" r="4.5"/><circle cx="30" cy="11" r="5"/><circle cx="39" cy="16" r="4.5"/><circle cx="48" cy="22" r="5"/><circle cx="33" cy="26" r="4"/><circle cx="43" cy="30" r="3.5"/></g><path d="M16 58h32" stroke="#A9825E" stroke-width="2.4" stroke-linecap="round"/><g fill="#E0A100"><circle cx="20" cy="55" r="2"/><circle cx="44" cy="55" r="2"/><circle cx="50" cy="57" r="1.6"/></g>'},
+ {id:'tlacuache',nombre:'Tlacuache',ciencia:'Didelphis virginiana',tipo:'animal',texto:'Marsupial que forma parte de la fauna de Colima. Los tlacuaches encuentran alimento y refugio en la guásima, otra especie de esta colección.',fuentes:['tlacuache','guasima','colima'],
+  dibujo:'<path d="M14 45C4 47 2 38 7 33c4-4 9-1 7 3" fill="none" stroke="#D99A93" stroke-width="3.6" stroke-linecap="round"/><path d="M12 47c-1-13 9-21 21-20 9 1 14 7 14 14 0 5-3 8-8 8H15z" fill="#8D8791"/><path d="M17 38c3-6 9-9 15-8M20 44c3-6 8-8 13-8" fill="none" stroke="#B9B3BC" stroke-width="2.4" stroke-linecap="round"/><path d="M36 31c5-6 12-5 15 0l10 9c1 2-1 4-4 4H44c-6 0-10-7-8-13z" fill="#FBF6EE" stroke="#8D8791" stroke-width="1.6"/><circle cx="39" cy="28" r="4.6" fill="#3B3440"/><circle cx="49" cy="27" r="4" fill="#3B3440"/><circle cx="50" cy="35" r="2" fill="#2E2747"/><circle cx="60" cy="40" r="2.2" fill="#CE7581"/><path d="M19 48v6h-4M29 49v5h-4M41 48v6h5" fill="none" stroke="#6D6671" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 58h54" stroke="#A9825E" stroke-width="2.4" stroke-linecap="round"/>'},
+ {id:'rosamorada',nombre:'Rosamorada',ciencia:'Tabebuia rosea',tipo:'planta',texto:'Árbol que pierde sus hojas y da flores grandes de color rosa lavanda, a veces moradas o blancas. Es una especie melífera, es decir, alimenta a las abejas.',bioma:'Selva mediana subcaducifolia y selva baja caducifolia',fuentes:['rosamorada','rosaSelva','tecoman'],
+  dibujo:'<path d="M29 58c1-11 0-17-5-25l3-2 5 9 6-10 3 2-5 13c-1 4-1 8 0 13z" fill="#7A5B4C"/><g fill="#B65C8E"><circle cx="18" cy="27" r="10"/><circle cx="45" cy="28" r="10"/><circle cx="32" cy="16" r="12"/><circle cx="32" cy="30" r="7"/></g><g fill="#F0A9CB"><circle cx="15" cy="23" r="4"/><circle cx="23" cy="29" r="3.6"/><circle cx="27" cy="12" r="5"/><circle cx="37" cy="17" r="5"/><circle cx="47" cy="24" r="4.4"/><circle cx="41" cy="32" r="3.4"/></g><path d="M16 58h32" stroke="#A9825E" stroke-width="2.4" stroke-linecap="round"/><path d="M49 49l7 2 2 4-5 1zM12 51l5-2 1 5-4 1z" fill="#D982AE"/>'},
+ {id:'chachalaca',nombre:'Chachalaca',ciencia:'Ortalis poliocephala',tipo:'animal',texto:'Ave endémica de México, de la vertiente del Pacífico. Come frutos de ciruelo en la selva seca y deja las semillas lejos del árbol.',bioma:'Selva baja caducifolia',fuentes:['chachalaca','ciruelo'],
+  dibujo:'<path d="M3 50c18-3 38-3 58 1" fill="none" stroke="#7A5238" stroke-width="4" stroke-linecap="round"/><path d="M24 39L4 59l7 1 20-15z" fill="#5C5347"/><path d="M7 57l5 1" stroke="#E9D3A7" stroke-width="3"/><path d="M20 38c2-10 11-15 20-14l5-9c3-5 11-4 11 2 0 4-3 6-5 9-1 13-9 20-19 19-7 0-13-2-12-7z" fill="#8B7355"/><path d="M27 44c8 2 17-2 20-11 1 9-6 16-14 15z" fill="#E7CDA0"/><path d="M24 36c5-5 11-6 16-3-3 6-10 8-16 3z" fill="#6B5940"/><path d="M55 15l7 3-7 2z" fill="#4A4A55"/><circle cx="51" cy="16" r="3" fill="#CE5D5D"/><circle cx="51" cy="16" r="1.4" fill="#231D35"/><path d="M33 47v4M39 45v6" stroke="#4A4A55" stroke-width="2.4" stroke-linecap="round"/>'},
+ {id:'guasima',nombre:'Guásima',ciencia:'Guazuma ulmifolia',tipo:'planta',texto:'Árbol nativo de hasta 25 metros. Da alimento y refugio a venados, pericos, tlacuaches y ardillas. Tiene gran potencial para restaurar suelos con erosión.',fuentes:['guasima'],
+  dibujo:'<path d="M29 58c1-9 0-15-7-23l3-2 7 8 8-9 3 2-8 12c-1 4-1 8 0 12z" fill="#6E4E3A"/><path d="M8 32c-3-8 4-13 9-12 1-8 9-12 16-10 7-3 14 3 14 9 7 0 11 7 8 13-3 5-9 5-13 3-6 4-12 4-17 0-6 4-14 3-17-3z" fill="#557A3A"/><path d="M14 29c3-4 8-4 11-1M29 18c4-4 9-3 12 0M37 31c3-4 8-4 11-1" fill="none" stroke="#A3BE6C" stroke-width="3.4" stroke-linecap="round"/><g fill="#2E2747"><circle cx="20" cy="23" r="2.4"/><circle cx="30" cy="27" r="2.4"/><circle cx="43" cy="24" r="2.4"/><circle cx="35" cy="14" r="2.2"/><circle cx="50" cy="31" r="2.2"/><circle cx="48" cy="55" r="2.2"/><circle cx="17" cy="55" r="2.2"/></g><path d="M12 58h40" stroke="#A9825E" stroke-width="2.4" stroke-linecap="round"/>'},
+ {id:'iguana',nombre:'Iguana verde',ciencia:'Iguana iguana',tipo:'animal',texto:'Reptil herbívoro de zonas tropicales, de México a Brasil. Come frutos y participa en la dispersión de semillas.',bioma:'Manglar, selva baja inundable y selva mediana',fuentes:['iguana','iguanaMancha'],
+  dibujo:'<path d="M3 47c20 5 38 5 58 0" fill="none" stroke="#7A5238" stroke-width="5" stroke-linecap="round"/><path d="M23 39C12 41 7 47 8 60" fill="none" stroke="#5E8C3A" stroke-width="5" stroke-linecap="round"/><path d="M9 51l-4-1M13 45l-3-3M19 41l-2-4" stroke="#33512B" stroke-width="2.4"/><path d="M19 38c4-9 15-12 25-9 3-7 13-9 16-3 1 4-2 7-7 8-2 8-8 11-16 11-9 0-18-1-18-7z" fill="#6FA044"/><path d="M50 34c1 5-1 9-4 11-2-3-3-7-2-11z" fill="#A9C66B"/><path d="M22 33l1-6 3 3 2-6 4 4 2-6 4 5 3-5 2 5 4-5 1 5z" fill="#33512B"/><circle cx="55" cy="25" r="1.9" fill="#231D35"/><circle cx="50" cy="30" r="2.2" fill="#D6E3AE"/><path d="M28 42l-3 6M40 43l3 5" stroke="#5E8C3A" stroke-width="4" stroke-linecap="round"/>'}
+]
+const vvEspeciePorId=id=>vvEspecies.find(e=>e.id===id)
+const vvEspeciesObjeto=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{}
+const vvEspeciesLista=x=>Array.isArray(x)?x:[]
+// Une dos registros sin perder nada de ninguno: otra pestaña pudo guardar mientras tanto.
+function vvEspeciesUnir(guardado,actual){
+ const a=vvEspeciesObjeto(guardado),b=vvEspeciesObjeto(actual),especies={...vvEspeciesObjeto(a.especies)}
+ for(const [id,n] of Object.entries(vvEspeciesObjeto(b.especies)))especies[id]=Math.max(Number(especies[id])||0,Number(n)||0)
+ const max=k=>Math.max(0,Number(a[k])||0,Number(b[k])||0),r={...a,...b,terminadas:[...new Set([...vvEspeciesLista(a.terminadas),...vvEspeciesLista(b.terminadas)])]}
+ for(const k of ['segundos','minutos'])if(k in a||k in b)r[k]=max(k)
+ if(a.dias||b.dias){r.dias={...vvEspeciesObjeto(a.dias)};for(const [d,n] of Object.entries(vvEspeciesObjeto(b.dias)))r.dias[d]=Math.max(Number(r.dias[d])||0,Number(n)||0)}
+ if(a.origen||b.origen)r.origen={...vvEspeciesObjeto(b.origen),...vvEspeciesObjeto(a.origen)}
+ if(a.especies||b.especies){r.especies=especies;r.premios={...vvEspeciesObjeto(b.premios),...vvEspeciesObjeto(a.premios)}}
+ return r
+}
+// Suma al registro las tareas completadas que aún no tienen especie. Devuelve los id de especie recién ganados.
+function vvEspeciesConciliar(datos,completadas=[]){
+ const suma=(id,n=1)=>{datos.especies[id]=(Number(datos.especies[id])||0)+n}
+ const previas=vvEspeciesLista(datos.terminadas),ganadas=[]
+ if(!datos.especies){
+  // Primera vez con tarjetas: conserva lo que mostraba el ecosistema anterior (plantas por tiempo, animales por tareas).
+  datos.especies={};datos.premios={};datos.origen={}
+  const antes=['parota','primavera','rosamorada','guasima'],animales=['garrobo','tlacuache','chachalaca','iguana']
+  const plantas=Math.floor((Number(datos.minutos)||0)/15)
+  for(let i=0;i<antes.length;i++){const n=Math.floor((plantas+antes.length-1-i)/antes.length);if(n>0){suma(antes[i],n);datos.origen[antes[i]]='tiempo'}}
+  previas.forEach((t,i)=>{const id=animales[i%4];suma(id);datos.premios[t]=id})
+ }
+ datos.premios=vvEspeciesObjeto(datos.premios)
+ datos.terminadas=[...new Set([...previas,...completadas])]
+ // La parota es la primera especie de toda persona con una tarea completada.
+ if(previas.length&&!datos.especies.parota){suma('parota');ganadas.push('parota');datos.origen={...vvEspeciesObjeto(datos.origen),parota:'tarea'}}
+ for(const t of datos.terminadas){
+  if(datos.premios[t])continue
+  const nueva=vvEspecies.find(e=>!datos.especies[e.id])||vvEspecies.reduce((m,e)=>datos.especies[e.id]<datos.especies[m.id]?e:m)
+  suma(nueva.id);datos.premios[t]=nueva.id;ganadas.push(nueva.id)
+ }
+ return ganadas
+}
+function vvEspecieDibujo(e){
+ const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 64 64');s.setAttribute('aria-hidden','true');s.setAttribute('class','vv-especie-dibujo');s.innerHTML=e.dibujo;return s
+}
+// Cómo se ganó, solo si el registro lo sabe.
+function vvEspecieComo(datos,id,tareaDe=()=>''){
+ const o=vvEspeciesObjeto(datos.origen)[id]
+ if(o==='tiempo')return 'Con tiempo de enfoque, según la regla anterior.'
+ if(o==='tarea')return 'Con tu primera tarea completada.'
+ const t=Object.keys(vvEspeciesObjeto(datos.premios)).find(k=>datos.premios[k]===id);if(!t)return ''
+ const titulo=tareaDe(t);return titulo?'Al completar la tarea '+titulo+'.':'Al completar una tarea.'
+}
+function vvEspeciesTarjetas(host,datos,{nueva='',tareaDe,porDescubrir=false}={}){
+ const n=(tag,s,p,cls='')=>{const x=document.createElement(tag);x.textContent=s;if(cls)x.className=cls;p.append(x);return x}
+ const sec=n('div','',host,'vv-especies');sec.setAttribute('role','region');sec.setAttribute('aria-label','Tus especies')
+ n('h3','Tus especies',sec)
+ const propias=vvEspecies.filter(e=>Number(datos.especies?.[e.id])>0)
+ n('p',propias.length?'Cada tarea completada suma una. Las que ganas se conservan.':'Tu primera tarea completada suma una parota.',sec,'vv-especies-nota')
+ if(!propias.length&&!porDescubrir)return sec
+ const lista=n('ul','',sec,'vv-especies-lista'),ficha=n('div','',sec,'vv-especie-ficha');ficha.id='vv-especie-ficha'+(porDescubrir?'-logros':'');ficha.hidden=true
+ let abierta=null
+ const cerrar=()=>{const b=abierta;ficha.hidden=true;ficha.replaceChildren();abierta?.setAttribute('aria-expanded','false');abierta=null;b?.focus()}
+ for(const e of propias){
+  const b=n('button','',n('li','',lista),'vv-especie');b.type='button';b.dataset.especie=e.id;b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls',ficha.id)
+  if(e.id===nueva)b.classList.add('vv-especie-nueva')
+  b.append(vvEspecieDibujo(e));n('strong',e.nombre,b);n('small','Ya lo tienes',b)
+  const veces=Number(datos.especies[e.id]);if(veces>1)n('span','× '+veces,b,'vv-especie-veces')
+  b.onclick=()=>{
+   if(abierta===b){cerrar();return}
+   abierta?.setAttribute('aria-expanded','false');abierta=b;b.setAttribute('aria-expanded','true');ficha.replaceChildren();ficha.hidden=false
+   ficha.append(vvEspecieDibujo(e));const c=n('div','',ficha),h=n('h4',e.nombre,c);h.tabIndex=-1;n('em',e.ciencia,c).lang='la'
+   const dato=(k,v)=>{if(!v)return;const p=n('p','',c);n('strong',k+' ',p);p.append(v)}
+   dato('Bioma',e.bioma);n('p',e.texto,c);dato('Cómo se ganó',vvEspecieComo(datos,e.id,tareaDe))
+   const f=n('p','Fuente'+(e.fuentes.length>1?'s':'')+' ',c,'vv-especie-fuentes')
+   e.fuentes.forEach((k,i)=>{if(i)f.append(' · ');const a=n('a',vvEspeciesFuentes[k][0],f);a.href=vvEspeciesFuentes[k][1];a.target='_blank';a.rel='noopener noreferrer'})
+   const x=n('button','Cerrar ficha',c);x.type='button';x.onclick=cerrar
+   h.focus({preventScroll:true});ficha.scrollIntoView({block:'nearest'})
+  }
+ }
+ if(porDescubrir)for(const e of vvEspecies.filter(e=>!propias.includes(e))){
+  const x=n('div','',n('li','',lista),'vv-especie vv-especie-pendiente');x.append(vvEspecieDibujo(e));n('strong',e.nombre,x);n('small','Por descubrir',x)
+ }
+ return sec
+}
+// Lo que has logrado: resumen de concentración. Informa lo hecho; no compara, no pone metas ni marca días vacíos.
+const vvEnfoqueDuracion=s=>{const m=Math.floor((Number(s)||0)/60),h=Math.floor(m/60);return h?h+' h'+(m%60?' '+m%60+' min':''):m+' min'}
+function vvLogrosEnfoque(host,datos,{hoy,semana,completadas,estaSemana,esteMes,tareaDe}){
+ const n=(tag,s,p,cls='')=>{const x=document.createElement(tag);x.textContent=s;if(cls)x.className=cls;p.append(x);return x}
+ const caja=n('div','',host,'vv-logros-cuerpo'),izq=n('div','',caja),der=n('div','',caja)
+ const dias=vvEspeciesObjeto(datos.dias),seg=d=>Math.max(0,Number(dias[d])||0),total=Math.max(0,Number(datos.segundos)||0,(Number(datos.minutos)||0)*60)
+ const cifras=n('div','',izq,'vv-logros-cifras')
+ const cifra=(v,t,nota='')=>{const c=n('div','',cifras);n('strong',v,c);n('span',t,c);if(nota)n('small',nota,c);return c}
+ cifra(String(Math.floor(seg(hoy)/60)),'minutos de enfoque hoy')
+ cifra(vvEnfoqueDuracion(semana.reduce((a,d)=>a+seg(d),0)),'de enfoque esta semana')
+ cifra(String(completadas),completadas===1?'tarea completada':'tareas completadas',[estaSemana?estaSemana+' esta semana':'',esteMes?esteMes+' este mes':''].filter(Boolean).join(' · '))
+ const semillas=Math.floor(total/600),cs=cifra(String(semillas),semillas===1?'semillita de parota':'semillitas de parota','1 por cada 10 minutos')
+ const sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('viewBox','0 0 24 24');sv.setAttribute('aria-hidden','true');sv.setAttribute('class','vv-semilla');sv.innerHTML='<ellipse cx="12" cy="12" rx="7" ry="10" transform="rotate(28 12 12)" fill="#7A4A2E"/><ellipse cx="12" cy="12" rx="3.8" ry="6.4" transform="rotate(28 12 12)" fill="none" stroke="#E0B27A" stroke-width="1.6"/>';cs.prepend(sv)
+ const fig=n('figure','',izq,'vv-logros-grafica');n('figcaption','Minutos de enfoque por día, esta semana',fig)
+ const max=Math.max(1,...semana.map(seg)),nombres=['lunes','martes','miércoles','jueves','viernes','sábado','domingo'],lista=n('ul','',fig)
+ semana.forEach((d,i)=>{const m=Math.floor(seg(d)/60),li=n('li','',lista);if(d===hoy)li.className='vv-dia-hoy'
+  li.title=nombres[i]+': '+vvEnfoqueDuracion(seg(d))
+  n('span',m?String(m):'',li,'vv-dia-valor').setAttribute('aria-hidden','true')
+  const b=n('i','',li);b.style.height=m?Math.max(4,Math.round(84*seg(d)/max))+'px':'0';b.setAttribute('aria-hidden','true')
+  n('span',nombres[i].slice(0,3),li,'vv-dia-nombre').setAttribute('aria-hidden','true');n('span',nombres[i]+', '+vvEnfoqueDuracion(seg(d)),li,'vv-solo-lector')})
+ const sinFecha=total-Object.values(dias).reduce((a,x)=>a+(Number(x)||0),0)
+ if(sinFecha>=60)n('p','Las semillitas incluyen '+vvEnfoqueDuracion(sinFecha)+' de enfoque anteriores, guardados sin fecha.',izq,'vv-especies-nota')
+ vvEspeciesTarjetas(der,datos,{tareaDe,porDescubrir:true})
+ n('p','Tu tiempo y tus especies se guardan solo en este navegador. En otro equipo, las especies se recuperan a partir de tus tareas completadas; los minutos no.',host,'vv-especies-nota vv-logros-aviso')
+}
+// Modo Enfoque: panel lateral con notas y temporizador de la pestaña; especies ganadas en este navegador.
 const vvEnfoqueDuraciones=[15,25,45]
-const vvEnfoquePlantas=['Parota','Primavera','Rosamorada','Guásima']
-const vvEnfoqueAnimales=['Garrobo','Tlacuache','Chachalaca','Iguana verde']
 const vvEnfoqueOrden=(a,b)=>{
  const prioridad={urgente:0,alta:1,media:2,baja:3},energia={baja:1,media:2,alta:3};
  return (a.fecha_limite||'9999').localeCompare(b.fecha_limite||'9999')||
  (prioridad[a.prioridad]??4)-(prioridad[b.prioridad]??4)||(energia[a.energia]??4)-(energia[b.energia]??4)||
  String(a.titulo||'').localeCompare(String(b.titulo||''),'es')
 }
-function vvEnfoqueMemoria(usuario,almacen){
+// Con «unir», antes de guardar relee lo guardado y suma ambos registros: nada de lo ganado se pierde.
+function vvEnfoqueMemoria(usuario,almacen,unir){
  const id='vv-enfoque-v1:'+usuario
+ const leer=()=>{const x=JSON.parse(almacen().getItem(id)||'{}');return x&&typeof x==='object'&&!Array.isArray(x)?x:{}}
  let error=false,cache={}
- try{cache=JSON.parse(almacen().getItem(id)||'{}');if(!cache||typeof cache!=='object'||Array.isArray(cache))cache={}}catch{error=true}
- return {datos:cache,error:()=>error,guarda(){try{almacen().setItem(id,JSON.stringify(cache));error=false}catch{error=true}}}
+ try{cache=leer()}catch{error=true}
+ return {datos:cache,error:()=>error,guarda(){try{
+  if(unir){let previo={};try{previo=leer()}catch{const roto=almacen().getItem(id);if(roto&&!almacen().getItem(id+':respaldo'))almacen().setItem(id+':respaldo',roto)}
+   Object.assign(cache,unir(previo,cache))}
+  almacen().setItem(id,JSON.stringify(cache));error=false}catch{error=true}}}
 }
 function vvEnfoqueSaldo(s,ahora=Date.now()){
  const max=s.minutos*60000
@@ -2379,48 +2524,24 @@ function vvEnfoqueMostrarTiempo(ms){
  return String(Math.floor(segundos/60)).padStart(2,'0')+':'+String(segundos%60).padStart(2,'0')
 }
 function vvEnfoqueElegirHoy(ids,id,m=3){return ids.includes(id)?ids.filter(x=>x!==id):ids.length<m?[...ids,id]:ids}
-const vvEnfoqueCuenta=(n,uno,varios)=>n+' '+(n===1?uno:varios)
-function vvEnfoqueJardin(host,datos,compartido=false){
- const minutos=Math.max(0,Math.floor(Number(datos.minutos)||0)),flores=Math.floor(minutos/15),animales=Math.max(0,Math.trunc(Number(datos.tareas)||0))
- const intro=document.createElement('p');intro.textContent=compartido?'Suma de todo el equipo. Solo muestra el total: no dice quién aportó ni en qué tarea.':'Crece con tu tiempo de enfoque y tus tareas completadas. No hay rachas: nada se pierde si pasan días sin usarlo.';host.append(intro)
- const grupo=(titulo,cantidad,especies,unidad)=>{
-  const bloque=document.createElement('section'),enc=document.createElement('h3'),p=document.createElement('p');
-  enc.textContent=titulo;p.textContent=unidad;bloque.append(enc,p);bloque.className='vv-enfoque-grupo'
-  if(cantidad){
-   const lista=document.createElement('ul');lista.className='vv-enfoque-especies'
-   for(const [i,n] of especies.entries()){
-    const cuenta=Math.floor((cantidad+especies.length-1-i)/especies.length);if(cuenta<1)continue
-    const item=document.createElement('li');item.textContent=cuenta===1?n:n+' ('+cuenta+')';lista.append(item)
-   }
-   bloque.append(lista)
-  }
-  host.append(bloque)
- }
- grupo('Plantas: '+flores,flores,vvEnfoquePlantas,vvEnfoqueCuenta(minutos,'minuto','minutos')+' de enfoque. Sale 1 planta por cada 15 minutos.')
- grupo('Animales: '+animales,animales,vvEnfoqueAnimales,vvEnfoqueCuenta(animales,'tarea completada','tareas completadas')+'. Sale 1 animal por cada tarea completada.')
-}
 async function vvEnfoqueRPC(cliente,op,d={}){
  const r=await cliente.rpc('vv_enfoque_01800',{op,d})
  if(r.error){if(['PGRST202','42883'].includes(r.error.code)){const e=Error('El ecosistema compartido requiere la actualización 01800.');e.code=r.error.code;throw e}throw r.error}
  if(!Number.isSafeInteger(r.data?.minutos)||!Number.isSafeInteger(r.data?.tareas))throw Error('No se recibió el total compartido.')
  return r.data
 }
-async function vvEnfoqueCompartido(host,aportar){
- try{const d=await aportar('estado');if(host.isConnected){host.replaceChildren();vvEnfoqueJardin(host,d,true)}}
- catch(e){if(host.isConnected){host.textContent=['42883','PGRST202'].includes(e?.code)?'El ecosistema compartido requiere la actualización 01800.':(e?.message||'No se pudo consultar el ecosistema compartido.');host.role='status'}}
-}
-function vvEnfoqueMontar(d,{tareas,usuario,hoy,inicial,nombre,titulo=t=>t.titulo,marcar,alCerrar,tareaId,listaHoy=false,aportar,puedeAportar=()=>false}){
+function vvEnfoqueMontar(d,{tareas,usuario,hoy,inicial,nombre,titulo=t=>t.titulo,marcar,tareaId,listaHoy=false,completadas=[],tareaDe,diaActual=()=>hoy,aportar,puedeAportar=()=>false}){
  const n=(tag,s='',p=d,cls='')=>{const el=document.createElement(tag);el.textContent=s;if(cls)el.className=cls;p?.append(el);return el}
  const b=(p,s,click,cls='',icono='')=>{const el=n('button',s,p,cls);el.type='button';el.addEventListener('click',click)
   const svg=icono&&typeof vvIconoPanel==='function'?vvIconoPanel(icono):null;if(svg){svg.classList.add('vv-icono-con-texto');el.prepend(svg)}
   return el}
  const pasoAhora=(texto,p=panel)=>{const x=n('p','',p,'vv-enfoque-ahora');n('strong','Ahora: ',x);x.append(document.createTextNode(texto));x.role='status';return x}
- const cache=vvEnfoqueMemoria(usuario,()=>sessionStorage),jardin=vvEnfoqueMemoria(usuario,()=>localStorage)
- const root=n('section','',d,'vv-enfoque');d.classList.add('vv-enfoque-dialogo');d.setAttribute('aria-label','Enfoque')
+ const cache=vvEnfoqueMemoria(usuario,()=>sessionStorage),jardin=vvEnfoqueMemoria(usuario,()=>localStorage,vvEspeciesUnir)
+ const root=n('section','',d,'vv-enfoque');d.classList.add('vv-enfoque-dialogo','vv-enfoque-lateral');d.setAttribute('aria-label','Enfoque')
  const error=n('p','',root,'vv-enfoque-error');error.role='alert'
  const aviso=n('p','',root,'vv-enfoque-aviso');aviso.role='status'
  const panel=n('div','',root)
- let intervalo=0,ocupado=false,cerrado=false
+ let intervalo=0,ocupado=false,cerrado=false,nueva='',logro=''
  const guardar=()=>{cache.guarda();jardin.guarda();if(cache.error()||jardin.error())error.textContent='Este navegador no permite guardar Enfoque. Tus cambios al tablero siguen siendo independientes.'}
  const tarea=(id)=>tareas.find(t=>t.id===id)
  const idsHoy=()=>cache.datos.hoy?.dia===hoy&&Array.isArray(cache.datos.hoy.ids)?cache.datos.hoy.ids.filter(id=>tarea(id)).slice(0,3):[]
@@ -2431,8 +2552,19 @@ function vvEnfoqueMontar(d,{tareas,usuario,hoy,inicial,nombre,titulo=t=>t.titulo
  function terminar(s){
   if(s.final)return
   s.resto=vvEnfoqueSaldo(s);s.hasta=null;s.final=true;s.pausado=false
-  jardin.datos.segundos=Math.max(0,Number(jardin.datos.segundos)||0)+Math.floor((s.minutos*60000-s.resto)/1000)
+  const hechos=Math.floor((s.minutos*60000-s.resto)/1000),dia=diaActual()
+  jardin.datos.segundos=Math.max(0,Number(jardin.datos.segundos)||0,(Number(jardin.datos.minutos)||0)*60)+hechos
+  jardin.datos.dias={...vvEspeciesObjeto(jardin.datos.dias)};jardin.datos.dias[dia]=(Number(jardin.datos.dias[dia])||0)+hechos
   jardin.datos.minutos=Math.floor(jardin.datos.segundos/60);guardar()
+ }
+ vvEspeciesConciliar(jardin.datos,completadas);guardar()
+ // Círculo de concentración: el anillo se llena con el tiempo del bloque. Es informativo, sin metas ni rachas.
+ function circulo(valor,unidad){
+  const c=n('div','',panel,'vv-enfoque-circulo'),ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 200 200');svg.setAttribute('aria-hidden','true')
+  const aro=cls=>{const x=document.createElementNS(ns,'circle');for(const [k,v] of [['cx',100],['cy',100],['r',90],['pathLength',100],['class',cls]])x.setAttribute(k,v);svg.append(x);return x}
+  aro('vv-aro-base');const avance=aro('vv-aro-avance');c.append(svg)
+  const texto=n('div','',c),reloj=n('p',valor,texto,'vv-enfoque-reloj'),u=n('p',unidad,texto,'vv-enfoque-unidad')
+  return {reloj,unidad:u,llenar:f=>{avance.style.strokeDashoffset=String(100-100*Math.min(1,Math.max(0,f)))}}
  }
  let revision=0
  function pintar(){
@@ -2441,17 +2573,22 @@ function vvEnfoqueMontar(d,{tareas,usuario,hoy,inicial,nombre,titulo=t=>t.titulo
   if(cache.error()||jardin.error())error.textContent='No se pudo recuperar Enfoque en este navegador.'
   const t=buscada(),s=cache.datos.sesion
   if(!t||!s){
-   if(!tareas.length){n('p','No tienes tareas asignadas pendientes. Cuando te asignen una, aparecerá aquí.',panel);return}
+   if(logro){const l=n('p',logro,panel,'vv-enfoque-logro');l.role='status'}
+   if(!tareas.length){n('p','No tienes tareas asignadas pendientes. Cuando te asignen una, aparecerá aquí.',panel);vvEspeciesTarjetas(panel,jardin.datos,{nueva,tareaDe});return}
    const lista=n('label','Tarea',panel),sel=n('select','',lista)
    for(const t of tareas){const op=n('option',titulo(t)+' · '+nombre(t.proyecto_id),sel);op.value=t.id}
-   const tiempoL=n('label','Tiempo de enfoque',panel),tiempo=n('select','',tiempoL)
-   sel.setAttribute('aria-label','Tarea');tiempo.setAttribute('aria-label','Tiempo de enfoque')
-   for(const m of vvEnfoqueDuraciones){const op=n('option',m+' minutos',tiempo);op.value=m};tiempo.value='25';
+   sel.setAttribute('aria-label','Tarea')
    if(tarea(tareaId))sel.value=tareaId
    // El título completo se lee aunque el selector lo recorte.
    const completo=n('p','',panel,'vv-enfoque-titulo017');completo.setAttribute('aria-live','polite');const ver=()=>{const x=tarea(sel.value);completo.textContent=x?titulo(x):''};sel.addEventListener('change',ver);ver()
-   b(panel,'Iniciar enfoque',()=>{const minutos=Number(tiempo.value);if(!tarea(sel.value)||!vvEnfoqueDuraciones.includes(minutos))return
-    const ms=minutos*60000;cache.datos.sesion={clave:crypto.randomUUID(),id:sel.value,minutos,resto:ms,hasta:Date.now()+ms,final:false,pausado:false,nota:String(cache.datos.notas?.[sel.value]||'').slice(0,1000)};guardar();pintar()},'vv-enfoque-primario','play')
+   let minutos=vvEnfoqueDuraciones.includes(cache.datos.bloque)?cache.datos.bloque:25
+   const c=circulo(String(minutos),'minutos');c.llenar(1)
+   const grupo=n('div','',panel,'vv-enfoque-bloques');grupo.setAttribute('role','radiogroup');grupo.setAttribute('aria-label','Tiempo de enfoque')
+   for(const m of vvEnfoqueDuraciones){const l=n('label','',grupo),r=n('input','',l);r.type='radio';r.name='vv-enfoque-bloque';r.value=m;r.checked=m===minutos;n('span',m+' min',l)
+    r.onchange=()=>{minutos=m;c.reloj.textContent=String(m);cache.datos.bloque=m;guardar()}}
+   b(panel,'Iniciar enfoque',()=>{if(!tarea(sel.value)||!vvEnfoqueDuraciones.includes(minutos))return
+    const ms=minutos*60000;cache.datos.sesion={clave:crypto.randomUUID(),id:sel.value,minutos,resto:ms,hasta:Date.now()+ms,final:false,pausado:false,nota:String(cache.datos.notas?.[sel.value]||'').slice(0,1000)};logro='';nueva='';guardar();pintar()},'vv-enfoque-primario vv-enfoque-iniciar','play')
+   vvEspeciesTarjetas(panel,jardin.datos,{nueva,tareaDe})
    const h=n('details','',panel);h.open=listaHoy;n('summary','Mis tareas para hoy (hasta 3)',h)
    n('p','Marca las que quieres hacer hoy. Solo tú las ves y se borran mañana.',h,'vv-enfoque-ayuda')
    const elegidas=new Set(idsHoy());const cantidad=n('p',elegidas.size+' de 3 elegidas',h);cantidad.role='status'
@@ -2464,33 +2601,35 @@ function vvEnfoqueMontar(d,{tareas,usuario,hoy,inicial,nombre,titulo=t=>t.titulo
   }
   const ident=n('p','',panel,'vv-enfoque-proyecto');inicial(ident,t.proyecto_id);n('span',nombre(t.proyecto_id),ident)
   n('h3',titulo(t),panel)
-  if(!s.final)pasoAhora(s.hasta!=null?'trabaja solo en esta tarea. Si te interrumpen, pausa.':'está en pausa. Cuando puedas, reanuda.')
-  n('p','Tiempo restante',panel,'vv-enfoque-etiqueta')
-  const reloj=n('p','',panel,'vv-enfoque-reloj');reloj.setAttribute('role','timer');reloj.setAttribute('aria-label','Tiempo restante')
-  const label=n('label','Notas rápidas · solo en esta pestaña',panel),nota=n('textarea','',label);nota.maxLength=1000;nota.rows=3;nota.value=s.nota||''
-  nota.oninput=()=>{s.nota=nota.value;cache.datos.notas={...(cache.datos.notas||{}),[s.id]:s.nota};guardar()}
+  pasoAhora(s.final?'terminó la sesión. Elige qué pasó con la tarea: Guardar avance si la sigues después, o Completar tarea si ya quedó.':s.hasta!=null?'trabaja solo en esta tarea. Si te interrumpen, pausa.':'está en pausa. Cuando puedas, reanuda.')
+  const aro=circulo('',s.final?'bloque terminado':s.hasta!=null?'de '+s.minutos+' minutos':'en pausa'),reloj=aro.reloj
+  reloj.setAttribute('role','timer');reloj.setAttribute('aria-label','Tiempo restante')
   const linea=n('div','',panel,'vv-enfoque-acciones')
+  const extra=n('div','',panel)
+  vvEspeciesTarjetas(panel,jardin.datos,{tareaDe})
+  const notas=n('details','',panel);notas.open=!!s.nota;n('summary','Notas rápidas · solo en esta pestaña',notas)
+  const nota=n('textarea','',notas);nota.setAttribute('aria-label','Notas rápidas');nota;nota.maxLength=1000;nota.rows=3;nota.value=s.nota||''
+  nota.oninput=()=>{s.nota=nota.value;cache.datos.notas={...(cache.datos.notas||{}),[s.id]:s.nota};guardar()}
   if(!s.final){
    const corre=s.hasta!=null
    b(linea,corre?'Pausar':'Reanudar',()=>{if(s.hasta!=null)resume();else{s.hasta=Date.now()+s.resto;s.pausado=false;guardar()}pintar()},'vv-enfoque-primario',corre?'pause':'play')
    b(linea,'Terminar sesión',()=>{terminar(s);pintar()},'','square')
    b(linea,'Pausar y salir',()=>{resume();d.close()},'','log-out')
-   const tic=()=>{if(cerrado||turno!==revision)return;const saldo=vvEnfoqueSaldo(s);reloj.textContent=vvEnfoqueMostrarTiempo(saldo)
+   const tic=()=>{if(cerrado||turno!==revision)return;const saldo=vvEnfoqueSaldo(s);reloj.textContent=vvEnfoqueMostrarTiempo(saldo);aro.llenar(1-saldo/(s.minutos*60000))
     if(saldo===0&&s.hasta!=null){terminar(s);pintar()}}
    intervalo=setInterval(tic,250);tic()
   }else{
-   reloj.textContent=vvEnfoqueMostrarTiempo(vvEnfoqueSaldo(s))
-   pasoAhora('terminó la sesión. Elige qué pasó con la tarea: Guardar avance si la sigues después, o Completar tarea si ya quedó.')
+   {const hecho=s.minutos*60000-vvEnfoqueSaldo(s);reloj.textContent=vvEnfoqueMostrarTiempo(hecho);reloj.setAttribute('aria-label','Tiempo de concentración');aro.llenar(hecho/(s.minutos*60000));aro.unidad.textContent='de concentración'}
    if(aportar){
     const segundos=Math.floor((s.minutos*60000-s.resto)/1000)
-    if(s.clave&&segundos>=60&&!s.aportado)b(panel,'Sumar mi tiempo al ecosistema del equipo',async e=>{
+    if(s.clave&&segundos>=60&&!s.aportado)b(extra,'Sumar mi tiempo al ecosistema del equipo',async e=>{
      const btn=e.currentTarget;btn.disabled=true;error.textContent=''
      try{await aportar('tiempo',{clave:s.clave,segundos});s.aportado=true;guardar();btn.remove();aviso.textContent='Listo: tu tiempo se sumó al ecosistema del equipo.'}
      catch(x){btn.disabled=false;error.textContent=x?.message||'No se pudo aportar tiempo.'}
     })
    }
    const compartir=aportar&&puedeAportar(t)?n('input','',null):null
-   if(compartir){compartir.type='checkbox';const l=n('label','',panel,'vv-enfoque-hoy');l.append(compartir);n('span','Al completar, sumar esta tarea al ecosistema del equipo (solo cuenta el total)',l)}
+   if(compartir){compartir.type='checkbox';const l=n('label','',extra,'vv-enfoque-hoy');l.append(compartir);n('span','Al completar, sumar esta tarea al ecosistema del equipo (solo cuenta el total)',l)}
    const despejar=()=>{delete cache.datos.sesion;guardar()}
    const despues=b(linea,'Salir sin cambios',()=>d.close(),'','log-out')
    b(linea,'Elegir otra tarea',()=>{despejar();pintar()},'','arrow-left')
@@ -2501,7 +2640,10 @@ function vvEnfoqueMontar(d,{tareas,usuario,hoy,inicial,nombre,titulo=t=>t.titulo
      try{
       await marcar(t,estado)
       if(estado==='completada'){
-       jardin.datos.terminadas=[...new Set([...(jardin.datos.terminadas||[]),t.id])]
+       const antes={...jardin.datos.especies};vvEspeciesConciliar(jardin.datos,[t.id]);guardar()
+       const e=vvEspeciePorId(jardin.datos.premios[t.id]);nueva=e?.id||''
+       logro=e?'Completaste la tarea. '+e.nombre+(antes[e.id]?' suma otra a tus especies.':' ya es parte de tus especies.'):'Completaste la tarea.'
+       const k=tareas.indexOf(t);if(k>=0)tareas.splice(k,1)
        if(compartir?.checked){
         try{await aportar('tarea',{tarea:t.id})}
         catch(x){
@@ -2509,14 +2651,14 @@ function vvEnfoqueMontar(d,{tareas,usuario,hoy,inicial,nombre,titulo=t=>t.titulo
          error.textContent='No se confirmó el aporte al ecosistema. '+(x?.message||'')
          const retry=b(panel,'Reintentar solo el aporte',async ev2=>{
           const retryBtn=ev2.currentTarget;retryBtn.disabled=true;
-          try{await aportar('tarea',{tarea:t.id});despejar();d.close();alCerrar?.()}
+          try{await aportar('tarea',{tarea:t.id});despejar();pintar()}
           catch(f){retryBtn.disabled=false;error.textContent=f?.message||'No se pudo aportar.'}
          })
-         ev.currentTarget.hidden=true
+         linea.hidden=true
          return
         }
        }
-       despejar();d.close();alCerrar?.()
+       despejar();pintar();root.scrollIntoView?.({block:'start'})
       }else {aviso.textContent='Avance guardado: la tarea queda en curso. Puedes salir o seguir.';despues.focus()}
      }catch(x){aviso.textContent='';error.textContent=x?.message||'No se pudo guardar el avance.'}
      finally{ocupado=false;for(const btn of linea.querySelectorAll('button'))btn.disabled=false}
@@ -6286,6 +6428,9 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
  const completadaEn=t=>t.estado==='completada'&&t.fecha_real?vvTabFecha(t.fecha_real):null;
  // Orden para «Empieza por aquí»: atrasadas, luego las que vencen antes, luego prioridad y poca energía primero.
  const ordenEnfoque=vvEnfoqueOrden;
+ // Orden estable para que cada equipo reconstruya las mismas especies a partir de las tareas del servidor.
+ const hechasEnOrden=()=>persona?tareas.filter(t=>esDe33(t,persona.id)&&t.estado==='completada').sort((a,b)=>String(a.fecha_real||'').localeCompare(String(b.fecha_real||''))||String(a.id).localeCompare(String(b.id))).map(t=>t.id):[];
+ const tituloDeMia=id=>{const t=tareas.find(x=>x.id===id&&esDe33(x,persona?.id));return t?tituloInterno(t):''};
  function mio(){
   if(!persona)return
   titulo.textContent='Mis tareas';
@@ -6335,13 +6480,10 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   // Logros
   const logCaja=nodo('article','','vv-tab-caja vv-tab-logros',fila);nodo('h2','Lo que has logrado',null,logCaja);
   const semana=hechas.filter(t=>completadaEn(t)&&completadaEn(t)<=hoy&&completadaEn(t)>=lunes).length,delMes=hechas.filter(t=>completadaEn(t)&&completadaEn(t)<=hoy&&completadaEn(t)>=mes0).length;
-  const cifras=nodo('div','','vv-tab-mini',logCaja);
-  for(const [n,t] of [[semana,'esta semana'],[delMes,'este mes'],[hechas.length,'en total']]){const c=nodo('div','','',cifras);nodo('strong',String(n),null,c);nodo('span',t,null,c)}
-  // El ecosistema se rediseña aparte: no se presenta aquí, pero su registro se sigue guardando.
-  const memoriaJardin=vvEnfoqueMemoria(real.user.id,()=>localStorage)
-  const recuerdo=memoriaJardin.datos
-  const terminadas=new Set([...(recuerdo.terminadas||[]),...hechas.map(t=>t.id)])
-  if(terminadas.size!==(recuerdo.terminadas||[]).length){recuerdo.terminadas=[...terminadas];memoriaJardin.guarda()}
+  // Especies ganadas: se ven aquí y en el lateral de Enfoque. Se suman las tareas completadas desde cualquier vista.
+  const memoriaJardin=vvEnfoqueMemoria(real.user.id,()=>localStorage,vvEspeciesUnir)
+  if(!memoriaJardin.error()&&(vvEspeciesConciliar(memoriaJardin.datos,hechasEnOrden())||[]).length)memoriaJardin.guarda()
+  vvLogrosEnfoque(logCaja,memoriaJardin.datos,{hoy:vvHoyPanel(),semana:[0,1,2,3,4,5,6].map(i=>vvTabIso(vvTabSumar(lunes,i))),completadas:hechas.length,estaSemana:semana,esteMes:delMes,tareaDe:tituloDeMia})
   const aMiCargo=actividades.filter(a=>a.responsable_id===persona.id&&!['cancelada','completada'].includes(a.estado)).sort((a,b)=>(a.fecha_inicio||'9999').localeCompare(b.fecha_inicio||'9999'));
   if(aMiCargo.length){const cajaAct=nodo('article','','vv-tab-caja',contenido);cajaAct.style.marginTop='16px';nodo('h2','Actividades a mi cargo',null,cajaAct);
    for(const a of aMiCargo){const b=nodo('button','','vv-tab-item',cajaAct);b.type='button';b.onclick=()=>detalle(a,'actividad');
@@ -6364,11 +6506,9 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   if(!persona||!real?.user?.id||window.__vvAccesoReal?.user?.id!==real.user.id)return
   const tareas=mias().filter(x=>x.estado!=='completada').sort(ordenEnfoque)
   const d=ventana('Enfoque')
-  vvEnfoqueMontar(d,{tareas,usuario:real.user.id,hoy:vvHoyPanel(),tareaId:t?.id,listaHoy,
+  vvEnfoqueMontar(d,{tareas,usuario:real.user.id,hoy:vvHoyPanel(),tareaId:t?.id,listaHoy,completadas:hechasEnOrden(),tareaDe:tituloDeMia,diaActual:vvHoyPanel,
    inicial,nombre:nombreProyecto,titulo:tituloInterno,
-   aportar:(op,d)=>vvEnfoqueRPC(client,op,d),
-   // Las tareas conjuntas (01100) no aportan: 01800 no conoce sus vínculos ni su privacidad heredada.
-   puedeAportar:t=>!t.conjunta&&!t.colectivo&&!t.privada&&(!t.actividad_id||actividades.some(a=>a.id===t.actividad_id&&!a.privada)),
+   // Vista sencilla: el aporte al ecosistema del equipo (vvEnfoqueRPC) vuelve cuando 01800 esté aplicada y el Ecosistema definido.
    marcar:async(x,estado)=>{
     if(!app.isConnected||window.__vvAccesoReal?.user?.id!==real.user.id||!mias().some(a=>a.id===x.id))throw Error('Ya no tienes acceso a esta tarea. Recarga el tablero.')
     if(!puedeCambiarTarea(x))throw Error('No puedes cambiar el estado de esta tarea. Pide a coordinación que lo haga.')

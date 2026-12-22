@@ -5834,7 +5834,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
  function disponible(id){return id==='ayuda'||(id!=='controles'||auth?.rol==='admin'||general31||proyectos.some(p=>coordinaProyecto(p.id)))&&(id!=='colectivo'||general31)&&!(id==='equipo'&&!gestionables().length)&&!(id==='mio'&&!persona)&&!(esAliada&&!vistasAliada.has(id))}
  function pintar(){
   desconectar50();desconectar50=()=>{};
-  const esCal50=vvCal50Vistas.includes(estado.vista);app.classList.toggle('vv-cal50-activo',esCal50);
+  const esCal50=vvCal50Vistas.includes(estado.vista);app.classList.toggle('vv-cal50-activo',esCal50||estado.vista==='gantt');app.classList.toggle('vv-gantt-activo',estado.vista==='gantt');
   vvNav30.tablero(estado,app)
   try{sessionStorage.setItem('vv-tablero-vista',JSON.stringify({usuario:real?.user?.id,vista:estado.vista,proyecto:estado.proyectoAbierto,pestana:estado.pestanaProyecto,calendarioProyecto:estado.calendarioProyecto,calendarioFecha:esCal50?vvTabIso(estado.ancla):undefined,notaTipo:estado.notaTipo,foroTemaProyecto:estado.foroTemaProyecto,foroTemaId:estado.foroTemaId,soloMio:estado.soloMio,proyectoLibre:estado.proyectoLibre,soloSinEquipo:estado.soloSinEquipo,soloRevision:estado.soloRevision,inventarioVencidos:estado.inventarioVencidos,controlProyecto:estado.controlProyecto,controlTipo:estado.controlTipo,verCanceladas:!!estado.verCanceladas,ocultos:[...estado.proyectosOcultos],buscar:estado.buscar,area31:estado.area31,etapa32:estado.etapa32,filtro31:estado.filtro31,ruta:location.hash.replace(/^#\//,'')}))}catch{}
   if(['disponibilidad','equipo'].includes(estado.vista)&&!dispo.listo&&!dispo.cargando&&(miembros.length||persona)){dispo.cargando=true;cargarDisponibilidad().then(()=>{dispo.cargando=false;if(app.isConnected)pintar()}).catch(()=>{dispo.cargando=false})}
@@ -5868,6 +5868,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   subvistas.replaceChildren();subvistas.hidden=!(grupoActual&&grupoActual.length>1);
   if(!subvistas.hidden)for(const id of grupoActual){const s=nodo('button',vvTabSubNombre[id]||datosVista(id)[2],'vv-tab-subvista',subvistas);s.type='button';vvRotularIcono(s,s.textContent,vvIconosRuta[id]);s.setAttribute('role','tab');s.setAttribute('aria-selected',String(id===estado.vista));if(id==='gantt'&&grupoActual.includes('semana'))vvGloboSiempre017(s,'Gantt muestra la duración completa de las actividades con rango. El Calendario solo marca inicio y fin.');s.onclick=()=>{estado.vista=id;pintar();subvistas.querySelector('[aria-selected=true]')?.focus({preventScroll:true})}}
   crearActividad.hidden=crearTarea.hidden=!gestionables().length;
+  if(estado.vista==='gantt'){crearTarea.hidden=true;mioEtiqueta.hidden=true}
   if(esCal50){crearTarea.hidden=true;crearActividad.hidden=!gestionables().some(p=>!estado.calendarioProyecto||p.id===estado.calendarioProyecto)}
   if(estado.vista==='colectivo'){crearActividad.hidden=crearTarea.hidden=true}
   const esAyuda=estado.vista==='ayuda'
@@ -5905,7 +5906,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   if(errorColores)nodo('p',errorColores,'vv-tab-gris',contenido)
   for(const e of [errorConjuntas,errorTipos])if(e)nodo('p',e,'err28',contenido).role='alert'
   if(['gantt','tablero','lista','resumen'].includes(estado.vista))leyenda()
-  if(['tablero','gantt'].includes(estado.vista)&&!errorConjuntas&&!errorTipos){
+  if(['tablero'].includes(estado.vista)&&!errorConjuntas&&!errorTipos){
    const todas=tareasVisibles();
    nodo('p','Avance · '+vvAvancePanel(todas.filter(t=>delTipo01100(t,'propio')))+' · '+vvCalculoAvance,'vv-tab-gris',contenido)
    avancesSeparados01100(contenido,todas)
@@ -6241,24 +6242,24 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
  }
  function gantt(){
   const inicio=vvTabLunes(vvTabSumar(estado.ancla,-7)),semanas=8,dias=semanas*7,fin=vvTabSumar(inicio,dias-1),hoy=vvDiaPanel();
-  titulo.textContent='Gantt · '+vvTabCorta(inicio)+' a '+vvTabCorta(fin);
+  titulo.textContent='Calendario';{const r=document.createElement('p');r.className='vv-cal50-rango vv-gantt-rango';r.textContent='Gantt · '+vvTabCorta(inicio)+' a '+vvTabCorta(fin);contenido.prepend(r)}
   const caja=nodo('div','','vv-tab-gantt-caja',contenido),g=nodo('div','','vv-tab-gantt',caja);g.style.setProperty('--dias',dias);
   const esc=nodo('div','','vv-tab-gantt-escala',g);nodo('span','',null,esc);
   const reg=nodo('div','','vv-tab-gantt-semanas',esc);
   for(let s=0;s<semanas;s++)nodo('span',vvTabCorta(vvTabSumar(inicio,s*7)),null,reg);
   const pos=d=>Math.max(0,Math.min(dias,Math.round((vvTabDia(d)-inicio)/864e5)));
-  const as=actividadesVisibles(),ts=tareasVisibles();
-  const grupos=new Set([...as,...ts].flatMap(vvIdsTarea01100).filter(id=>!estado.proyectosOcultos.has(id)))
+  // Solo actividades con duración; las tareas se ven en Calendario y Mis tareas.
+  const as=actividadesVisibles();
+  const grupos=new Set(as.map(a=>a.proyecto_id).filter(id=>id&&!estado.proyectosOcultos.has(id)))
   for(const id of grupos){
    const p={id,nombre:nombreProyecto(id)}
    const ap=as.filter(a=>{const r=vvCal50Rango(a);return a.proyecto_id===p.id&&r&&r[0]<=fin&&r[1]>=inicio})
-   const tp=ts.filter(t=>vvEnProyecto01100(t,p.id)&&t.fecha_limite&&vvTabFecha(t.fecha_limite)>=inicio&&vvTabFecha(t.fecha_limite)<=fin)
-   if(!ap.length&&!tp.length)continue;
-   const gp=nodo('div','','vv-tab-gantt-grupo',g);const pn=nodo('strong',p.nombre+' · '+vvAvancePanel(ts.filter(t=>vvEnProyecto01100(t,p.id))),null,gp);inicial(pn,p.id);
+   if(!ap.length)continue;
+   const gp=nodo('div','','vv-tab-gantt-grupo',g);const pn=nodo('strong',p.nombre,null,gp);inicial(pn,p.id);
    // Cada tarea tiene su propia fila para que no se tapen los hitos coincidentes.
-   const filas=[...ap.map(a=>['actividad',a]),...tp.map(t=>['tarea',t])]
+   const filas=ap.map(a=>['actividad',a])
    for(const [tipo,x] of filas){
-    const fila=nodo('div','','vv-tab-gantt-fila',g);nodo('span',(tipo==='tarea'?'◆ ':'')+tituloInterno(x),'vv-tab-gantt-nombre',fila);
+    const fila=nodo('div','','vv-tab-gantt-fila',g);{const nm=nodo('span','','vv-tab-gantt-nombre',fila);nodo('strong',tituloInterno(x),null,nm);const q=x.responsable_id?personas.get(x.responsable_id):null;const r0=vvCal50Rango(x);nodo('small',[q,r0?vvTabCorta(r0[0])+(r0[1]>r0[0]?' a '+vvTabCorta(r0[1]):''):''].filter(Boolean).join(' · '),null,nm)}
     const pista=nodo('div','','vv-tab-gantt-pista',fila);
     const hp=pos(hoy);if(hoy>=inicio&&hoy<=fin){const l=nodo('i','','vv-tab-gantt-hoy',pista);l.style.left=(hp/dias*100)+'%'}
     if(tipo==='actividad'){
@@ -6273,7 +6274,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
     }
    }
   }
-  nodo('p','Barras: actividades, de su inicio a su fin. ◆: fecha límite de una tarea. La línea morada es hoy.','vv-tab-gris',contenido);
+  nodo('p','Cada barra es una actividad, de su inicio a su fin, con el color de su proyecto. La línea naranja es hoy. Las tareas se ven en Calendario y Mis tareas.','vv-tab-gris',contenido);
  }
 
  // Celebración breve al completar una tarea (sin movimiento en modo calma o con «reducir movimiento»).

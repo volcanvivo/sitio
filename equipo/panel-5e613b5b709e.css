@@ -2448,3 +2448,32 @@ body #vv-tablero.vv-cal50-activo .vv-inicio-nav017 button[data-vista=calendario]
 #vv-tablero .vv-tab-gantt-barra{border-radius:18px!important}
 #vv-tablero .vv-tab-gantt-hoy{background:#B45309!important;width:3px}
 #vv-tablero.vv-cal50-activo .vv-cal50:has(.vv-cal50-grid[data-vista=mes]) .vv-cal50-rango{font-size:1.45rem;font-weight:800;color:var(--cal-texto)}
+/* Gantt con la misma familia del Calendario aprobado. */
+#vv-tablero .vv-tab-gantt-caja{background:var(--cal-fondo,#F3E9D2);border-radius:22px;padding:10px}
+[data-vv-ap-fondo=oscuro] #vv-tablero .vv-tab-gantt-caja{background:#2E2747}
+#vv-tablero .vv-tab-gantt-semanas span{font-size:1.05rem;font-weight:800;color:#A87865}
+[data-vv-ap-fondo=oscuro] #vv-tablero .vv-tab-gantt-semanas span{color:#F6EFE2}
+#vv-tablero .vv-tab-gantt-grupo strong{font-size:1rem;color:#386641}
+[data-vv-ap-fondo=oscuro] #vv-tablero .vv-tab-gantt-grupo strong{color:#B9DDB0}
+#vv-tablero .vv-tab-gantt-nombre{display:flex;flex-direction:column;gap:1px;white-space:normal;overflow-wrap:break-word}
+#vv-tablero .vv-tab-gantt-nombre strong{font-size:.86rem;line-height:1.25}
+#vv-tablero .vv-tab-gantt-nombre small{font-size:.74rem;opacity:.9}
+#vv-tablero .vv-tab-gantt-pista{background:#FFF7E8;border-radius:18px}
+[data-vv-ap-fondo=oscuro] #vv-tablero .vv-tab-gantt-pista{background:#3a3158}
+#vv-tablero .vv-tab-gantt-fila{min-height:44px;align-items:center}
+#vv-tablero.vv-cal50-activo .vv-tab-leyenda{background:#FFF7E8!important;border-radius:14px;padding:6px 10px!important;gap:6px 12px!important;font-size:.85rem}
+[data-vv-ap-fondo=oscuro] #vv-tablero.vv-cal50-activo .vv-tab-leyenda{background:#3a3158!important;color:#F6EFE2!important}
+[data-vv-ap-fondo=oscuro] #vv-tablero.vv-cal50-activo .vv-tab-leyenda *{color:#F6EFE2!important}
+#vv-tablero.vv-cal50-activo .vv-leyenda{background:#FFF7E8!important;border-radius:14px;padding:6px 10px!important;gap:6px 12px!important;font-size:.85rem;box-shadow:none!important}
+[data-vv-ap-fondo=oscuro] #vv-tablero.vv-cal50-activo .vv-leyenda{background:#3a3158!important}
+[data-vv-ap-fondo=oscuro] #vv-tablero.vv-cal50-activo .vv-leyenda *:not(.vv-tab-inicial){color:#F6EFE2!important}
+#vv-tablero .vv-tab-gantt-grupo strong{background:transparent!important;padding:4px 0!important}
+#vv-tablero .vv-tab-gantt-pista{height:44px;border-radius:18px}
+#vv-tablero .vv-tab-gantt-barra{top:8px!important;height:28px!important;border:0!important}
+#vv-tablero .vv-tab-gantt-hoy{top:0!important;bottom:0!important;height:100%!important;z-index:2}
+#vv-tablero.vv-gantt-activo .vv-tab-mio{display:none!important}
+@media (max-width:640px){#vv-tablero.vv-cal50-activo .vv-tab-subvistas{flex-wrap:wrap!important;position:static!important}}
+#vv-tablero .vv-tab-gantt-nombre{background:#FFF7E8!important;color:#2E2747!important}
+[data-vv-ap-fondo=oscuro] #vv-tablero .vv-tab-gantt-nombre{background:#3a3158!important;color:#F6EFE2!important}
+[data-vv-ap-fondo=oscuro] #vv-tablero .vv-tab-gantt-nombre *{color:#F6EFE2!important}
+#vv-tablero .vv-tab-gantt-nombre{border-radius:12px;padding:4px 8px}

@@ -2178,6 +2178,29 @@ body[data-vv-ap-fondo=oscuro] #vv-tablero .vv-web-botones017 .vv-web-ir017[aria-
 #vv-tablero .vv-admin-cat-det017[open]>summary.vv-admin-cat-sum017::after{transform:rotate(225deg);margin-top:-2px}
 @media (prefers-reduced-motion:reduce){#vv-tablero .vv-admin-cat-det017>summary.vv-admin-cat-sum017::after{transition:none}}
 
+/* Urgente 22-dic · Mi inicio en oscuro: sin tarjetas blancas; berenjena y texto crema. */
+body[data-vv-ap-fondo=oscuro] :is(.vv-resumen-bloque,.vv-resumen-proyecto,.inicio30 .vv-acceso-opcion,.vv-acceso-opcion){background:#2E2747!important;color:#F6EFE2!important;border-color:#5b4d80!important;box-shadow:none!important}
+body[data-vv-ap-fondo=oscuro] :is(.vv-resumen-bloque,.vv-resumen-proyecto,.vv-acceso-opcion) :is(h2,h3,h4,p,span,small,strong,li,a,div,b,em,label){color:#F6EFE2!important}
+body[data-vv-ap-fondo=oscuro] :is(.vv-resumen-bloque,.vv-resumen-proyecto,.vv-acceso-opcion) :is(small,.rol30,.vv-tab-gris){color:#DDD0EC!important}
+body[data-vv-ap-fondo=oscuro] .vv-acceso-opcion .rol30{background:#4a3d6e!important;color:#F6EFE2!important}
+body[data-vv-ap-fondo=oscuro] .vv-acceso-opcion:hover{background:#3a3158!important}
+body[data-vv-ap-fondo=oscuro] :is(.vv-resumen-bloque,.vv-resumen-proyecto,.vv-acceso-opcion) a{text-decoration-color:#cdb8f5}
+body[data-vv-ap-fondo=oscuro] .vv-resumen-proyecto :is(progress,.vv-barra,[role=progressbar]){background:#4a3d6e}
+body[data-vv-ap-fondo=oscuro] .inicio30 .vv-acceso-titulo{color:#F6EFE2!important}
+
+/* Urgente 22-dic · resto de superficies blancas en oscuro (tarjetas de proyecto, cifras, Primeros pasos, Ayuda, Documentos, Inventario, Controles). */
+body[data-vv-ap-fondo=oscuro] :is(.vv-tab-item.vv-tab-primera,.vv-tab-proyecto-tarjeta,.vv-tab-secundario,.vv-pasos-flotante017,.vv-tab-cifra,.vv-ayuda-busqueda,.vv-ctrl01500,.vv-doc-proyecto,.vv-inv){background:#2E2747!important;color:#F6EFE2!important;border-color:#5b4d80!important;box-shadow:none!important}
+body[data-vv-ap-fondo=oscuro] :is(.vv-tab-item.vv-tab-primera,.vv-tab-proyecto-tarjeta,.vv-tab-secundario,.vv-pasos-flotante017,.vv-tab-cifra,.vv-ayuda-busqueda,.vv-ctrl01500,.vv-doc-proyecto,.vv-inv) :is(h2,h3,h4,p,span,small,strong,b,li,label,em,a){color:#F6EFE2!important}
+body[data-vv-ap-fondo=oscuro] :is(.vv-tab-gris,.vv-tab-vacio,.vv-tab-carga,.vv-etq017,.vv-inicio-conteo017,.vv-resumen-enlace,p.vv-inv,p.vv-ayuda-busqueda,label.vv-ayuda-busqueda){color:#E6DAF2!important}
+body[data-vv-ap-fondo=oscuro] .vv-tab-cifra{border-inline-start:6px solid #cdb8f5!important}
+body[data-vv-ap-fondo=oscuro] .vv-tab-cifra.vv-tab-lima{border-inline-start-color:#9cc48a!important}
+body[data-vv-ap-fondo=oscuro] .vv-tab-cifra.vv-tab-durazno{border-inline-start-color:#f2b98b!important}
+body[data-vv-ap-fondo=oscuro] .vv-tab-cifra.vv-tab-azul{border-inline-start-color:#9ec5f0!important}
+body[data-vv-ap-fondo=oscuro] .vv-tab-proyecto-tarjeta:hover{background:#3a3158!important}
+body[data-vv-ap-fondo=oscuro] .vv-ayuda-busqueda :is(input,select){background:#241e35!important;color:#F6EFE2!important;border-color:#6a5590!important}
+body[data-vv-ap-fondo=oscuro] :is(.vv-inicio-conteo017,.vv-etq017,.vv-tab-etiqueta,.vv-tab-carga){background:#4a3d6e!important;color:#F6EFE2!important;border-color:#6a5590!important}
+body[data-vv-ap-fondo=oscuro] :is(small.vv-tab-carga,#vv-oscuro-carga){background:#4a3d6e!important;color:#F6EFE2!important}
+
 /* Calendario semanal: estas reglas solo estilizan el calendario y su detalle. */
 .vv-cal50-activo{--cal50-papel:#fffaf2;--cal50-tinta:#35253f;--cal50-suave:#665272;--cal50-borde:#dbcce3;--cal50-lila:#efe4f6;--cal50-hoy:#6a4c93;--cal50-sobre-hoy:#fff8ee;--cal50-ficha:#fff}
 [data-vv-ap-fondo=oscuro] .vv-cal50-activo{--cal50-papel:#291b30;--cal50-tinta:#fff3e4;--cal50-suave:#e2cde8;--cal50-borde:#816689;--cal50-lila:#45324e;--cal50-hoy:#6a4c93;--cal50-sobre-hoy:#fff8ee;--cal50-ficha:#38283e}
@@ -2313,3 +2336,26 @@ body #vv-tablero.vv-cal50-activo .vv-inicio-nav017 button[data-vista=calendario]
 #vv-tablero.vv-cal50-activo .vv-tab-subvistas [aria-selected=true]{background:#3d2a6e!important;color:#fff!important}
 #vv-tablero.vv-cal50-activo .vv-tab-subvistas [aria-selected=true] *{color:#fff!important}
 .vv-cal50-rango{text-transform:none!important}
+
+/* Urgente 22-dic: encabezado limpio, hoy ordenado, palabras completas, esquinas suaves. */
+.vv-cal50-recorte,#vv-tablero.vv-cal50-activo .vv-tab-cabeza .vv-tab-punto{display:none!important}
+.vv-cal50-rotulo{margin:.25rem 0 .6rem;padding:0}
+.vv-cal50-rango{margin:0}
+#vv-tablero.vv-cal50-activo .vv-cal50-cab{min-block-size:3.1rem;align-items:center;flex-wrap:nowrap;justify-content:space-between;gap:.35rem}
+#vv-tablero.vv-cal50-activo .vv-cal50 .vv-cal50-fecha{white-space:nowrap;overflow-wrap:normal;word-break:normal;min-inline-size:0}
+#vv-tablero.vv-cal50-activo .vv-cal50-hoy{flex:0 0 auto;margin-inline-start:.3rem;padding:2px 6px;border-radius:6px;background:#fff;color:#3d2a6e!important;font-size:.68rem}
+#vv-tablero.vv-cal50-activo .vv-cal50-ficha,#vv-tablero.vv-cal50-activo .vv-cal50-ficha *{overflow-wrap:break-word!important;word-break:normal!important;hyphens:none!important}
+#vv-tablero.vv-cal50-activo .vv-cal50-ficha{border-radius:12px!important}
+#vv-tablero.vv-cal50-activo :is(.vv-cal50-fecha,.vv-cal50-mini-dia,.vv-cal50-mas,.vv-tab-subvista,.vv-tab-fechas button,.vv-tab-herramientas>.vv-tab-primario){border-radius:10px!important}
+#vv-tablero.vv-cal50-activo .vv-cal50-grid{border-radius:14px}
+#vv-tablero.vv-cal50-activo .vv-cal50-grid[data-vista=mes] .vv-cal50-ficha .vv-cal50-titulo{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#vv-tablero.vv-cal50-activo .vv-cal50-grid[data-vista=mes] .vv-cal50-ficha :is(.vv-cal50-meta,.vv-cal50-tipo){display:none}
+/* Ventana angosta: los días bajan a otra fila antes de partir palabras. */
+@media (min-width:641px){#vv-tablero.vv-cal50-activo .vv-cal50-grid[data-vista=semana]{grid-template-columns:repeat(auto-fit,minmax(124px,1fr))}}
+/* Mes: ficha compacta de una línea con el título completo en el globito; nunca partir palabras. */
+#vv-tablero.vv-cal50-activo .vv-cal50-grid[data-vista=mes] .vv-cal50-ficha{padding:6px 8px}
+#vv-tablero.vv-cal50-activo .vv-cal50-grid[data-vista=mes] .vv-cal50-ficha :is(.vv-cal50-titulo,.vv-cal50-proyecto){display:block!important;-webkit-line-clamp:unset;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#vv-tablero.vv-cal50-activo .vv-cal50-grid[data-vista=mes] .vv-cal50-cab{flex-wrap:wrap;justify-content:flex-start;min-block-size:3.4rem}
+#vv-tablero.vv-cal50-activo .vv-cal50-grid[data-vista=mes] .vv-cal50 .vv-cal50-fecha,#vv-tablero.vv-cal50-activo .vv-cal50-grid[data-vista=mes] .vv-cal50-fecha{white-space:normal;overflow-wrap:normal;word-break:keep-all}
+#vv-tablero.vv-cal50-activo .vv-cal50-grid[data-vista=mes] .vv-cal50-hoy{margin-inline-start:0}
+#vv-tablero.vv-cal50-activo .vv-cal50-cab{flex-wrap:wrap!important;justify-content:flex-start!important}

@@ -3385,7 +3385,7 @@ function vvCal50Vista(host,{nodo,estado,actividades,nombreProyecto,colorDe,titul
  for(const d of ['M1 11l10-6 11 2 6-3 13 3-4 5-14-1-3 4-12-1Z','M40 11l6-5 7 2 3-4 5 3-4 7-9-1Z']){
   const pieza=document.createElementNS(recorte.namespaceURI,'path');pieza.setAttribute('d',d);recorte.append(pieza);
  }
- cabRango.append(recorte);
+ // Sin decoración recortada junto al rango.
  const unaSemana=actividades.map(a=>[a,vvCal50Rango(a)]).filter(([,r])=>r&&((r[0]>=inicio&&r[0]<=dias.at(-1))||(r[1]>=inicio&&r[1]<=dias.at(-1))))
   .sort(([a,ra],[b,rb])=>ra[0]-rb[0]||a.titulo.localeCompare(b.titulo,'es-MX'));
  const data=d=>unaSemana.filter(([,r])=>vvTabIso(r[0])===vvTabIso(d)||vvTabIso(r[1])===vvTabIso(d));
@@ -3403,17 +3403,17 @@ function vvCal50Vista(host,{nodo,estado,actividades,nombreProyecto,colorDe,titul
  const ficha=(padre,a,r,d)=>{
   const b=nodo('button','','vv-cal50-ficha',padre);b.type='button';b.dataset.calId=a.id;
   for(const [k,v] of Object.entries(vvCal50Colores(colorDe(a.proyecto_id))))b.style.setProperty(k,v);
-  const encuentro=vvEsReunion02200(a), inicio=vvTabIso(r[0]),fin=vvTabIso(r[1]),fecha=vvTabIso(d);
-  const tipo=encuentro?'Reunión':(vvTabTipos[a.tipo]?.[1]||'Actividad');
+  const encuentro=!a.__tarea50&&vvEsReunion02200(a), inicio=vvTabIso(r[0]),fin=vvTabIso(r[1]),fecha=vvTabIso(d);
+  const tipo=a.__tarea50?'Tarea':encuentro?'Reunión':(vvTabTipos[a.tipo]?.[1]||'Actividad');
   const fase=inicio===fin?'':fecha===inicio?' · Inicio':' · Fin';
   nodo('span',tipo+fase,'vv-cal50-tipo',b);
   nodo('strong',tituloInterno(a),'vv-cal50-titulo',b);
+  if(a.responsable_id){const n=responsable(a.responsable_id,a);if(n)nodo('span',n,'vv-cal50-meta vv-cal50-quien',b)}
   nodo('span',nombreProyecto(a.proyecto_id),'vv-cal50-proyecto',b);
   if(inicio!==fin)nodo('span',formato({day:'numeric',month:'short'}).formatRange(r[0],r[1]),'vv-cal50-meta',b);
   if(a.ubicacion)nodo('span',a.ubicacion,'vv-cal50-meta',b);
-  if(a.responsable_id){const n=responsable(a.responsable_id,a);if(n)nodo('span','Responsable: '+n,'vv-cal50-meta',b)}
   if(encuentro&&respetaAlianza(a)){const p=nodo('span','','vv-cal50-meta',b);p.hidden=true;fichas.push({b,a,p})}
-  b.onclick=()=>abrir(a);return b;
+  b.title=tituloInterno(a)+' · '+nombreProyecto(a.proyecto_id);b.onclick=()=>abrir(a);return b;
  };
  if(vista==='mes'){
   const mini=nodo('div','','vv-cal50-mes-movil',cal);
@@ -3448,7 +3448,7 @@ function vvCal50Vista(host,{nodo,estado,actividades,nombreProyecto,colorDe,titul
   nodo('p','Desliza para cambiar de día o usa las flechas.','vv-cal50-vacio vv-cal50-gesto',cal);
  }
  if(estado.buscar)cal.setAttribute('aria-description','Búsqueda aplicada al periodo visible');
- nodo('p','Los vencimientos sin horario se consultan en Mis tareas y Gantt.','vv-cal50-vacio vv-cal50-aclaracion',cal);
+ nodo('p','Las actividades con rango marcan inicio y fin; la duración completa está en Gantt. Cada tarea aparece el día que vence.','vv-cal50-vacio vv-cal50-aclaracion',cal);
  // Consultar solo reuniones que aparecen en pantalla. La caché dura esta sesión del tablero,
  // consolida rangos repetidos y nunca monta Granola o abre enlaces.
  if(typeof IntersectionObserver==='function'&&fichas.length){

@@ -2371,3 +2371,15 @@ body #vv-tablero.vv-cal50-activo .vv-inicio-nav017 button[data-vista=calendario]
  #vv-tablero.vv-cal50-activo .vv-cal50-grid[data-vista=semana] .vv-cal50-items{padding:3px}
  #vv-tablero.vv-cal50-activo .vv-cal50-grid[data-vista=semana] .vv-cal50-fecha{font-size:.7rem}
 }
+/* Sin recuadro de otro tono: el calendario usa el fondo de la página. Solo hoy va en morado Volcán Vivo. */
+#vv-tablero.vv-cal50-activo :is(section.vv-cal50,.vv-cal50-rotulo,section.vv-cal50-dia,.vv-cal50-items){background:transparent!important}
+#vv-tablero.vv-cal50-activo section.vv-cal50-dia:is([data-fin=true],[data-fuera=true],[data-hoy=true]){background:transparent!important;box-shadow:none!important}
+#vv-tablero.vv-cal50-activo .vv-cal50-cab{background:transparent!important;color:var(--cal50-tinta)!important}
+#vv-tablero.vv-cal50-activo section.vv-cal50-dia[data-hoy=true] .vv-cal50-cab{background:#6A4C93!important;color:#fff!important;border-radius:10px 10px 0 0}
+#vv-tablero.vv-cal50-activo section.vv-cal50-dia[data-hoy=true] .vv-cal50-cab .vv-cal50-hoy{color:#6A4C93!important;background:#fff!important}
+#vv-tablero.vv-cal50-activo .vv-cal50-dia{min-block-size:0!important}
+#vv-tablero.vv-cal50-activo .vv-cal50-grid[data-vista=semana] .vv-cal50-items{min-block-size:5rem}
+#vv-tablero.vv-cal50-activo .vv-cal50-grid[data-vista=mes] .vv-cal50-items{min-block-size:2.4rem}
+#vv-tablero.vv-cal50-activo .vv-cal50-grid{border-color:var(--cal50-borde)}
+.vv-cal50-explica{margin:.1rem 0 .5rem;font-size:.82rem;color:var(--cal50-suave)}
+[data-vv-ap-fondo=oscuro] .vv-cal50-activo{--cal50-borde:#5b4d80;--cal50-tinta:#F6EFE2;--cal50-suave:#DDD0EC}

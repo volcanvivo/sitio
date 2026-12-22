@@ -5971,6 +5971,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
    boton(contenido,'Ver calendario general',()=>{estado.calendarioProyecto=null;pintar()},'vv-tab-subvista');return;
   }
   const franja=nodo('div','','vv-cal50-cambios',contenido);
+  nodo('p','Tarea: trabajo asignado, aparece el día que vence. Actividad: encuentro con fecha u hora.','vv-cal50-explica',contenido);
   if(id){
    nodo('strong',nombreProyecto(id),null,franja);
    boton(franja,'Ver calendario general',()=>{estado.calendarioProyecto=null;pintar()},'vv-tab-subvista');

@@ -3441,7 +3441,7 @@ function vvCal50Vista(host,{nodo,estado,actividades,nombreProyecto,colorDe,titul
   const items=nodo('div','','vv-cal50-items',celda);const todo=data(dia),lim=vista==='mes'?2:todo.length;
   for(const [a,r] of todo.slice(0,lim))ficha(items,a,r,dia);
   if(!todo.length&&vista==='dia')nodo('p',estado.buscar?'Sin coincidencias.':'Sin actividades ni tareas este día.','vv-cal50-vacio',items);
-  if(todo.length>lim){const m=nodo('button','+'+(todo.length-lim)+' más','vv-cal50-mas',items);m.type='button';m.onclick=()=>cambiar(dia,'dia')}
+  if(todo.length>lim){const m=nodo('button','Ver '+(todo.length-lim)+' más','vv-cal50-mas',items);m.type='button';m.onclick=()=>cambiar(dia,'dia')}
  }
  if(vista==='semana'){
   vvCal50Desplazar(grid,n=>{if(movil.matches)cambiar(vvTabSumar(ancla,n),'semana')});

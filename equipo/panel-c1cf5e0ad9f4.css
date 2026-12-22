@@ -2383,3 +2383,19 @@ body #vv-tablero.vv-cal50-activo .vv-inicio-nav017 button[data-vista=calendario]
 #vv-tablero.vv-cal50-activo .vv-cal50-grid{border-color:var(--cal50-borde)}
 .vv-cal50-explica{margin:.1rem 0 .5rem;font-size:.82rem;color:var(--cal50-suave)}
 [data-vv-ap-fondo=oscuro] .vv-cal50-activo{--cal50-borde:#5b4d80;--cal50-tinta:#F6EFE2;--cal50-suave:#DDD0EC}
+/* Días como fichas suaves; hoy solo con borde morado 6A4C93, sin bloque pesado; fondo crema FFF7E8. */
+#vv-tablero.vv-cal50-activo{--cal50-papel:#FFF7E8}
+#vv-tablero.vv-cal50-activo .vv-cal50-grid{background:#FFF7E8;border:0;gap:6px;padding:6px;border-radius:16px}
+#vv-tablero.vv-cal50-activo section.vv-cal50-dia{border:0!important;background:transparent!important}
+#vv-tablero.vv-cal50-activo .vv-cal50-cab{border:0!important;padding:4px!important;min-block-size:0!important}
+#vv-tablero.vv-cal50-activo .vv-cal50 .vv-cal50-fecha{display:inline-block;padding:4px 10px!important;border-radius:999px!important;background:#F1E4CF;color:#3d2a6e!important;font-weight:700;border:1.5px solid transparent!important}
+#vv-tablero.vv-cal50-activo section.vv-cal50-dia[data-hoy=true] .vv-cal50-cab{background:transparent!important;border-radius:0}
+#vv-tablero.vv-cal50-activo section.vv-cal50-dia[data-hoy=true] .vv-cal50-fecha{background:#FFF7E8!important;border-color:#6A4C93!important;color:#6A4C93!important}
+#vv-tablero.vv-cal50-activo section.vv-cal50-dia[data-hoy=true] .vv-cal50-hoy{background:#6A4C93!important;color:#fff!important;border-radius:999px!important;padding:2px 8px}
+#vv-tablero.vv-cal50-activo .vv-cal50-grid[data-vista=semana] .vv-cal50-items{min-block-size:2.5rem}
+[data-vv-ap-fondo=oscuro] #vv-tablero.vv-cal50-activo .vv-cal50-grid{background:#2E2747}
+[data-vv-ap-fondo=oscuro] #vv-tablero.vv-cal50-activo .vv-cal50 .vv-cal50-fecha{background:#3d3360;color:#F6EFE2!important}
+[data-vv-ap-fondo=oscuro] #vv-tablero.vv-cal50-activo section.vv-cal50-dia[data-hoy=true] .vv-cal50-fecha{background:#2E2747!important;border-color:#cdb8f5!important;color:#F6EFE2!important}
+@media (min-width:641px) and (max-width:1180px){#vv-tablero.vv-cal50-activo .vv-cal50-grid{gap:3px;padding:3px}#vv-tablero.vv-cal50-activo .vv-cal50-grid[data-vista=semana] .vv-cal50-items{padding:1px}#vv-tablero.vv-cal50-activo .vv-cal50-grid[data-vista=semana] .vv-cal50-ficha{padding:7px 6px!important}}
+#vv-tablero.vv-cal50-activo :is(section.vv-cal50-dia[data-hoy=true],#vv-cal-hoy) .vv-cal50-cab .vv-cal50-hoy{background:#6A4C93!important;color:#fff!important}
+@media (min-width:641px) and (max-width:1180px){#vv-tablero.vv-cal50-activo .vv-cal50 .vv-cal50-fecha{font-size:.64rem!important;padding:3px 7px!important}}

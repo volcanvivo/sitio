@@ -2399,3 +2399,52 @@ body #vv-tablero.vv-cal50-activo .vv-inicio-nav017 button[data-vista=calendario]
 @media (min-width:641px) and (max-width:1180px){#vv-tablero.vv-cal50-activo .vv-cal50-grid{gap:3px;padding:3px}#vv-tablero.vv-cal50-activo .vv-cal50-grid[data-vista=semana] .vv-cal50-items{padding:1px}#vv-tablero.vv-cal50-activo .vv-cal50-grid[data-vista=semana] .vv-cal50-ficha{padding:7px 6px!important}}
 #vv-tablero.vv-cal50-activo :is(section.vv-cal50-dia[data-hoy=true],#vv-cal-hoy) .vv-cal50-cab .vv-cal50-hoy{background:#6A4C93!important;color:#fff!important}
 @media (min-width:641px) and (max-width:1180px){#vv-tablero.vv-cal50-activo .vv-cal50 .vv-cal50-fecha{font-size:.64rem!important;padding:3px 7px!important}}
+/* ===== Diseño aprobado por Treisy (22-dic) ===== */
+#vv-tablero.vv-cal50-activo{--cal-fondo:#F3E9D2;--cal-dia:#FFF7E8;--cal-num:#A87865;--cal-nombre:#386641;--cal-hoy:#B45309;--cal-pest:#CDBFF5;--cal-activa:#6A4C93;--cal-texto:#2E2747;--cal-linea:rgba(56,102,65,.22)}
+[data-vv-ap-fondo=oscuro] #vv-tablero.vv-cal50-activo{--cal-fondo:#2E2747;--cal-dia:#3a3158;--cal-num:#E8C2AE;--cal-nombre:#B9DDB0;--cal-hoy:#F59E0B;--cal-texto:#F6EFE2;--cal-linea:rgba(246,239,226,.18)}
+#vv-tablero.vv-cal50-activo .vv-cal50,#vv-tablero.vv-cal50-activo .vv-cal50-grid{background:var(--cal-fondo)!important;border:0!important;border-radius:22px;padding:8px;gap:8px}
+#vv-tablero.vv-cal50-activo section.vv-cal50-dia{background:var(--cal-dia)!important;border:0!important;border-radius:18px!important;box-shadow:none!important;overflow:hidden}
+#vv-tablero.vv-cal50-activo .vv-cal50-cab,#vv-tablero.vv-cal50-activo section.vv-cal50-dia[data-hoy=true] .vv-cal50-cab{background:transparent!important;border:0!important;padding:8px 8px 2px!important;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+#vv-tablero.vv-cal50-activo .vv-cal50 .vv-cal50-fecha,#vv-tablero.vv-cal50-activo section.vv-cal50-dia[data-hoy=true] .vv-cal50-fecha{display:flex!important;flex-direction:column;align-items:flex-start;gap:0;background:transparent!important;border:0!important;padding:0!important;border-radius:10px!important;font-size:inherit!important;white-space:nowrap}
+#vv-tablero.vv-cal50-activo .vv-cal50-num{font-size:44px;line-height:1;font-weight:800;color:var(--cal-num);font-family:inherit}
+#vv-tablero.vv-cal50-activo .vv-cal50-nombre{font-size:.8rem;font-weight:700;color:var(--cal-nombre);text-transform:lowercase}
+#vv-tablero.vv-cal50-activo section.vv-cal50-dia[data-hoy=true] .vv-cal50-num{color:var(--cal-hoy)}
+#vv-tablero.vv-cal50-activo :is(section.vv-cal50-dia[data-hoy=true],#vv-cal-hoy) .vv-cal50-cab .vv-cal50-hoy{background:var(--cal-hoy)!important;color:#fff!important;border-radius:999px!important;padding:2px 10px;margin:2px 0 0!important;font-size:.7rem}
+[data-vv-ap-fondo=oscuro] #vv-tablero.vv-cal50-activo :is(section.vv-cal50-dia[data-hoy=true],#vv-cal-hoy) .vv-cal50-cab .vv-cal50-hoy{color:#2E2747!important}
+#vv-tablero.vv-cal50-activo .vv-cal50-items{background:transparent!important;padding:6px!important;background-image:repeating-linear-gradient(to bottom,transparent 0 47px,var(--cal-linea) 47px 48px)!important;background-size:100% 48px;mask:none}
+#vv-tablero.vv-cal50-activo .vv-cal50-ficha{border-radius:18px!important;padding:10px 12px!important}
+#vv-tablero.vv-cal50-activo .vv-cal50-rango,#vv-tablero.vv-cal50-activo .vv-cal50-explica{color:var(--cal-texto)}
+#vv-tablero.vv-cal50-activo .vv-tab-subvistas{background:var(--cal-pest)!important;border-radius:14px}
+#vv-tablero.vv-cal50-activo .vv-tab-subvistas [aria-selected]{color:#2E2747!important;border-radius:10px!important}
+#vv-tablero.vv-cal50-activo .vv-tab-subvistas [aria-selected] *{color:inherit!important}
+#vv-tablero.vv-cal50-activo .vv-tab-subvistas [aria-selected=true]{background:var(--cal-activa)!important;color:#fff!important}
+#vv-tablero.vv-cal50-activo .vv-tab-herramientas>.vv-tab-primario{background:var(--cal-activa)!important;color:#fff!important;border-color:var(--cal-activa)!important}
+#vv-tablero.vv-cal50-activo .vv-cal50-grid[data-vista=mes] .vv-cal50-num{font-size:26px}
+#vv-tablero.vv-cal50-activo .vv-cal50-grid[data-vista=mes] .vv-cal50-items{background-image:none!important}
+#vv-tablero.vv-cal50-activo .vv-cal50-dia[data-fuera=true]{opacity:.55}
+@media (min-width:641px) and (max-width:1180px){#vv-tablero.vv-cal50-activo .vv-cal50-num{font-size:32px}#vv-tablero.vv-cal50-activo .vv-cal50-grid{gap:4px;padding:4px}#vv-tablero.vv-cal50-activo .vv-cal50-ficha{border-radius:14px!important;padding:7px 6px!important}#vv-tablero.vv-cal50-activo .vv-cal50-items{padding:3px!important}}
+/* Ajustes del diseño aprobado (2ª indicación). */
+#vv-tablero.vv-cal50-activo :is(section.vv-cal50-dia,#vv-c1):is([data-fin],[data-fuera],[data-hoy],[data-fecha]){background:var(--cal-dia)!important}
+#vv-tablero.vv-cal50-activo :is(section.vv-cal50-dia,#vv-c2) .vv-cal50-cab :is(.vv-cal50-nombre,#vv-c3){color:var(--cal-nombre)!important}
+#vv-tablero.vv-cal50-activo :is(section.vv-cal50-dia,#vv-c2) .vv-cal50-cab :is(.vv-cal50-num,#vv-c3){color:var(--cal-num)!important}
+#vv-tablero.vv-cal50-activo :is(section.vv-cal50-dia[data-hoy=true],#vv-c2) .vv-cal50-cab :is(.vv-cal50-num,#vv-c3){color:var(--cal-hoy)!important}
+#vv-tablero.vv-cal50-activo :is(.vv-tab-subvistas,#vv-c4) [aria-selected=false]{color:#2E2747!important;background:transparent!important}
+#vv-tablero.vv-cal50-activo :is(.vv-tab-subvistas,#vv-c4) [aria-selected=false] *{color:#2E2747!important}
+#vv-tablero.vv-cal50-activo :is(.vv-tab-subvistas,#vv-c4) [aria-selected=true],#vv-tablero.vv-cal50-activo :is(.vv-tab-subvistas,#vv-c4) [aria-selected=true] *{background:var(--cal-activa)!important;color:#fff!important}
+#vv-tablero.vv-cal50-activo :is(.vv-tab-subvistas,#vv-c4) [aria-selected=true] *{background:transparent!important}
+/* Mes */
+.vv-cal50-semana-cab{display:none}
+@media (min-width:641px){#vv-tablero.vv-cal50-activo .vv-cal50-semana-cab{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;padding:4px 8px 0;font-weight:800;color:var(--cal-nombre);font-size:.85rem}}
+#vv-tablero.vv-cal50-activo .vv-cal50-grid[data-vista=mes] .vv-cal50-nombre{display:none}
+#vv-tablero.vv-cal50-activo .vv-cal50-grid[data-vista=mes] section.vv-cal50-dia{min-block-size:118px!important}
+#vv-tablero.vv-cal50-activo .vv-cal50-grid[data-vista=mes] .vv-cal50-num{font-size:28px}
+#vv-tablero.vv-cal50-activo .vv-cal50-grid[data-vista=mes] section.vv-cal50-dia[data-hoy=true]{box-shadow:inset 0 0 0 3px var(--cal-hoy)!important}
+#vv-tablero.vv-cal50-activo .vv-cal50-grid[data-vista=mes] .vv-cal50-ficha{border-radius:12px!important}
+#vv-tablero.vv-cal50-activo .vv-cal50 .vv-cal50-mas{background:transparent!important;border:0!important;color:var(--cal-activa)!important;font-weight:800;padding:2px 6px}
+[data-vv-ap-fondo=oscuro] #vv-tablero.vv-cal50-activo .vv-cal50 .vv-cal50-mas{color:#CDBFF5!important}
+[data-vv-ap-fondo=oscuro] #vv-tablero.vv-cal50-activo{--cal-num:#F6EFE2}
+#vv-tablero.vv-cal50-activo .vv-cal50-activo :focus-visible,#vv-tablero.vv-cal50-activo .vv-cal50 :is(button,a):focus-visible{outline:3px solid var(--cal-hoy)!important;outline-offset:2px}
+/* Gantt misma familia: barras radio 18 px y línea de hoy naranja. */
+#vv-tablero .vv-tab-gantt-barra{border-radius:18px!important}
+#vv-tablero .vv-tab-gantt-hoy{background:#B45309!important;width:3px}
+#vv-tablero.vv-cal50-activo .vv-cal50:has(.vv-cal50-grid[data-vista=mes]) .vv-cal50-rango{font-size:1.45rem;font-weight:800;color:var(--cal-texto)}

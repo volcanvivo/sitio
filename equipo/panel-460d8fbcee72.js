@@ -3427,6 +3427,7 @@ function vvCal50Vista(host,{nodo,estado,actividades,nombreProyecto,colorDe,titul
    b.onclick=()=>cambiar(dia,'mes',()=>host.querySelector('.vv-cal50-mini-dia[data-fecha="'+key+'"]'));
   }
  }
+ if(vista==='mes'){const t=nodo('div','','vv-cal50-semana-cab',cal);t.setAttribute('aria-hidden','true');for(const n of ['lun','mar','mié','jue','vie','sáb','dom'])nodo('span',n,null,t)}
  const grid=nodo('div','','vv-cal50-grid',cal);grid.dataset.vista=vista;
  for(const dia of dias){
   const fecha=vvTabIso(dia),actual=fecha===hoy,fin=dia.getDay()===6||dia.getDay()===0;
@@ -3436,12 +3437,14 @@ function vvCal50Vista(host,{nodo,estado,actividades,nombreProyecto,colorDe,titul
   const cab=nodo('div','','vv-cal50-cab',celda);
   const fechaCorta=vvCal50Formato(dia,{weekday:vista==='dia'?'long':'short',day:'numeric',month:'short'});
   const fechaEl=nodo(vista==='dia'?'strong':'button',fechaCorta,'vv-cal50-fecha',cab);
+  // Diseño aprobado: número grande protagonista y nombre del día debajo.
+  fechaEl.textContent='';nodo('span',String(dia.getDate()),'vv-cal50-num',fechaEl);nodo('span',vvCal50Formato(dia,{weekday:vista==='dia'?'long':'short'})+(vista==='dia'?' '+vvCal50Formato(dia,{day:'numeric',month:'long'}):''),'vv-cal50-nombre',fechaEl);
   if(vista!=='dia'){fechaEl.type='button';fechaEl.setAttribute('aria-label','Abrir '+nombreLargo);fechaEl.onclick=()=>cambiar(dia,'dia')}
   if(actual){const h=nodo('span','Hoy','vv-cal50-hoy',cab);vvGloboSiempre017(h,'Fecha de hoy en el centro de México')}
   const items=nodo('div','','vv-cal50-items',celda);const todo=data(dia),lim=vista==='mes'?2:todo.length;
   for(const [a,r] of todo.slice(0,lim))ficha(items,a,r,dia);
   if(!todo.length&&vista==='dia')nodo('p',estado.buscar?'Sin coincidencias.':'Sin actividades ni tareas este día.','vv-cal50-vacio',items);
-  if(todo.length>lim){const m=nodo('button','Ver '+(todo.length-lim)+' más','vv-cal50-mas',items);m.type='button';m.onclick=()=>cambiar(dia,'dia')}
+  if(todo.length>lim){const m=nodo('button','+'+(todo.length-lim)+' más','vv-cal50-mas',items);m.type='button';m.onclick=()=>cambiar(dia,'dia')}
  }
  if(vista==='semana'){
   vvCal50Desplazar(grid,n=>{if(movil.matches)cambiar(vvTabSumar(ancla,n),'semana')});

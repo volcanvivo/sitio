@@ -3440,7 +3440,7 @@ function vvCal50Vista(host,{nodo,estado,actividades,nombreProyecto,colorDe,titul
   if(actual){const h=nodo('span','Hoy','vv-cal50-hoy',cab);vvGloboSiempre017(h,'Fecha de hoy en el centro de México')}
   const items=nodo('div','','vv-cal50-items',celda);const todo=data(dia),lim=vista==='mes'?2:todo.length;
   for(const [a,r] of todo.slice(0,lim))ficha(items,a,r,dia);
-  if(!todo.length&&vista!=='mes')nodo('p',estado.buscar?'Sin coincidencias.':'Sin actividades.','vv-cal50-vacio',items);
+  if(!todo.length&&vista==='dia')nodo('p',estado.buscar?'Sin coincidencias.':'Sin actividades ni tareas este día.','vv-cal50-vacio',items);
   if(todo.length>lim){const m=nodo('button','+'+(todo.length-lim)+' más','vv-cal50-mas',items);m.type='button';m.onclick=()=>cambiar(dia,'dia')}
  }
  if(vista==='semana'){
@@ -5861,9 +5861,9 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   }
   if(unido){if(estado.vista==='porAsignar'&&grupoActual)unido.querySelector('[aria-current]')?.removeAttribute('aria-current');vvInicioMenu017(estado.vista==='mio'?'mis-tareas':estado.vista);vvInicioAplicarContraido017()}
   // Pestañas del grupo abierto (por ejemplo Tablero · Lista · Gantt).
-  if(esCal50)grupoActual=vvCal50Vistas;
+  if(esCal50||estado.vista==='gantt')grupoActual=[...vvCal50Vistas,'gantt'];
   subvistas.replaceChildren();subvistas.hidden=!(grupoActual&&grupoActual.length>1);
-  if(!subvistas.hidden)for(const id of grupoActual){const s=nodo('button',vvTabSubNombre[id]||datosVista(id)[2],'vv-tab-subvista',subvistas);s.type='button';vvRotularIcono(s,s.textContent,vvIconosRuta[id]);s.setAttribute('role','tab');s.setAttribute('aria-selected',String(id===estado.vista));s.onclick=()=>{estado.vista=id;pintar();subvistas.querySelector('[aria-selected=true]')?.focus({preventScroll:true})}}
+  if(!subvistas.hidden)for(const id of grupoActual){const s=nodo('button',vvTabSubNombre[id]||datosVista(id)[2],'vv-tab-subvista',subvistas);s.type='button';vvRotularIcono(s,s.textContent,vvIconosRuta[id]);s.setAttribute('role','tab');s.setAttribute('aria-selected',String(id===estado.vista));if(id==='gantt'&&grupoActual.includes('semana'))vvGloboSiempre017(s,'Gantt muestra la duración completa de las actividades con rango. El Calendario solo marca inicio y fin.');s.onclick=()=>{estado.vista=id;pintar();subvistas.querySelector('[aria-selected=true]')?.focus({preventScroll:true})}}
   crearActividad.hidden=crearTarea.hidden=!gestionables().length;
   if(esCal50){crearTarea.hidden=true;crearActividad.hidden=!gestionables().some(p=>!estado.calendarioProyecto||p.id===estado.calendarioProyecto)}
   if(estado.vista==='colectivo'){crearActividad.hidden=crearTarea.hidden=true}

@@ -2198,8 +2198,11 @@ body[data-vv-ap-fondo=oscuro] .vv-tab-cifra.vv-tab-durazno{border-inline-start-c
 body[data-vv-ap-fondo=oscuro] .vv-tab-cifra.vv-tab-azul{border-inline-start-color:#9ec5f0!important}
 body[data-vv-ap-fondo=oscuro] .vv-tab-proyecto-tarjeta:hover{background:#3a3158!important}
 body[data-vv-ap-fondo=oscuro] .vv-ayuda-busqueda :is(input,select){background:#241e35!important;color:#F6EFE2!important;border-color:#6a5590!important}
-body[data-vv-ap-fondo=oscuro] :is(.vv-inicio-conteo017,.vv-etq017,.vv-tab-etiqueta,.vv-tab-carga){background:#4a3d6e!important;color:#F6EFE2!important;border-color:#6a5590!important}
+body[data-vv-ap-fondo=oscuro] :is(.vv-inicio-conteo017,.vv-tab-etiqueta,.vv-tab-carga){background:#4a3d6e!important;color:#F6EFE2!important;border-color:#6a5590!important}
 body[data-vv-ap-fondo=oscuro] :is(small.vv-tab-carga,#vv-oscuro-carga){background:#4a3d6e!important;color:#F6EFE2!important}
+
+/* La etiqueta de la barra lateral no lleva caja en oscuro. */
+body[data-vv-ap-fondo=oscuro] .vv-etq017{background:transparent!important;border:0!important}
 
 /* Calendario semanal: estas reglas solo estilizan el calendario y su detalle. */
 .vv-cal50-activo{--cal50-papel:#fffaf2;--cal50-tinta:#35253f;--cal50-suave:#665272;--cal50-borde:#dbcce3;--cal50-lila:#efe4f6;--cal50-hoy:#6a4c93;--cal50-sobre-hoy:#fff8ee;--cal50-ficha:#fff}
@@ -2359,3 +2362,12 @@ body #vv-tablero.vv-cal50-activo .vv-inicio-nav017 button[data-vista=calendario]
 #vv-tablero.vv-cal50-activo .vv-cal50-grid[data-vista=mes] .vv-cal50 .vv-cal50-fecha,#vv-tablero.vv-cal50-activo .vv-cal50-grid[data-vista=mes] .vv-cal50-fecha{white-space:normal;overflow-wrap:normal;word-break:keep-all}
 #vv-tablero.vv-cal50-activo .vv-cal50-grid[data-vista=mes] .vv-cal50-hoy{margin-inline-start:0}
 #vv-tablero.vv-cal50-activo .vv-cal50-cab{flex-wrap:wrap!important;justify-content:flex-start!important}
+/* Borrador Treisy: Semana siempre siete columnas en una fila (lunes a domingo); en ventana angosta la letra se ajusta, sin partir palabras. */
+@media (min-width:641px){#vv-tablero.vv-cal50-activo .vv-cal50-grid[data-vista=semana]{grid-template-columns:repeat(7,minmax(0,1fr))!important}}
+@media (min-width:641px) and (max-width:1180px){
+ #vv-tablero.vv-cal50-activo .vv-cal50-grid[data-vista=semana] .vv-cal50-ficha{padding:8px!important;gap:2px}
+ #vv-tablero.vv-cal50-activo .vv-cal50-grid[data-vista=semana] .vv-cal50-titulo{font-size:.72rem}
+ #vv-tablero.vv-cal50-activo .vv-cal50-grid[data-vista=semana] :is(.vv-cal50-tipo,.vv-cal50-meta,.vv-cal50-proyecto){font-size:.64rem}
+ #vv-tablero.vv-cal50-activo .vv-cal50-grid[data-vista=semana] .vv-cal50-items{padding:3px}
+ #vv-tablero.vv-cal50-activo .vv-cal50-grid[data-vista=semana] .vv-cal50-fecha{font-size:.7rem}
+}

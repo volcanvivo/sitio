@@ -2401,6 +2401,10 @@ function vvEspeciesUnir(guardado,actual){
  const max=k=>Math.max(0,Number(a[k])||0,Number(b[k])||0),r={...a,...b,terminadas:[...new Set([...vvEspeciesLista(a.terminadas),...vvEspeciesLista(b.terminadas)])]}
  for(const k of ['segundos','minutos'])if(k in a||k in b)r[k]=max(k)
  if(a.dias||b.dias){r.dias={...vvEspeciesObjeto(a.dias)};for(const [d,n] of Object.entries(vvEspeciesObjeto(b.dias)))r.dias[d]=Math.max(Number(r.dias[d])||0,Number(n)||0)}
+ if(a.prendidos||b.prendidos)r.prendidos={...vvEspeciesObjeto(b.prendidos),...vvEspeciesObjeto(a.prendidos)}
+ if(a.puntos||b.puntos)r.puntos={...vvEspeciesObjeto(b.puntos),...vvEspeciesObjeto(a.puntos)}
+ if(a.personal||b.personal){const x=vvEspeciesObjeto(a.personal),y=vvEspeciesObjeto(b.personal);r.personal={segundos:Math.max(Number(x.segundos)||0,Number(y.segundos)||0),dias:{...vvEspeciesObjeto(x.dias)}}
+  for(const [d,n] of Object.entries(vvEspeciesObjeto(y.dias)))r.personal.dias[d]=Math.max(Number(r.personal.dias[d])||0,Number(n)||0)}
  if(a.origen||b.origen)r.origen={...vvEspeciesObjeto(b.origen),...vvEspeciesObjeto(a.origen)}
  if(a.especies||b.especies){r.especies=especies;r.premios={...vvEspeciesObjeto(b.premios),...vvEspeciesObjeto(a.premios)}}
  return r
@@ -2427,6 +2431,34 @@ function vvEspeciesConciliar(datos,completadas=[]){
   suma(nueva.id);datos.premios[t]=nueva.id;ganadas.push(nueva.id)
  }
  return ganadas
+}
+// Semillitas de parota: tiempo (1 por cada 10 minutos del colectivo), tareas (esfuerzo y duración, tope 4)
+// y días con avance (1 por día, sin repetir). Lo prendido y lo ganado nunca se resta.
+const vvSemillaDia=300
+function vvSemillasTarea(t){
+ const base={baja:1,media:2,alta:3}[t?.energia]||1
+ return Math.min(4,base+(Number(t?.duracion_min)>=60?1:0))
+}
+function vvSemillasConciliar(datos,hechas=[]){
+ datos.prendidos={...vvEspeciesObjeto(datos.prendidos)};datos.puntos={...vvEspeciesObjeto(datos.puntos)}
+ for(const t of hechas){if(t.dia)datos.prendidos[t.dia]=1;if(!(t.id in datos.puntos))datos.puntos[t.id]=vvSemillasTarea(t)}
+ for(const id of vvEspeciesLista(datos.terminadas))if(!(id in datos.puntos))datos.puntos[id]=1
+ const a=vvEspeciesObjeto(datos.dias),b=vvEspeciesObjeto(vvEspeciesObjeto(datos.personal).dias)
+ for(const d of new Set([...Object.keys(a),...Object.keys(b)]))if((Number(a[d])||0)+(Number(b[d])||0)>=vvSemillaDia)datos.prendidos[d]=1
+}
+function vvSemillasCuenta(datos){
+ const total=Math.max(0,Number(datos.segundos)||0,(Number(datos.minutos)||0)*60)
+ const tiempo=Math.floor(total/600),tareas=Object.values(vvEspeciesObjeto(datos.puntos)).reduce((a,n)=>a+(Number(n)||0),0),dias=Object.keys(vvEspeciesObjeto(datos.prendidos)).length
+ return {tiempo,tareas,dias,total:tiempo+tareas+dias}
+}
+const vvSemillaSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse class="vv-sem-cuerpo" cx="12" cy="12" rx="7" ry="10" transform="rotate(28 12 12)"/><ellipse class="vv-sem-linea" cx="12" cy="12" rx="3.8" ry="6.4" transform="rotate(28 12 12)" fill="none" stroke-width="1.6"/></svg>'
+const vvDiasSemana=['lunes','martes','miércoles','jueves','viernes','sábado','domingo']
+function vvSemillasSemana(host,datos,semana,hoy){
+ const ul=document.createElement('ul');ul.className='vv-semillas-semana';ul.setAttribute('aria-label','Semillitas de esta semana')
+ semana.forEach((d,i)=>{const li=document.createElement('li'),si=!!vvEspeciesObjeto(datos.prendidos)[d];li.className=(si?'vv-sem-si':'vv-sem-no')+(d===hoy?' vv-sem-hoy':'')
+  li.innerHTML=vvSemillaSVG;const v=document.createElement('span');v.textContent=vvDiasSemana[i].slice(0,3);v.setAttribute('aria-hidden','true')
+  const t=document.createElement('span');t.className='vv-solo-lector';t.textContent=vvDiasSemana[i]+(si?', con semillita':', sin semillita');li.title=t.textContent;li.append(v,t);ul.append(li)})
+ host.append(ul);return ul
 }
 function vvEspecieDibujo(e){
  const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 64 64');s.setAttribute('aria-hidden','true');s.setAttribute('class','vv-especie-dibujo');s.innerHTML=e.dibujo;return s
@@ -2482,7 +2514,7 @@ function vvLogrosEnfoque(host,datos,{hoy,semana,completadas,estaSemana,esteMes,t
  cifra(String(Math.floor(seg(hoy)/60)),'minutos de enfoque hoy')
  cifra(vvEnfoqueDuracion(semana.reduce((a,d)=>a+seg(d),0)),'de enfoque esta semana')
  cifra(String(completadas),completadas===1?'tarea completada':'tareas completadas',[estaSemana?estaSemana+' esta semana':'',esteMes?esteMes+' este mes':''].filter(Boolean).join(' · '))
- const semillas=Math.floor(total/600),cs=cifra(String(semillas),semillas===1?'semillita de parota':'semillitas de parota','1 por cada 10 minutos')
+ const sm=vvSemillasCuenta(datos),semillas=sm.total,cs=cifra(String(semillas),semillas===1?'semillita de parota':'semillitas de parota',[sm.tiempo?sm.tiempo+' por tiempo':'',sm.tareas?sm.tareas+' por tareas':'',sm.dias?sm.dias+(sm.dias===1?' por día con avance':' por días con avance'):''].filter(Boolean).join(' · '))
  const sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('viewBox','0 0 24 24');sv.setAttribute('aria-hidden','true');sv.setAttribute('class','vv-semilla');sv.innerHTML='<ellipse cx="12" cy="12" rx="7" ry="10" transform="rotate(28 12 12)" fill="#7A4A2E"/><ellipse cx="12" cy="12" rx="3.8" ry="6.4" transform="rotate(28 12 12)" fill="none" stroke="#E0B27A" stroke-width="1.6"/>';cs.prepend(sv)
  const fig=n('figure','',izq,'vv-logros-grafica');n('figcaption','Minutos de enfoque por día, esta semana',fig)
  const max=Math.max(1,...semana.map(seg)),nombres=['lunes','martes','miércoles','jueves','viernes','sábado','domingo'],lista=n('ul','',fig)
@@ -2493,11 +2525,13 @@ function vvLogrosEnfoque(host,datos,{hoy,semana,completadas,estaSemana,esteMes,t
   n('span',nombres[i].slice(0,3),li,'vv-dia-nombre').setAttribute('aria-hidden','true');n('span',nombres[i]+', '+vvEnfoqueDuracion(seg(d)),li,'vv-solo-lector')})
  const sinFecha=total-Object.values(dias).reduce((a,x)=>a+(Number(x)||0),0)
  if(sinFecha>=60)n('p','Las semillitas incluyen '+vvEnfoqueDuracion(sinFecha)+' de enfoque anteriores, guardados sin fecha.',izq,'vv-especies-nota')
+ const pers=vvEspeciesObjeto(vvEspeciesObjeto(datos.personal).dias),ps=semana.reduce((a,d)=>a+(Number(pers[d])||0),0)
+ if(ps>=60)n('p','Enfoque personal esta semana, '+vvEnfoqueDuracion(ps)+'. Prende la semillita del día y se cuenta aparte.',izq,'vv-especies-nota')
  vvEspeciesTarjetas(der,datos,{tareaDe,porDescubrir:true})
- n('p','Tu tiempo y tus especies se guardan solo en este navegador. En otro equipo, las especies se recuperan a partir de tus tareas completadas; los minutos no.',host,'vv-especies-nota vv-logros-aviso')
+ n('p','Tu tiempo, tus semillitas y tus especies se guardan solo en este navegador. En otro equipo se recuperan las que vienen de tareas completadas; los minutos de enfoque no.',host,'vv-especies-nota vv-logros-aviso')
 }
 // Modo Enfoque: panel lateral con notas y temporizador de la pestaña; especies ganadas en este navegador.
-const vvEnfoqueDuraciones=[15,25,45]
+const vvEnfoqueDuraciones=[5,10,25,45]
 const vvEnfoqueOrden=(a,b)=>{
  const prioridad={urgente:0,alta:1,media:2,baja:3},energia={baja:1,media:2,alta:3};
  return (a.fecha_limite||'9999').localeCompare(b.fecha_limite||'9999')||
@@ -2530,7 +2564,7 @@ async function vvEnfoqueRPC(cliente,op,d={}){
  if(!Number.isSafeInteger(r.data?.minutos)||!Number.isSafeInteger(r.data?.tareas))throw Error('No se recibió el total compartido.')
  return r.data
 }
-function vvEnfoqueMontar(d,{tareas,usuario,hoy,inicial,nombre,titulo=t=>t.titulo,marcar,tareaId,listaHoy=false,completadas=[],tareaDe,diaActual=()=>hoy,aportar,puedeAportar=()=>false}){
+function vvEnfoqueMontar(d,{tareas,usuario,hoy,inicial,nombre,titulo=t=>t.titulo,marcar,tareaId,listaHoy=false,completadas=[],actividades=[],semana=[],tareaDe,diaActual=()=>hoy,aportar,puedeAportar=()=>false}){
  const n=(tag,s='',p=d,cls='')=>{const el=document.createElement(tag);el.textContent=s;if(cls)el.className=cls;p?.append(el);return el}
  const b=(p,s,click,cls='',icono='')=>{const el=n('button',s,p,cls);el.type='button';el.addEventListener('click',click)
   const svg=icono&&typeof vvIconoPanel==='function'?vvIconoPanel(icono):null;if(svg){svg.classList.add('vv-icono-con-texto');el.prepend(svg)}
@@ -2546,18 +2580,26 @@ function vvEnfoqueMontar(d,{tareas,usuario,hoy,inicial,nombre,titulo=t=>t.titulo
  const tarea=(id)=>tareas.find(t=>t.id===id)
  const idsHoy=()=>cache.datos.hoy?.dia===hoy&&Array.isArray(cache.datos.hoy.ids)?cache.datos.hoy.ids.filter(id=>tarea(id)).slice(0,3):[]
  cache.datos.hoy={dia:hoy,ids:idsHoy()}
- const buscada=()=>tarea(cache.datos.sesion?.id)
+ const actividad=id=>actividades.find(a=>a.id===id)
+ const buscada=()=>{const s=cache.datos.sesion;return !s?null:s.tipo==='personal'?{id:'personal',titulo:s.titulo}:s.tipo==='actividad'?actividad(s.id):tarea(s.id)}
  if(!buscada()&&cache.datos.sesion){delete cache.datos.sesion;guardar()}
  const resume=()=>{const s=cache.datos.sesion;if(s?.hasta!=null&&!s.final){s.resto=vvEnfoqueSaldo(s);s.hasta=null;s.pausado=true;guardar()}}
  function terminar(s){
   if(s.final)return
   s.resto=vvEnfoqueSaldo(s);s.hasta=null;s.final=true;s.pausado=false
   const hechos=Math.floor((s.minutos*60000-s.resto)/1000),dia=diaActual()
+  if(s.tipo==='personal'){
+   // Personal: solo prende la semillita del día. No suma minutos, semillitas ni especies del colectivo.
+   const x=vvEspeciesObjeto(jardin.datos.personal),dias={...vvEspeciesObjeto(x.dias)};dias[dia]=(Number(dias[dia])||0)+hechos
+   jardin.datos.personal={segundos:(Number(x.segundos)||0)+hechos,dias};vvSemillasConciliar(jardin.datos);guardar();return
+  }
   jardin.datos.segundos=Math.max(0,Number(jardin.datos.segundos)||0,(Number(jardin.datos.minutos)||0)*60)+hechos
   jardin.datos.dias={...vvEspeciesObjeto(jardin.datos.dias)};jardin.datos.dias[dia]=(Number(jardin.datos.dias[dia])||0)+hechos
-  jardin.datos.minutos=Math.floor(jardin.datos.segundos/60);guardar()
+  jardin.datos.minutos=Math.floor(jardin.datos.segundos/60);vvSemillasConciliar(jardin.datos);guardar()
  }
- vvEspeciesConciliar(jardin.datos,completadas);guardar()
+ vvEspeciesConciliar(jardin.datos,completadas.map(t=>t.id));vvSemillasConciliar(jardin.datos,completadas);guardar()
+ const prendida=()=>!!vvEspeciesObjeto(jardin.datos.prendidos)[diaActual()]
+ let modo=tareaId?'colectivo':cache.datos.modo==='personal'?'personal':'colectivo'
  // Círculo de concentración: el anillo se llena con el tiempo del bloque. Es informativo, sin metas ni rachas.
  function circulo(valor,unidad){
   const c=n('div','',panel,'vv-enfoque-circulo'),ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 200 200');svg.setAttribute('aria-hidden','true')
@@ -2574,21 +2616,36 @@ function vvEnfoqueMontar(d,{tareas,usuario,hoy,inicial,nombre,titulo=t=>t.titulo
   const t=buscada(),s=cache.datos.sesion
   if(!t||!s){
    if(logro){const l=n('p',logro,panel,'vv-enfoque-logro');l.role='status'}
-   if(!tareas.length){n('p','No tienes tareas asignadas pendientes. Cuando te asignen una, aparecerá aquí.',panel);vvEspeciesTarjetas(panel,jardin.datos,{nueva,tareaDe});return}
-   const lista=n('label','Tarea',panel),sel=n('select','',lista)
-   for(const t of tareas){const op=n('option',titulo(t)+' · '+nombre(t.proyecto_id),sel);op.value=t.id}
-   sel.setAttribute('aria-label','Tarea')
-   if(tarea(tareaId))sel.value=tareaId
-   // El título completo se lee aunque el selector lo recorte.
-   const completo=n('p','',panel,'vv-enfoque-titulo017');completo.setAttribute('aria-live','polite');const ver=()=>{const x=tarea(sel.value);completo.textContent=x?titulo(x):''};sel.addEventListener('change',ver);ver()
+   // Fichita: del colectivo o personal.
+   const fichas=n('div','',panel,'vv-enfoque-fichas');fichas.setAttribute('role','radiogroup');fichas.setAttribute('aria-label','Tipo de enfoque')
+   for(const [v,t] of [['colectivo','Del colectivo'],['personal','Personal']]){const l=n('label','',fichas),r=n('input','',l);r.type='radio';r.name='vv-enfoque-tipo';r.value=v;r.checked=v===modo;n('span',t,l)
+    r.onchange=()=>{modo=v;cache.datos.modo=v;logro='';guardar();pintar();panel.querySelector('.vv-enfoque-fichas input:checked')?.focus()}}
+   const personal=modo==='personal',hay=tareas.length||actividades.length;let elegida=()=>null
+   if(personal){
+    const l=n('label','¿En qué te vas a enfocar?',panel),x=n('input','',l);x.type='text';x.maxLength=80;x.placeholder='Leer, estudiar…';x.value=String(cache.datos.libre||'');x.setAttribute('aria-label','Actividad personal')
+    n('p','Solo tú la ves. Prende tu semillita de hoy y no suma especies.',panel,'vv-enfoque-ayuda')
+    x.oninput=()=>{cache.datos.libre=x.value;guardar()}
+    elegida=()=>{const v=x.value.trim();if(!v){aviso.textContent='Escribe en qué te vas a enfocar.';x.focus();return null}return {tipo:'personal',id:'personal',titulo:v}}
+   }else if(hay){
+    const lista=n('label','Tarea o actividad',panel),sel=n('select','',lista);sel.setAttribute('aria-label','Tarea o actividad')
+    const bloque=(rotulo,xs,pre)=>{if(!xs.length)return;const g=document.createElement('optgroup');g.label=rotulo;sel.append(g);for(const t of xs){const op=n('option',titulo(t)+' · '+nombre(t.proyecto_id),g);op.value=pre+t.id}}
+    bloque('Tareas',tareas,'');bloque('Actividades',actividades,'act:')
+    if(tarea(tareaId))sel.value=tareaId
+    const leer=()=>sel.value.startsWith('act:')?{tipo:'actividad',x:actividad(sel.value.slice(4))}:{tipo:'tarea',x:tarea(sel.value)}
+    // El título completo se lee aunque el selector lo recorte.
+    const completo=n('p','',panel,'vv-enfoque-titulo017');completo.setAttribute('aria-live','polite');const ver=()=>{const {x}=leer();completo.textContent=x?titulo(x):''};sel.addEventListener('change',ver);ver()
+    elegida=()=>{const {tipo,x}=leer();return x?{tipo,id:x.id}:null}
+   }else n('p','No tienes tareas ni actividades del colectivo pendientes. Puedes elegir Personal.',panel)
    let minutos=vvEnfoqueDuraciones.includes(cache.datos.bloque)?cache.datos.bloque:25
    const c=circulo(String(minutos),'minutos');c.llenar(1)
    const grupo=n('div','',panel,'vv-enfoque-bloques');grupo.setAttribute('role','radiogroup');grupo.setAttribute('aria-label','Tiempo de enfoque')
    for(const m of vvEnfoqueDuraciones){const l=n('label','',grupo),r=n('input','',l);r.type='radio';r.name='vv-enfoque-bloque';r.value=m;r.checked=m===minutos;n('span',m+' min',l)
     r.onchange=()=>{minutos=m;c.reloj.textContent=String(m);cache.datos.bloque=m;guardar()}}
-   b(panel,'Iniciar enfoque',()=>{if(!tarea(sel.value)||!vvEnfoqueDuraciones.includes(minutos))return
-    const ms=minutos*60000;cache.datos.sesion={clave:crypto.randomUUID(),id:sel.value,minutos,resto:ms,hasta:Date.now()+ms,final:false,pausado:false,nota:String(cache.datos.notas?.[sel.value]||'').slice(0,1000)};logro='';nueva='';guardar();pintar()},'vv-enfoque-primario vv-enfoque-iniciar','play')
+   if(personal||hay)b(panel,'Iniciar enfoque',()=>{const e=elegida();if(!e||!vvEnfoqueDuraciones.includes(minutos))return
+    const ms=minutos*60000;cache.datos.sesion={clave:crypto.randomUUID(),...e,minutos,resto:ms,hasta:Date.now()+ms,final:false,pausado:false,nota:String(cache.datos.notas?.[e.id]||'').slice(0,1000)};logro='';nueva='';guardar();pintar()},'vv-enfoque-primario vv-enfoque-iniciar','play')
+   if(personal){const z=n('div','',panel,'vv-enfoque-semillas');n('h3','Tus semillitas de la semana',z);vvSemillasSemana(z,jardin.datos,semana,diaActual());return}
    vvEspeciesTarjetas(panel,jardin.datos,{nueva,tareaDe})
+   if(!tareas.length)return
    const h=n('details','',panel);h.open=listaHoy;n('summary','Mis tareas para hoy (hasta 3)',h)
    n('p','Marca las que quieres hacer hoy. Solo tú las ves y se borran mañana.',h,'vv-enfoque-ayuda')
    const elegidas=new Set(idsHoy());const cantidad=n('p',elegidas.size+' de 3 elegidas',h);cantidad.role='status'
@@ -2599,16 +2656,18 @@ function vvEnfoqueMontar(d,{tareas,usuario,hoy,inicial,nombre,titulo=t=>t.titulo
    }
    return
   }
-  const ident=n('p','',panel,'vv-enfoque-proyecto');inicial(ident,t.proyecto_id);n('span',nombre(t.proyecto_id),ident)
-  n('h3',titulo(t),panel)
-  pasoAhora(s.final?'terminó la sesión. Elige qué pasó con la tarea: Guardar avance si la sigues después, o Completar tarea si ya quedó.':s.hasta!=null?'trabaja solo en esta tarea. Si te interrumpen, pausa.':'está en pausa. Cuando puedas, reanuda.')
+  const esPersonal=s.tipo==='personal',esTarea=!esPersonal&&s.tipo!=='actividad'
+  const ident=n('p','',panel,'vv-enfoque-proyecto');if(esPersonal)n('span','Enfoque personal',ident);else{inicial(ident,t.proyecto_id);n('span',nombre(t.proyecto_id),ident)}
+  n('h3',esPersonal?t.titulo:titulo(t),panel)
+  const semillita=prendida()?'Tu semillita de hoy está prendida.':'Con 5 minutos se prende tu semillita de hoy.'
+  pasoAhora(s.final&&!esTarea?'terminó la sesión. '+semillita:s.final?'terminó la sesión. Elige qué pasó con la tarea: Guardar avance si la sigues después, o Completar tarea si ya quedó.':s.hasta!=null?'trabaja solo en esto. Si te interrumpen, pausa.':'está en pausa. Cuando puedas, reanuda.')
   const aro=circulo('',s.final?'bloque terminado':s.hasta!=null?'de '+s.minutos+' minutos':'en pausa'),reloj=aro.reloj
   reloj.setAttribute('role','timer');reloj.setAttribute('aria-label','Tiempo restante')
   const linea=n('div','',panel,'vv-enfoque-acciones')
   const extra=n('div','',panel)
-  vvEspeciesTarjetas(panel,jardin.datos,{tareaDe})
+  if(esPersonal){const z=n('div','',panel,'vv-enfoque-semillas');n('h3','Tus semillitas de la semana',z);vvSemillasSemana(z,jardin.datos,semana,diaActual())}else vvEspeciesTarjetas(panel,jardin.datos,{tareaDe})
   const notas=n('details','',panel);notas.open=!!s.nota;n('summary','Notas rápidas · solo en esta pestaña',notas)
-  const nota=n('textarea','',notas);nota.setAttribute('aria-label','Notas rápidas');nota;nota.maxLength=1000;nota.rows=3;nota.value=s.nota||''
+  const nota=n('textarea','',notas);nota.setAttribute('aria-label','Notas rápidas');nota.maxLength=1000;nota.rows=3;nota.value=s.nota||''
   nota.oninput=()=>{s.nota=nota.value;cache.datos.notas={...(cache.datos.notas||{}),[s.id]:s.nota};guardar()}
   if(!s.final){
    const corre=s.hasta!=null
@@ -2620,7 +2679,7 @@ function vvEnfoqueMontar(d,{tareas,usuario,hoy,inicial,nombre,titulo=t=>t.titulo
    intervalo=setInterval(tic,250);tic()
   }else{
    {const hecho=s.minutos*60000-vvEnfoqueSaldo(s);reloj.textContent=vvEnfoqueMostrarTiempo(hecho);reloj.setAttribute('aria-label','Tiempo de concentración');aro.llenar(hecho/(s.minutos*60000));aro.unidad.textContent='de concentración'}
-   if(aportar){
+   if(aportar&&!esPersonal){
     const segundos=Math.floor((s.minutos*60000-s.resto)/1000)
     if(s.clave&&segundos>=60&&!s.aportado)b(extra,'Sumar mi tiempo al ecosistema del equipo',async e=>{
      const btn=e.currentTarget;btn.disabled=true;error.textContent=''
@@ -2628,10 +2687,11 @@ function vvEnfoqueMontar(d,{tareas,usuario,hoy,inicial,nombre,titulo=t=>t.titulo
      catch(x){btn.disabled=false;error.textContent=x?.message||'No se pudo aportar tiempo.'}
     })
    }
-   const compartir=aportar&&puedeAportar(t)?n('input','',null):null
+   const compartir=aportar&&esTarea&&puedeAportar(t)?n('input','',null):null
    if(compartir){compartir.type='checkbox';const l=n('label','',extra,'vv-enfoque-hoy');l.append(compartir);n('span','Al completar, sumar esta tarea al ecosistema del equipo (solo cuenta el total)',l)}
    const despejar=()=>{delete cache.datos.sesion;guardar()}
    const despues=b(linea,'Salir sin cambios',()=>d.close(),'','log-out')
+   if(!esTarea){despues.remove();b(linea,'Listo',()=>{despejar();d.close()},'vv-enfoque-primario','check');b(linea,'Otro enfoque',()=>{despejar();pintar()},'','arrow-left');return}
    b(linea,'Elegir otra tarea',()=>{despejar();pintar()},'','arrow-left')
    for(const [nombreEstado,estado] of [['Guardar avance','en_curso'],['Completar tarea','completada']]){
     if(t.etapa&&estado==='completada')continue
@@ -2640,9 +2700,10 @@ function vvEnfoqueMontar(d,{tareas,usuario,hoy,inicial,nombre,titulo=t=>t.titulo
      try{
       await marcar(t,estado)
       if(estado==='completada'){
-       const antes={...jardin.datos.especies};vvEspeciesConciliar(jardin.datos,[t.id]);guardar()
+       const antes={...jardin.datos.especies};vvEspeciesConciliar(jardin.datos,[t.id]);vvSemillasConciliar(jardin.datos,[{id:t.id,energia:t.energia,duracion_min:t.duracion_min,dia:diaActual()}]);guardar()
        const e=vvEspeciePorId(jardin.datos.premios[t.id]);nueva=e?.id||''
-       logro=e?'Completaste la tarea. '+e.nombre+(antes[e.id]?' suma otra a tus especies.':' ya es parte de tus especies.'):'Completaste la tarea.'
+       const ganadas=jardin.datos.puntos[t.id]
+       logro=(e?'Completaste la tarea. '+e.nombre+(antes[e.id]?' suma otra a tus especies.':' ya es parte de tus especies.'):'Completaste la tarea.')+(ganadas?' '+(ganadas===1?'Suma 1 semillita.':'Suma '+ganadas+' semillitas.'):'')
        const k=tareas.indexOf(t);if(k>=0)tareas.splice(k,1)
        if(compartir?.checked){
         try{await aportar('tarea',{tarea:t.id})}
@@ -2697,41 +2758,124 @@ function vvEnergiaNivel(t,ocupados){
  const alto=t.minutos+(conocidos?ocupados:0)>=30*60
  return {alto,nivel:alto?'alta':conocidos&&!t.sinEstimacion?'moderada':null}
 }
+// Sin configurar o sin desplegar no es un error de la persona: se trata como «no conectado».
 async function vvEnergiaCall(client,op,m={}){
- const r=await client.functions.invoke('vv-energia-google',{body:{op,...m}})
+ let r
+ try{r=await client.functions.invoke('vv-energia-google',{body:{op,...m}})}catch(e){r={error:e}}
  if(r.error){
-  let msg
-  try{msg=(await r.error.context?.json())?.error}catch{}
-  throw Error(msg||'No se pudo consultar Google Calendar. Revisa la conexión o intenta de nuevo.')
+  let msg='',estado=Number(r.error.context?.status)||0
+  try{msg=(await r.error.context?.json())?.error||''}catch{}
+  const e=Error(msg||'No pudimos hablar con Google Calendar en este momento.')
+  e.sinActivar=estado===404||estado===503&&/no está configurado/i.test(msg)||!estado
+  throw e
  }
  if(r.data?.error&&r.data?.conectado!==true)throw Error(r.data.error)
  if(!r.data||typeof r.data!=='object')throw Error('La respuesta no se pudo verificar.')
  return r.data
 }
-function vvEnergiaSemana(root,{client,user,tareas,hoy,lunes,domingo,proyectos,nodo,boton}){
- const t=vvEnergiaTareas(tareas,hoy,domingo)
- const privada=nodo('div','','vv-energia-datos',root)
- function dato(etiqueta,valor){
-  const f=nodo('div','','',privada);nodo('strong',valor,null,f);nodo('span',etiqueta,null,f)
+// Respaldo .ics: se lee en el navegador y solo queda el total de minutos ocupados de la semana.
+const vvEnergiaZona='America/Mexico_City'
+function vvEnergiaInstante(v,zona){
+ const m=/^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)(Z?)$/.exec(v);if(!m)return null
+ const utc=Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5],+m[6]);if(m[7])return utc
+ const desfase=t=>{const o={};for(const p of new Intl.DateTimeFormat('en-US',{timeZone:zona,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'}).formatToParts(t))o[p.type]=+p.value;return Date.UTC(o.year,o.month-1,o.day,o.hour,o.minute,o.second)-t}
+ return utc-desfase(utc-desfase(utc))
+}
+function vvEnergiaIcs(texto,lunes){
+ const compacta=lunes.replaceAll('-',''),ini=vvEnergiaInstante(compacta+'T000000',vvEnergiaZona),fin=ini+7*864e5
+ const eventos=[];let e=null,sinCalcular=0
+ for(const l of texto.replace(/\r?\n[ \t]/g,'').split(/\r?\n/)){
+  if(l==='BEGIN:VEVENT'){e={ex:[]};continue}
+  if(l==='END:VEVENT'){if(e)eventos.push(e);e=null;continue}
+  if(!e)continue
+  const k=l.indexOf(':');if(k<0)continue
+  const [nombre,...ps]=l.slice(0,k).split(';'),v=l.slice(k+1);let zona=ps.find(x=>x.startsWith('TZID='))?.slice(5).replaceAll('"','')||vvEnergiaZona
+  try{new Intl.DateTimeFormat('en',{timeZone:zona})}catch{zona=vvEnergiaZona}
+  if(nombre==='DTSTART'||nombre==='DTEND'){e[nombre]=vvEnergiaInstante(v,zona);if(nombre==='DTSTART'){e.dia=/^\d{8}$/.test(v);e.bruto=v;e.zona=zona}}
+  else if(nombre==='EXDATE')e.ex.push(...v.split(',').map(x=>vvEnergiaInstante(x,zona)))
+  else if(nombre==='RECURRENCE-ID')e.rec=vvEnergiaInstante(v,zona)
+  else if(['RRULE','DURATION','TRANSP','STATUS','UID','RDATE'].includes(nombre))e[nombre]=v
  }
- const reset=()=>{privada.replaceChildren();dato('Por hacer',String(t.abiertas));dato('Vencidas',String(t.vencidas));dato('Vencen esta semana',String(t.proximas));dato('Tareas estimadas',vvEnergiaHoras(t.minutos))}
- const carga=nodo('p','','vv-tab-gris',root),mensaje=nodo('p','','vv-energia-aviso',root);mensaje.setAttribute('aria-live','polite')
- const acciones=nodo('div','','vv-tab-acciones',root),compartir=nodo('details','','vv-energia-compartir',root)
- const texto=nodo('summary','Compartir mi nivel con coordinación',null,compartir)
+ const cambios=new Map();for(const x of eventos)if(x.rec!=null)cambios.set(x.UID,[...(cambios.get(x.UID)||[]),x.rec])
+ const tramos=[],suma=(a,b)=>{a=Math.max(a,ini);b=Math.min(b,fin);if(b>a)tramos.push([a,b])}
+ for(const x of eventos){
+  if(x.dia||x.TRANSP==='TRANSPARENT'||x.STATUS==='CANCELLED'||x.DTSTART==null)continue
+  let dur=x.DTEND!=null?x.DTEND-x.DTSTART:null
+  if(dur==null){const d=/^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?)?$/.exec(x.DURATION||'');dur=d?((+d[1]||0)*1440+(+d[2]||0)*60+(+d[3]||0))*6e4:null}
+  if(!(dur>0)){if(x.DTSTART<fin&&x.DTSTART>=ini)sinCalcular++;continue}
+  if(x.RDATE)sinCalcular++
+  if(!x.RRULE||x.rec!=null){suma(x.DTSTART,x.DTSTART+dur);continue}
+  if(x.DTSTART>=fin)continue
+  const r=Object.fromEntries(x.RRULE.split(';').map(y=>y.split('='))),dias=['SU','MO','TU','WE','TH','FR','SA'],cada=+r.INTERVAL||1
+  const hasta=r.UNTIL?vvEnergiaInstante(r.UNTIL.length===8?r.UNTIL+'T235959':r.UNTIL,x.zona):Infinity
+  if(hasta<ini)continue
+  const raros=Object.keys(r).filter(y=>!['FREQ','INTERVAL','UNTIL','COUNT','BYDAY','WKST'].includes(y)),by=(r.BYDAY||'').split(',').filter(Boolean)
+  if(!['DAILY','WEEKLY'].includes(r.FREQ)||raros.length||by.some(d=>!dias.includes(d))){sinCalcular++;continue}
+  const h=x.bruto.slice(8),base=Date.UTC(+x.bruto.slice(0,4),x.bruto.slice(4,6)-1,+x.bruto.slice(6,8)),wk=dias.indexOf(r.WKST||'MO'),sem=t=>Math.floor((t/864e5+4-wk)/7)
+  const quitar=new Set([...x.ex,...(cambios.get(x.UID)||[])]);let n=0,limite=r.COUNT?+r.COUNT:Infinity
+  for(let t=base,v=0;v<8000;t+=864e5,v++){
+   const d=new Date(t),ok=r.FREQ==='DAILY'?v%cada===0&&(!by.length||by.includes(dias[d.getUTCDay()])):(sem(t)-sem(base))%cada===0&&(by.length?by.includes(dias[d.getUTCDay()]):d.getUTCDay()===new Date(base).getUTCDay())
+   if(!ok)continue
+   const a=vvEnergiaInstante(d.toISOString().slice(0,10).replaceAll('-','')+h,x.zona)
+   if(++n>limite||a>hasta||a>=fin)break
+   if(!quitar.has(a))suma(a,a+dur)
+  }
+ }
+ tramos.sort((a,b)=>a[0]-b[0]);let min=0,f=0;for(const [a,b] of tramos){if(b>f){min+=b-Math.max(a,f);f=b}}
+ return {minutos:Math.round(min/6e4),sinCalcular}
+}
+// El tablero se vuelve a dibujar seguido; la última consulta se reutiliza hasta cumplir 30 minutos.
+const vvEnergiaCada=30*60*1000
+let vvEnergiaUltima=null
+function vvEnergiaSemana(root,{client,user,tareas,hoy,lunes,domingo,proyectos,nodo,boton,cabeza,hechas=0,semillas}){
+ const t=vvEnergiaTareas(tareas,hoy,domingo)
+ const icono=(b,s,i)=>{if(typeof vvRotularIcono==='function')vvRotularIcono(b,s,i);return b}
+ const guardado=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch{return null}}
+ const marca='vv-gcal-conectado:'+user,claveIcs='vv-energia-ics:'+user
+ nodo('span',t.abiertas+' por hacer','vv-energia-pastilla',cabeza||root)
+ nodo('p','Cuidemos tu carga, sin culpa.','vv-energia-frase',root)
+ const privada=nodo('div','','vv-energia-datos',root)
+ function dato(etiqueta,valor,tono){const f=nodo('div','','vv-energia-'+tono,privada);nodo('strong',valor,null,f);nodo('span',etiqueta,null,f)}
+ const reset=()=>{privada.replaceChildren();dato(t.vencidas===1?'vencida':'vencidas',String(t.vencidas),'vencidas');dato(t.proximas===1?'vence esta semana':'vencen esta semana',String(t.proximas),'proximas');dato('estimadas',vvEnergiaHoras(t.minutos),'horas')}
+ // Avance: tareas completadas esta semana frente a las que siguen con fecha de esta semana o anterior.
+ const total=hechas+t.vencidas+t.proximas,pct=total?Math.round(hechas/total*100):0
+ const av=nodo('div','','vv-energia-avance',root);nodo('p',total?(hechas===1?'1 tarea completada':hechas+' tareas completadas')+' de '+total+' esta semana':'Sin tareas con fecha esta semana',null,av)
+ const barra=nodo('div','','vv-energia-barra',av);barra.setAttribute('role','progressbar');barra.setAttribute('aria-label','Avance de la semana');barra.setAttribute('aria-valuemin','0');barra.setAttribute('aria-valuemax','100');barra.setAttribute('aria-valuenow',String(pct))
+ nodo('i','',null,barra).setAttribute('style','width:'+pct+'%')
+ if(semillas){semillas(root);nodo('p','El primer avance del día prende su semillita. Descansar no borra nada.','vv-energia-nota',root)}
+ const fuera=nodo('div','','vv-energia-fuera',root)
+ const carga=nodo('p','','vv-energia-nota',fuera),mensaje=nodo('p','','vv-energia-aviso',fuera);mensaje.setAttribute('aria-live','polite')
+ const acciones=nodo('div','','vv-energia-acciones',fuera)
+ const respaldo=nodo('details','','vv-energia-compartir',root);nodo('summary','Usar un archivo .ics como respaldo',null,respaldo)
+ nodo('p','Sirve si no quieres conectar tu cuenta. Se lee solo en este navegador y guardamos únicamente el total de horas ocupadas, sin títulos.',null,respaldo)
+ const archivo=nodo('input','',null,respaldo);archivo.type='file';archivo.accept='.ics,text/calendar';archivo.setAttribute('aria-label','Archivo .ics')
+ const resIcs=nodo('p','','vv-energia-nota',respaldo);resIcs.setAttribute('aria-live','polite')
+ let ics=null;try{const x=JSON.parse(guardado(claveIcs)||'null');if(x?.semana===lunes&&Number.isInteger(x.minutos))ics=x}catch{}
+ archivo.onchange=async()=>{
+  const f=archivo.files?.[0];if(!f)return
+  try{
+   if(f.size>5e6)throw Error('El archivo pesa más de 5 MB. Exporta un periodo más corto.')
+   const x=await f.text();if(!/BEGIN:VCALENDAR/.test(x))throw Error('Este archivo no parece un calendario .ics.')
+   ics={semana:lunes,...vvEnergiaIcs(x,lunes)};guardado(claveIcs,JSON.stringify(ics));resIcs.textContent='Listo. '+(ics.sinCalcular?'Algunos eventos repetidos no se pudieron calcular.':'Se calculó tu semana.');pintar()
+  }catch(e){resIcs.textContent=e?.message||'No se pudo leer el archivo.'}
+ }
+ const compartir=nodo('details','','vv-energia-compartir',root)
+ nodo('summary','Compartir mi nivel con coordinación',null,compartir)
  nodo('p','Elige un proyecto y comparte solo el nivel de esta semana. No se comparte ningún horario, fecha de evento ni cifra.',null,compartir)
- let info=null,generacion=0,estadoOp=false
- const status=(s,f=false)=>{mensaje.textContent=s;mensaje.setAttribute('role',f?'alert':'status')}
+ let info=null,generacion=0,estadoOp=false,hora=''
+ // Los avisos de conexión nunca van en rojo: el panel funciona igual sin calendario.
+ const status=s=>{mensaje.textContent=s;mensaje.setAttribute('role','status')}
  const select=nodo('select','','vv-tab-selector',compartir)
  select.setAttribute('aria-label','Proyecto para compartir')
  select.add(new Option('Elige un proyecto',''))
  for(const p of proyectos)select.add(new Option(p.nombre,p.id))
  compartir.hidden=!proyectos.length
  const respuesta=nodo('p','','',compartir);respuesta.setAttribute('aria-live','polite')
- const est=()=>info?.semana===lunes?info?.minutos:null
+ const est=()=>info?.semana===lunes&&Number.isInteger(info?.minutos)?info.minutos:info?.conectado?null:ics?.minutos??null
  async function share(op){
   const proyecto=select.value;if(!proyecto)return
   if(op!=='estado'&&estadoOp)return
-  const requerido=vvEnergiaNivel(t,est()).nivel
+  const n0=vvEnergiaNivel(t,est()),requerido=n0.alto||info?.conectado||!ics?.sinCalcular?n0.nivel:null
   if(op==='compartir'&&!requerido){respuesta.textContent='Aún no hay un nivel completo para compartir. No se publicó nada.';return}
   const n=++generacion;estadoOp=op!=='estado';respuesta.textContent='Consultando…'
   try{
@@ -2747,45 +2891,57 @@ function vvEnergiaSemana(root,{client,user,tareas,hoy,lunes,domingo,proyectos,no
  boton(compartir,'Dejar de compartir',()=>share('quitar'),'vv-tab-subvista')
  function pintar(cargando=false){
   reset();const m=est(),conocido=Number.isInteger(m)&&m>=0
-  dato('Ocupadas en Google',conocido?vvEnergiaHoras(m):'Sin dato')
-  if(conocido)dato('Carga estimada',vvEnergiaHoras(t.minutos+m))
+  if(conocido)dato('ocupadas fuera del panel',vvEnergiaHoras(m),'fuera017')
   const nivel=vvEnergiaNivel(t,m)
-  const falta=t.sinEstimacion?(t.sinEstimacion===1?'Una tarea de la semana sigue sin tiempo estimado. ':t.sinEstimacion+' tareas de la semana siguen sin tiempo estimado. '):''
-  carga.textContent=(nivel.alto?'La carga estimada es alta. Considera mover algo o pedir apoyo. ':!conocido?'No sabemos qué tan ocupada está tu semana fuera del panel. ':'El cálculo cubre el calendario principal y las tareas registradas, no toda tu disponibilidad. ')+falta+(conocido?'Si una tarea también está en Calendar, puede contarse dos veces.':'')
+  const falta=t.sinEstimacion?(t.sinEstimacion===1?' Una tarea de la semana no tiene tiempo estimado.':' '+t.sinEstimacion+' tareas de la semana no tienen tiempo estimado.'):''
+  carga.textContent=conocido?(nivel.alto?'La carga estimada es alta, '+vvEnergiaHoras(t.minutos+m)+' en total. Puedes mover algo o pedir apoyo.':'En total son '+vvEnergiaHoras(t.minutos+m)+' entre tareas y compromisos conocidos. Puede haber otros que el panel no ve.')+falta
+   :'Todavía no sabemos tu carga fuera del panel. Si conectas Google Calendar, solo vemos libre u ocupado, sin títulos privados.'+(nivel.alto?' Tus tareas ya suman una carga alta. Puedes mover algo o pedir apoyo.':'')+falta
   acciones.replaceChildren()
   if(cargando)return
   if(info?.conectado){
-   vvRotularIcono(boton(acciones,'Actualizar horas',actualizar,'vv-tab-subvista'),'Actualizar horas','history')
-   boton(acciones,'Desconectar Google Calendar',desconectar,'vv-tab-subvista')
+   nodo('p','Google Calendar conectado'+(hora?' · Sincronizado a las '+hora:''),'vv-energia-nota',acciones)
+   icono(boton(acciones,'Sincronizar ahora',()=>actualizar(true),'vv-tab-subvista'),'Sincronizar ahora','history')
+   boton(acciones,'Desconectar',desconectar,'vv-tab-subvista')
   }else{
-   boton(acciones,'Conectar Google Calendar',conectar,'vv-tab-subvista')
-   nodo('p','Conectar Google Calendar es opcional. Puedes usar el panel sin conectarlo.','vv-tab-gris',acciones)
+   boton(acciones,'Conectar Google Calendar',conectar,'vv-tab-primario vv-energia-conectar')
+   nodo('p','Es opcional. Puedes desconectar cuando quieras.','vv-energia-nota',acciones)
   }
  }
- async function actualizar(){
-  if(estadoOp)return;estadoOp=true
-  pintar(true);status('Consultando horas ocupadas…')
-  try{info=await vvEnergiaCall(client,'semana');status(info.error||'',!!info.error)}
-  catch(e){info=null;status(e.message,true)}
-  finally{estadoOp=false;pintar()}
+ async function actualizar(manual=false){
+  if(estadoOp)return
+  const u=vvEnergiaUltima
+  if(!manual&&u&&u.user===user&&u.lunes===lunes&&Date.now()-u.cuando<vvEnergiaCada){info=u.info;hora=u.hora;status(u.aviso);pintar();return}
+  estadoOp=true
+  if(manual||!info)pintar(true)
+  if(manual)status('Sincronizando…')
+  try{
+   const x=await vvEnergiaCall(client,'semana');info=x
+   if(x.conectado){guardado(marca,'1');if(!x.error)hora=new Intl.DateTimeFormat('es-MX',{hour:'numeric',minute:'2-digit'}).format(new Date())}else guardado(marca,null)
+   status(x.error?'No pudimos actualizar tu calendario. Tus tareas siguen igual. Intenta de nuevo en un rato.':'')
+  }catch(e){
+   // Quien nunca conectó no ve ningún aviso. Quien sí conectó recibe uno amable y conserva sus botones.
+   const antes=info?.conectado||guardado(marca)==='1'
+   info=antes?{conectado:true,minutos:info?.minutos??null,semana:info?.semana}:{conectado:false}
+   status(antes?'No pudimos actualizar tu calendario. Tus tareas siguen igual. Intenta de nuevo en un rato.':'')
+  }finally{vvEnergiaUltima={user,lunes,info,hora,aviso:mensaje.textContent,cuando:Date.now()};estadoOp=false;pintar()}
  }
  async function conectar(){
-  if(estadoOp)return;estadoOp=true;pintar(true);status('Preparando conexión de solo lectura…')
+  if(estadoOp)return;estadoOp=true;pintar(true);status('Conectando con Google…')
   try{
    const x=await vvEnergiaCall(client,'inicio'),u=new URL(x.url)
-   if(u.origin!=='https://accounts.google.com'||u.pathname!=='/o/oauth2/v2/auth'||!/^[-_A-Za-z0-9]{43}$/.test(x.estado))throw Error('Enlace de autorización inválido.')
+   if(u.origin!=='https://accounts.google.com'||u.pathname!=='/o/oauth2/v2/auth'||!/^[-_A-Za-z0-9]{43}$/.test(x.estado))throw Error('El enlace de Google no se pudo verificar. Intenta de nuevo.')
    sessionStorage.setItem('vv-gcal-estado',JSON.stringify({estado:x.estado,usuario:user}))
    location.assign(u.href)
-  }catch(e){status(e.message,true);estadoOp=false;pintar()}
+  }catch(e){status(e.sinActivar?'No pudimos abrir la conexión con Google. Puede que todavía no esté activada en el panel. Todo lo demás funciona igual.':e.message);estadoOp=false;pintar()}
  }
  async function desconectar(){
   if(estadoOp)return;estadoOp=true
   pintar(true);status('Desconectando…')
   try{
-   const x=await vvEnergiaCall(client,'quitar');info={conectado:false,minutos:null}
+   const x=await vvEnergiaCall(client,'quitar');vvEnergiaUltima=null;info={conectado:false,minutos:null};hora='';guardado(marca,null)
    respuesta.textContent='Se retiraron los niveles compartidos.'
-   status(x.revocado?'Calendario desconectado. Se eliminaron la conexión y los niveles.':'El panel eliminó la conexión y los niveles. Google no confirmó la revocación; retira el acceso también en tu cuenta de Google.',!x.revocado)
-  }catch(e){status(e.message,true)}
+   status(x.revocado?'Calendario desconectado. Se eliminaron la conexión y sus horas.':'El panel eliminó la conexión y sus horas. Google no confirmó el retiro, revisa también los accesos de tu cuenta de Google.')
+  }catch(e){status('No se pudo desconectar en este momento. Intenta de nuevo en un rato.')}
   finally{estadoOp=false;pintar()}
  }
  async function inicio(){
@@ -2793,16 +2949,19 @@ function vvEnergiaSemana(root,{client,user,tareas,hoy,lunes,domingo,proyectos,no
   if(r&&!r.usado){
    r.usado=true
    if(r.previo?.usuario!==user||r.previo.estado!==r.estado||r.rechazado||!r.codigo){
-    info={conectado:false};pintar();status('No se completó la autorización. Puedes conectar de nuevo.',true);return
+    info={conectado:false};pintar();status('No se completó la autorización. Puedes conectar cuando quieras.');return
    }
    estadoOp=true;status('Confirmando la conexión…');pintar(true)
+   vvEnergiaUltima=null
    try{await vvEnergiaCall(client,'confirmar',{estado:r.estado,codigo:r.codigo})}
-   catch(e){info={conectado:false};status(e.message,true);return}
+   catch(e){info={conectado:false};status('No se pudo confirmar la conexión. Puedes intentar de nuevo.');return}
    finally{r.codigo=null;estadoOp=false;pintar()}
   }
   await actualizar()
+  // Con el panel abierto y la conexión activa, se sincroniza cada 30 minutos.
+  if(typeof setInterval==='function'){const cada=setInterval(()=>{if(root.isConnected===false){clearInterval(cada);return}if(info?.conectado&&!(typeof document!=='undefined'&&document.hidden))void actualizar()},60*1000)}
  }
- reset();void inicio()
+ pintar();void inicio()
 }
 async function vvEnergiaEquipo(root,{client,proyecto,personas,nodo}){
  const zona=nodo('section','','vv-tab-caja vv-energia-equipo',root)
@@ -6429,7 +6588,10 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
  // Orden para «Empieza por aquí»: atrasadas, luego las que vencen antes, luego prioridad y poca energía primero.
  const ordenEnfoque=vvEnfoqueOrden;
  // Orden estable para que cada equipo reconstruya las mismas especies a partir de las tareas del servidor.
- const hechasEnOrden=()=>persona?tareas.filter(t=>esDe33(t,persona.id)&&t.estado==='completada').sort((a,b)=>String(a.fecha_real||'').localeCompare(String(b.fecha_real||''))||String(a.id).localeCompare(String(b.id))).map(t=>t.id):[];
+ const hechasEnOrden=()=>persona?tareas.filter(t=>esDe33(t,persona.id)&&t.estado==='completada').sort((a,b)=>String(a.fecha_real||'').localeCompare(String(b.fecha_real||''))||String(a.id).localeCompare(String(b.id))).map(t=>({id:t.id,energia:t.energia,duracion_min:t.duracion_min,dia:t.fecha_real?vvTabIso(vvTabFecha(t.fecha_real)):''})):[];
+ const semanaMia=()=>{const l=vvTabLunes(vvDiaPanel());return [0,1,2,3,4,5,6].map(i=>vvTabIso(vvTabSumar(l,i)))};
+ // Actividades del colectivo en las que la persona participa y que siguen abiertas.
+ const actividadesEnfoque=()=>persona?actividades.filter(a=>!['cancelada','completada'].includes(a.estado)&&!estado.proyectosOcultos.has(a.proyecto_id)&&(a.responsable_id===persona.id||tareas.some(t=>t.actividad_id===a.id&&esDe33(t,persona.id)))).sort((a,b)=>(a.fecha_inicio||'9999').localeCompare(b.fecha_inicio||'9999')).slice(0,30):[];
  const tituloDeMia=id=>{const t=tareas.find(x=>x.id===id&&esDe33(x,persona?.id));return t?tituloInterno(t):''};
  function mio(){
   if(!persona)return
@@ -6440,8 +6602,13 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   const hechas=mias().filter(t=>t.estado==='completada');
   const fila=nodo('div','','vv-tab-fila vv-tab-fila-mio',contenido);
   // Para hoy
-  const hoyCaja=nodo('article','','vv-tab-caja vv-tab-enfoque',fila);vvAyudaMarca(nodo('h2','Tareas asignadas a mí',null,hoyCaja),'tareas');
-  const accionesEnfoque=nodo('div','','vv-enfoque-acciones',hoyCaja)
+  // Especies y semillitas: el registro de este navegador se completa con las tareas ya hechas, sin restar nada.
+  const memoriaJardin=vvEnfoqueMemoria(real.user.id,()=>localStorage,vvEspeciesUnir)
+  if(!memoriaJardin.error()){const antes=JSON.stringify(memoriaJardin.datos),hs=hechasEnOrden();vvEspeciesConciliar(memoriaJardin.datos,hs.map(t=>t.id));vvSemillasConciliar(memoriaJardin.datos,hs);if(JSON.stringify(memoriaJardin.datos)!==antes)memoriaJardin.guarda()}
+  const semanaDias=semanaMia()
+  // Sin tarjeta envolvente: encabezado, acciones y franjas por fecha.
+  const hoyCaja=nodo('div','','vv-mio-tareas',fila);vvAyudaMarca(nodo('h2','Tareas asignadas a mí',null,hoyCaja),'tareas');
+  const accionesEnfoque=nodo('div','','vv-enfoque-acciones vv-mio-acciones',hoyCaja)
   vvGloboSiempre017(vvAyudaMarca(vvRotularIcono(boton(accionesEnfoque,'Modo Enfoque',()=>enfoque(),'vv-enfoque-entrada'),'Modo Enfoque','focus'),'enfoque'),'Elige una tarea y un tiempo para concentrarte.')
   boton(accionesEnfoque,'Mis tareas para hoy',()=>enfoque(null,true),'vv-tab-subvista')
   const ayudaDesdeTareas=modo=>vvNav30.abrir('ayuda',()=>vvTablero('ayuda',{ayudaSoporte:{modo,origen:soporteOrigen()}}));
@@ -6458,7 +6625,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   if(abiertas.length&&!tramos.get('Hoy').length){const donde=[...tramos].filter(([n,l])=>n!=='Hoy'&&l.length).map(([n,l])=>{const sf=n==='Después'?l.filter(t=>!t.fecha_limite).length:0;return n+' ('+l.length+(sf?', '+(sf===l.length?'sin fecha':sf+' sin fecha'):'')+')'});nodo('p','Hoy no tienes tareas con fecha. Tus pendientes están en '+donde.join(', ')+'.','vv-mio-donde017',hoyCaja)}
   const filasPausa=[]
   for(const [nombre,lista] of tramos){
-   const grupo=nodo('details','','vv-mio-grupo',hoyCaja);grupo.open=nombre==='Hoy'||nombre==='Vencidas'||nombre==='Esta semana'&&tramos.get('Hoy').length===0
+   const grupo=nodo('details','','vv-mio-grupo',hoyCaja);grupo.dataset.tramo=nombre;grupo.open=nombre==='Hoy'||nombre==='Vencidas'||nombre==='Esta semana'&&tramos.get('Hoy').length===0
    nodo('summary',nombre+' · '+lista.length+(lista.length===1?' tarea':' tareas'),null,grupo)
    if(!lista.length)nodo('p','No hay tareas en este grupo.','vv-tab-gris',grupo);
    lista.forEach((t,i)=>{
@@ -6473,17 +6640,14 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   const xs=vvAyudaContexto();if(xs?.personal)vvSoporteInicio(hoyCaja,xs,filasPausa);
 
   // La carga considera todas las tareas personales, aunque se oculte su proyecto en una vista.
-  const enCaja=vvAyudaMarca(nodo('article','','vv-tab-caja vv-mio-energia017',fila),'google');vvRotularIcono(nodo('h2','Mi energía esta semana',null,enCaja),'Mi energía esta semana','calendar-clock');
+  const enCaja=vvAyudaMarca(nodo('article','','vv-tab-caja vv-mio-energia017',fila),'google');const enCab=nodo('div','','vv-energia-cab',enCaja);vvRotularIcono(nodo('h2','Mi energía esta semana',null,enCab),'Mi energía esta semana','calendar-clock');
   const propiasEnergia=tareas.filter(t=>esDe33(t,persona.id));
   const proyectosEnergia=proyectos.filter(p=>p.activo!==false&&!archivos31.has(p.id)&&asignaciones.some(a=>a.proyecto_id===p.id&&['coordinacion','edicion','colaboracion','voluntariado'].includes(a.rol)&&(!a.vence||a.vence>=vvHoyPanel())));
-  vvEnergiaSemana(enCaja,{client,user:real?.user?.id,tareas:propiasEnergia,hoy:vvTabIso(hoy),lunes:vvTabIso(lunes),domingo:vvTabIso(domingo),proyectos:proyectosEnergia,nodo,boton});
+  vvEnergiaSemana(enCaja,{client,user:real?.user?.id,tareas:propiasEnergia,hoy:vvTabIso(hoy),lunes:vvTabIso(lunes),domingo:vvTabIso(domingo),proyectos:proyectosEnergia,nodo,boton,cabeza:enCab,hechas:hechas.filter(t=>completadaEn(t)&&completadaEn(t)>=lunes&&completadaEn(t)<=domingo).length,semillas:z=>vvSemillasSemana(z,memoriaJardin.datos,semanaDias,vvHoyPanel())});
   // Logros
   const logCaja=nodo('article','','vv-tab-caja vv-tab-logros',fila);nodo('h2','Lo que has logrado',null,logCaja);
   const semana=hechas.filter(t=>completadaEn(t)&&completadaEn(t)<=hoy&&completadaEn(t)>=lunes).length,delMes=hechas.filter(t=>completadaEn(t)&&completadaEn(t)<=hoy&&completadaEn(t)>=mes0).length;
-  // Especies ganadas: se ven aquí y en el lateral de Enfoque. Se suman las tareas completadas desde cualquier vista.
-  const memoriaJardin=vvEnfoqueMemoria(real.user.id,()=>localStorage,vvEspeciesUnir)
-  if(!memoriaJardin.error()&&(vvEspeciesConciliar(memoriaJardin.datos,hechasEnOrden())||[]).length)memoriaJardin.guarda()
-  vvLogrosEnfoque(logCaja,memoriaJardin.datos,{hoy:vvHoyPanel(),semana:[0,1,2,3,4,5,6].map(i=>vvTabIso(vvTabSumar(lunes,i))),completadas:hechas.length,estaSemana:semana,esteMes:delMes,tareaDe:tituloDeMia})
+  vvLogrosEnfoque(logCaja,memoriaJardin.datos,{hoy:vvHoyPanel(),semana:semanaDias,completadas:hechas.length,estaSemana:semana,esteMes:delMes,tareaDe:tituloDeMia})
   const aMiCargo=actividades.filter(a=>a.responsable_id===persona.id&&!['cancelada','completada'].includes(a.estado)).sort((a,b)=>(a.fecha_inicio||'9999').localeCompare(b.fecha_inicio||'9999'));
   if(aMiCargo.length){const cajaAct=nodo('article','','vv-tab-caja',contenido);cajaAct.style.marginTop='16px';nodo('h2','Actividades a mi cargo',null,cajaAct);
    for(const a of aMiCargo){const b=nodo('button','','vv-tab-item',cajaAct);b.type='button';b.onclick=()=>detalle(a,'actividad');
@@ -6506,7 +6670,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   if(!persona||!real?.user?.id||window.__vvAccesoReal?.user?.id!==real.user.id)return
   const tareas=mias().filter(x=>x.estado!=='completada').sort(ordenEnfoque)
   const d=ventana('Enfoque')
-  vvEnfoqueMontar(d,{tareas,usuario:real.user.id,hoy:vvHoyPanel(),tareaId:t?.id,listaHoy,completadas:hechasEnOrden(),tareaDe:tituloDeMia,diaActual:vvHoyPanel,
+  vvEnfoqueMontar(d,{tareas,usuario:real.user.id,hoy:vvHoyPanel(),tareaId:t?.id,listaHoy,completadas:hechasEnOrden(),actividades:actividadesEnfoque(),semana:semanaMia(),tareaDe:tituloDeMia,diaActual:vvHoyPanel,
    inicial,nombre:nombreProyecto,titulo:tituloInterno,
    // Vista sencilla: el aporte al ecosistema del equipo (vvEnfoqueRPC) vuelve cuando 01800 esté aplicada y el Ecosistema definido.
    marcar:async(x,estado)=>{

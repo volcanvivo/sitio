@@ -23,7 +23,7 @@ function destroyVisualEditor(){
  if(window.__vvEditorPresenceChannel){try{window.__vvEditorClient?.removeChannel(window.__vvEditorPresenceChannel)}catch{}window.__vvEditorPresenceChannel=null}
  window.vvEditorPageActions=null;window.vvOpenPublicPreview=null;
  document.body.classList.remove('vv-visual-shell');
- document.getElementById('screen')?.classList.remove('vv-visual-proyecto','vv-visual-app','vv-sin-paneles','vv-sin-barras','compact29');
+ document.getElementById('screen')?.classList.remove('vv-visual-proyecto','vv-visual-app','vv-faq-solo','vv-sin-paneles','vv-sin-barras','compact29');
  clearTimeout(vvVisualAutosaveTimer);
  if(vvVisualEditor){
   try{vvDesmontar29(vvVisualEditor)}catch{}
@@ -320,6 +320,7 @@ function editorVisual(contextoWeb=null){
  const helpList=add(help,'ol');
  for(const t of [
   'Para cambiar un texto, haz doble clic sobre él en la página. Para mover o borrar algo, haz un clic para seleccionarlo y usa la barra de Edición.',
+  'Para responder una pregunta frecuente, haz clic en la pregunta. Se abre en la página y puedes escribir en el campo Respuesta, en «Editar elemento». Ahí también agregas, quitas y ordenas preguntas.',
   'Para agregar una pieza (título, imagen, botón), arrástrala desde «Añadir elementos», a la izquierda.',
   'Para agrupar piezas, mantén Shift y haz clic en cada una; luego presiona «▣ Agrupar». Así se mueven, se copian o se les pone fondo y bordes juntas. «▢ Desagrupar» las vuelve a soltar.',
   'Para editar otra página, elígela en «Estás editando». Si aún no está, elige «Página del sitio» y presiona «Traer al editor». Para la primera publicación se pueden traer Quiénes somos y Proyectos. En Proyectos, la lista de proyectos se agrega sola debajo de tu diseño. Inicio ya está. Las demás secciones del sitio (mapa, juegos, observatorio) funcionan con programación y no se editan aquí.',
@@ -329,7 +330,7 @@ function editorVisual(contextoWeb=null){
   'Cada página del sitio tiene dos versiones: una para niñeces y adolescencias y otra para juventudes y personas adultas. Cambia entre ellas con los botones de «Versión». La primera vez que abres la versión para niñeces, el editor la prepara a partir de lo que hoy muestra el sitio. Cada versión se publica por separado.',
   '«Más espacio» y «Ocultar paneles», arriba, dan más espacio a la página mientras editas.',
   'Los cambios se guardan solos. «Guardar borrador» además crea una copia de respaldo. Si algo sale mal, «↺ Copias de respaldo», arriba junto a «Estás editando», te deja ver y recuperar versiones anteriores.'
- ].filter((_,i)=>!alcanceWeb||[0,1,2,7].includes(i)))add(helpList,'li',t);
+ ].filter((_,i)=>!alcanceWeb||[0,1,2,3,8].includes(i)))add(helpList,'li',t);
  if(alcanceWeb)add(helpList,'li','Usa Historial para recuperar un borrador anterior. Pedir publicación no cambia la página pública.');
  const toolbar=add(root,'div','','vv-visual-toolbar')
  const layout=add(root,'div','','vv-visual-layout')
@@ -626,9 +627,182 @@ function editorVisual(contextoWeb=null){
    if(!vvCloudPage||changing29||publishing29)return
    const block=ed.BlockManager.getAll().find(b=>b.view?.el===n||b.get('label')===n.querySelector('.gjs-block-label')?.textContent.trim())
    if(!block)return
+   // Con una pregunta elegida, los textos y las imágenes van dentro de su respuesta y no al final de la página.
+   const categoria=block.get('category'),enPregunta=faqDe(ed.getSelected());
+   if(enPregunta&&(['Texto','Multimedia'].includes(categoria?.get?.('label')||categoria?.id||categoria))&&!/<section/.test(block.get('content'))){
+    const nuevo=faqMeter(enPregunta,ed.getWrapper().append(block.get('content'))[0]);
+    ed.select(nuevo);nuevo.getEl()?.scrollIntoView({block:'center'});status.textContent='Se añadió «'+block.get('label')+'» dentro de la respuesta.';return
+   }
    const c=(ed.getWrapper().find('main')[0]||ed.getWrapper()).append(block.get('content'))[0]
    if(c){ed.select(c);c.getEl()?.scrollIntoView({block:'center'});status.textContent='Se añadió «'+block.get('label')+'» al final del contenido.'}
   }
+  // ── Preguntas frecuentes ──
+  // En el lienzo GrapesJS detiene el clic de <summary>, así que aquí se abre y se cierra cada pregunta.
+  // Abrir es solo de la vista: no se guarda, y en el sitio las preguntas empiezan cerradas.
+  const FAQ_RESPUESTA='Escribe aquí la respuesta.',FAQ_PREGUNTA='Escribe aquí la pregunta';
+  const faqTag=c=>String(c?.get?.('tagName')||'').toLowerCase();
+  const faqDe=c=>{for(;c;c=c.parent?.())if(faqTag(c)==='details')return c;return null};
+  const faqEsGrupo=c=>!!c?.getClasses?.().includes('vvb-preguntas');
+  const faqGrupoDe=c=>{
+   const q=faqDe(c);if(q)return q.parent();
+   for(let x=c;x;x=x.parent?.())if(faqEsGrupo(x))return x;
+   return c&&faqTag(c)==='section'?c.find('.vvb-preguntas')[0]||null:null;
+  };
+  const faqLista=g=>g?g.components().models.filter(c=>faqTag(c)==='details'):[];
+  const faqTitulo=q=>q.components().models.find(c=>faqTag(c)==='summary');
+  const faqTexto=c=>{
+   if(!c)return '';if(c.get('type')==='textnode')return String(c.get('content')||'').replace(/\s+/g,' ').trim();
+   const t=document.createElement('template');t.innerHTML=c.getInnerHTML().replace(/<br\s*\/?>|<\/(div|p|li)>/gi,' ');
+   return t.content.textContent.replace(/\s+/g,' ').trim();
+  };
+  // Párrafos y títulos de la respuesta. Imágenes, listas y otras piezas no se tocan desde el campo.
+  const faqParrafos=q=>q.components().models.filter(c=>faqTag(c)!=='summary'&&(c.get('type')==='text'||c.get('type')==='textnode'&&faqTexto(c)));
+  const faqPoner=(c,texto)=>c.get('type')==='textnode'?c.set('content',texto):c.components([{type:'textnode',content:texto}]);
+  const faqLeer=q=>{const l=faqParrafos(q).map(faqTexto);return l.length===1&&l[0]===FAQ_RESPUESTA?'':l.join('\n')};
+  const faqEscribir=(q,valor)=>{
+   if(faqLeer(q)===valor)return;
+   const nuevas=valor.split(/\n+/).map(x=>x.trim()).filter(Boolean),comps=faqParrafos(q),antes=comps.map(faqTexto);
+   // Solo cambia los párrafos distintos, para conservar negritas y enlaces de los demás.
+   let a=0;while(a<antes.length&&a<nuevas.length&&antes[a]===nuevas[a])a++;
+   let z=0;while(z<antes.length-a&&z<nuevas.length-a&&antes[antes.length-1-z]===nuevas[nuevas.length-1-z])z++;
+   const viejos=comps.slice(a,comps.length-z),textos=nuevas.slice(a,nuevas.length-z);
+   let ultimo=viejos[0]||comps[a-1]||null;
+   textos.forEach((t,i)=>{
+    if(viejos[i]){faqPoner(viejos[i],t);ultimo=viejos[i];return}
+    const at=ultimo?ultimo.index()+1:(faqTitulo(q)?.index()??-1)+1;
+    ultimo=q.components().add({tagName:'p',type:'text',components:[{type:'textnode',content:t}]},{at});
+   });
+   viejos.slice(textos.length).forEach((c,i)=>{if(!nuevas.length&&i===0)faqPoner(c,'');else c.remove()});
+  };
+  const faqAbiertas=new Set();
+  const faqMostrar=(q,abierta)=>{
+   if(abierta)faqAbiertas.add(q);else faqAbiertas.delete(q);
+   const el=q.getEl?.();if(el&&el.open!==abierta)el.open=abierta;
+   requestAnimationFrame(()=>{if(token===vvVisualToken)ed.refresh()});
+  };
+  const faqReabrir=()=>{for(const q of faqAbiertas){const el=q.getEl?.();if(!q.parent?.()||!el){faqAbiertas.delete(q);continue}if(!el.open)el.open=true}};
+  const faqLienzo=()=>{
+   const doc=ed.Canvas.getDocument();if(!doc?.head||doc.getElementById('vv-faq-lienzo'))return;
+   const st=doc.createElement('style');st.id='vv-faq-lienzo';
+   st.textContent='details>summary{cursor:pointer}details>p:empty{min-height:1.6em}details>p:empty::before{content:"'+FAQ_RESPUESTA+'";opacity:.6}';doc.head.append(st);
+   doc.addEventListener('click',e=>{
+    const s=e.target.closest?.('summary'),d=s?.parentElement;if(d?.tagName!=='DETAILS')return;
+    e.preventDefault();
+    const q=ed.getWrapper().find('details').find(c=>c.getEl()===d);if(!q)return;
+    faqMostrar(q,e.detail>1?true:!d.open);
+   },true);
+   // Chrome no escribe bien dentro de <summary> (pierde espacios y el cursor): el doble clic abre un campo encima.
+   doc.addEventListener('dblclick',e=>{
+    const el=e.target.closest?.('summary'),d=el?.parentElement;if(d?.tagName!=='DETAILS')return;
+    const q=ed.getWrapper().find('details').find(c=>c.getEl()===d),s=q&&faqTitulo(q);if(!s)return;
+    e.preventDefault();e.stopPropagation();faqMostrar(q,true);
+    const r=el.getBoundingClientRect(),cs=doc.defaultView.getComputedStyle(el),t=doc.createElement('textarea'),antes=faqTexto(s);
+    t.className='vv-faq-escribir';t.setAttribute('aria-label','Escribir la pregunta');t.value=antes===FAQ_PREGUNTA?'':antes;t.placeholder=FAQ_PREGUNTA;
+    t.style.cssText='position:absolute;z-index:9999;box-sizing:border-box;margin:0;padding:4px 6px;border:2px solid #6A4C93;border-radius:10px;background:#fff;color:#26215c;resize:none;overflow:auto;left:'+(r.left+doc.defaultView.scrollX-8)+'px;top:'+(r.top+doc.defaultView.scrollY-6)+'px;width:'+(r.width+16)+'px;height:'+Math.max(r.height+12,48)+'px;font:'+cs.fontWeight+' '+cs.fontSize+'/1.3 '+cs.fontFamily;
+    for(const n of ['mousedown','mouseup','click','dblclick','pointerdown','keyup','keypress','input','paste','copy','cut'])t.addEventListener(n,x=>x.stopPropagation());
+    let listo=false;const cerrar=guardar=>{
+     if(listo)return;listo=true;const v=t.value.replace(/\s+/g,' ').trim();t.remove();
+     if(guardar&&v&&v!==antes&&s.parent())faqPoner(s,v);
+    };
+    t.addEventListener('keydown',x=>{x.stopPropagation();if(x.isComposing)return;if(x.key==='Enter'||x.key==='Escape'){x.preventDefault();cerrar(x.key==='Enter')}});
+    t.addEventListener('blur',()=>cerrar(true));doc.body.append(t);t.focus();t.select();
+   },true);
+  };
+  ed.on('load canvas:frame:load',faqLienzo);faqLienzo();setTimeout(()=>{if(token===vvVisualToken)faqLienzo()},500);
+  // Un texto suelto entre preguntas se guarda dentro de la pregunta de arriba.
+  const faqMeter=(q,c)=>{
+   const p=faqParrafos(q);if(p.length===1&&faqTexto(p[0])===FAQ_RESPUESTA&&c.get('type')==='text')p[0].remove();
+   if(c.parent()){c.remove({temporary:true})}
+   const r=q.append(c)[0];faqMostrar(q,true);return r;
+  };
+  const faqSueltos=g=>faqEsGrupo(g)?g.components().models.filter(c=>faqTag(c)!=='details'&&!(c.get('type')==='textnode'&&!faqTexto(c))):[];
+  const faqRescatar=c=>{
+   const g=c.parent(),i=c.index(),l=faqLista(g),q=l.filter(x=>x.index()<i).pop()||l[0];if(!q)return;
+   ed.select(faqMeter(q,c));status.textContent='El elemento quedó dentro de la respuesta de «'+faqTexto(faqTitulo(q))+'».';
+  };
+  const faqSoltar=c=>setTimeout(()=>{if(token!==vvVisualToken||freeDrag||!c?.parent?.())return;if(faqEsGrupo(c.parent())&&faqTag(c)!=='details')faqRescatar(c)},0);
+  ed.on('block:drag:stop',c=>faqSoltar(Array.isArray(c)?c[0]:c));
+  ed.on('component:drag:end',ev=>faqSoltar(ev?.target||ev));
+
+  const faqPanel=add(right,'div','','vv-faq-panel');faqPanel.hidden=true;faqPanel.setAttribute('role','group');faqPanel.setAttribute('aria-label','Preguntas frecuentes');
+  const faqIr=button(actions,'Escribir respuesta',()=>{
+   if(root.classList.contains('vv-sin-paneles')){panelesBtn.click();
+    // En pantallas chicas solo se abre el panel de la pregunta, para que la página siga a la vista.
+    if(matchMedia('(max-width:980px)').matches)root.classList.add('vv-faq-solo')}
+   faqR.focus({preventScroll:true});right.scrollTop+=faqR.getBoundingClientRect().top-right.getBoundingClientRect().top-90;
+   setTimeout(()=>{if(token===vvVisualToken){ed.refresh();faqActual?.getEl()?.scrollIntoView({block:'nearest'})}},60);
+  },'soft');faqIr.classList.add('vv-faq-ir');faqIr.style.visibility='hidden';
+  panelesBtn.addEventListener('click',()=>root.classList.remove('vv-faq-solo'));
+  add(faqPanel,'h4','Preguntas frecuentes');
+  const faqNav=add(faqPanel,'div','','vv-faq-lista');faqNav.setAttribute('role','group');faqNav.setAttribute('aria-label','Elegir pregunta');
+  const faqCampos=add(faqPanel,'div','','vv-faq-campos');
+  const faqCampo=(texto,filas)=>{const l=add(faqCampos,'label',texto),t=add(l,'textarea');t.rows=filas;return t};
+  const faqP=faqCampo('Pregunta',2),faqR=faqCampo('Respuesta',5);
+  faqP.placeholder=FAQ_PREGUNTA;faqR.placeholder=FAQ_RESPUESTA;
+  const faqExtra=add(faqCampos,'p','La respuesta también tiene imágenes, listas u otras piezas. Edítalas en la página.','vv-faq-nota');
+  const faqBotones=add(faqCampos,'div','','vv-faq-botones');
+  let faqActual=null,faqTimer=0,faqPendiente=null;
+  const faqAplicar=()=>{
+   clearTimeout(faqTimer);const x=faqPendiente;faqPendiente=null;if(!x||!x.q.parent())return;
+   if(x.campo===faqP){const s=faqTitulo(x.q),v=x.valor.replace(/\s+/g,' ').trim();
+    if(!s)x.q.components().add({tagName:'summary',type:'text',components:[{type:'textnode',content:v}]},{at:0});
+    else if(faqTexto(s)!==v)faqPoner(s,v);
+   }else faqEscribir(x.q,x.valor);
+  };
+  for(const campo of [faqP,faqR]){
+   campo.oninput=()=>{if(!faqActual)return;if(faqPendiente&&(faqPendiente.q!==faqActual||faqPendiente.campo!==campo))faqAplicar();
+    faqPendiente={q:faqActual,campo,valor:campo.value};clearTimeout(faqTimer);faqTimer=setTimeout(faqAplicar,250)};
+   campo.onfocus=()=>{if(faqActual)faqMostrar(faqActual,true)};
+   campo.onblur=()=>{faqAplicar();faqPintar()};
+  }
+  const faqMover=paso=>{
+   faqAplicar();const q=faqActual,g=q?.parent(),l=faqLista(g),otra=l[l.indexOf(q)+paso];if(!otra)return;
+   const abierta=faqAbiertas.has(q);q.remove({temporary:true});
+   const m=g.components().add(q,{at:otra.index()+(paso>0?1:0)});
+   ed.select(m);faqMostrar(m,abierta);status.textContent=paso<0?'La pregunta subió un lugar.':'La pregunta bajó un lugar.';
+  };
+  const faqSubir=button(faqBotones,'Subir',()=>faqMover(-1),'soft'),faqBajar=button(faqBotones,'Bajar',()=>faqMover(1),'soft');
+  button(faqBotones,'Quitar pregunta',async()=>{
+   faqAplicar();const q=faqActual,g=q?.parent();if(!g)return;
+   if(!await vvPreguntarEnPagina('Se quitan la pregunta y su respuesta. Puedes deshacer esta acción.','Sí, quitar','¿Quitar esta pregunta?'))return;
+   if(token!==vvVisualToken||q.parent()!==g)return;
+   const l=faqLista(g),i=l.indexOf(q);q.remove();ed.select(l[i+1]||l[i-1]||g);status.textContent='Pregunta eliminada. Puedes deshacer esta acción.';
+  },'soft');
+  button(faqPanel,'Agregar pregunta',()=>{
+   faqAplicar();const g=faqGrupoDe(ed.getSelected());if(!g)return;
+   const at=faqActual?faqActual.index()+1:g.components().length;
+   const q=g.append('<details><summary>'+FAQ_PREGUNTA+'</summary><p>'+FAQ_RESPUESTA+'</p></details>',{at})[0];
+   ed.select(q);faqMostrar(q,true);q.getEl()?.scrollIntoView({block:'center'});faqP.focus();faqP.select();
+   status.textContent='Pregunta agregada. Escribe la pregunta y su respuesta.';
+  },'soft').classList.add('vv-faq-agregar');
+  const faqRescate=button(faqPanel,'Meter el texto suelto en su pregunta',()=>{
+   faqAplicar();for(const c of faqSueltos(faqGrupoDe(ed.getSelected())))faqRescatar(c);
+  },'soft');
+  const faqAyuda=add(faqPanel,'details','','vv-faq-ayuda');add(faqAyuda,'summary','Cómo agregar respuestas');
+  const faqPasos=add(faqAyuda,'ol');
+  for(const t of ['Haz clic en una pregunta de la página. Se abre y muestra su respuesta.','Escribe en el campo Respuesta, o haz doble clic en el texto de la respuesta en la página.','Usa Agregar pregunta, Subir, Bajar o Quitar pregunta para ordenar la lista.','Guarda el borrador y revisa la vista previa. En el sitio, las preguntas empiezan cerradas.'])add(faqPasos,'li',t);
+  right.querySelector('h3').nextElementSibling.after(faqPanel);
+  function faqPintar(){
+   if(token!==vvVisualToken)return;
+   const sel=ed.getSelected(),g=faqGrupoDe(sel),q=faqDe(sel);
+   if(q!==faqActual){faqAplicar();faqActual=q}
+   faqPanel.hidden=!g;faqCampos.hidden=!q;faqIr.style.visibility=q?'visible':'hidden';if(!g)return;
+   const l=faqLista(g),activo=document.activeElement;
+   if(!faqNav.contains(activo)||faqNav.children.length!==l.length){
+    faqNav.replaceChildren(...l.map(()=>{const b=document.createElement('button');b.type='button';return b}));
+   }
+   l.forEach((x,i)=>{const b=faqNav.children[i];b.textContent=(i+1)+'. '+(faqTexto(faqTitulo(x))||'Pregunta sin texto');b.setAttribute('aria-pressed',String(x===q));b.onclick=()=>{ed.select(x);faqMostrar(x,true);x.getEl()?.scrollIntoView({block:'center'})}});
+   faqRescate.hidden=!faqSueltos(g).length;
+   if(!q)return;
+   if(activo!==faqP){const t=faqTexto(faqTitulo(q));faqP.value=t===FAQ_PREGUNTA?'':t}
+   if(activo!==faqR)faqR.value=faqLeer(q);
+   const editables=new Set(faqParrafos(q));
+   faqExtra.hidden=!q.components().models.some(c=>faqTag(c)!=='summary'&&c.get('type')!=='textnode'&&!editables.has(c));
+   const i=l.indexOf(q);faqSubir.disabled=i<=0;faqBajar.disabled=i>=l.length-1;
+  }
+  let faqCuadro=0;const faqPronto=()=>{cancelAnimationFrame(faqCuadro);faqCuadro=requestAnimationFrame(()=>{if(token!==vvVisualToken)return;faqReabrir();faqPintar()})};
+  ed.on('component:selected component:deselected component:add component:remove component:update rte:disable undo redo',faqPronto);
+  ed.on('component:selected',c=>{const q=faqDe(c);if(q&&c!==q&&faqTag(c)!=='summary')faqMostrar(q,true)});
   pieces29.addEventListener('click',insertar29,true);pieces29.addEventListener('keydown',insertar29,true)
   if(matchMedia('(max-width: 980px), (max-height: 620px)').matches&&!root.classList.contains('vv-sin-paneles')){root.classList.add('vv-sin-paneles');panelesBtn.textContent='◨ Ver paneles';panelesBtn.setAttribute('aria-pressed','true')}
   const compact=add(vista,'button','Ocultar herramientas','soft')
@@ -1200,6 +1374,8 @@ function editorVisual(contextoWeb=null){
    revisar(datos);return datos;
   };
   let proyectoVisto=null;
+  // La vista previa usa los mismos estilos de secciones que el sitio publicado.
+  const vvReglasBloques=()=>[...document.styleSheets].flatMap(h=>{try{return [...h.cssRules]}catch{return []}}).filter(r=>/\.vvb|vvb-cinta/.test(r.cssText)).map(r=>r.cssText).join('').replace(/<\/?style/gi,'');
   const htmlProyecto=(html,css)=>{
    const doc=new DOMParser().parseFromString(String(html||''),'text/html');
    doc.querySelectorAll('script,iframe,object,embed,base,meta,link,form,style,svg,math,template').forEach(x=>x.remove());
@@ -1217,7 +1393,7 @@ function editorVisual(contextoWeb=null){
    const d=document.createElement('dialog');d.className='vv-proyecto-vista';document.body.append(d);
    add(d,'h2',titulo);const controles=add(d,'div');const f=add(d,'iframe');f.title=titulo;
    f.setAttribute('sandbox','');const {html:seguro,css:estilo}=htmlProyecto(html,css);
-   f.srcdoc='<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; base-uri \'none\'"><style>body{margin:0;font:1rem/1.6 system-ui}'+estilo+'</style>'+seguro;
+   f.srcdoc='<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; base-uri \'none\'"><style>body{margin:0;font:1rem/1.6 system-ui}'+vvReglasBloques()+estilo+'</style>'+seguro;
    button(controles,'Celular',()=>f.style.maxWidth='390px','soft');button(controles,'Escritorio',()=>f.style.maxWidth='100%','soft');
    button(controles,'Cerrar',()=>d.close(),'soft');d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();
   };
@@ -1452,7 +1628,7 @@ function editorVisual(contextoWeb=null){
    const borrador=ed.getHtml(),pendientes=[];
    if(borrador.includes("NDIwIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iNDAiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMyYjI1NTIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlR1IGZvdG8gYXF1w608L3RleHQ+PC9zdmc+")||vvBloquesProyecto.some(b=>{const m=b[3].match(/src="(data:image\/svg\+xml;base64,[^"]{40})/);return m&&borrador.includes(m[1])}))pendientes.push('fotos de ejemplo («Foto del taller»)');
    if(/vv-logo-placeholder/.test(borrador))pendientes.push('recuadros de «Logotipo» vacíos');
-   if(/Nombre de la actividad|En una o dos frases, qué hacemos|escribe aquí otro resultado|Primer paso, en una frase|Escribe aquí la respuesta|Nombre del taller/.test(borrador))pendientes.push('textos de ejemplo');
+   if(/Nombre de la actividad|En una o dos frases, qué hacemos|escribe aquí otro resultado|Primer paso, en una frase|Escribe aquí la respuesta|Escribe aquí la pregunta|Nombre del taller/.test(borrador))pendientes.push('textos de ejemplo');
    if(pendientes.length&&!confirm('Esta página todavía tiene '+pendientes.join(', ')+'. Lo mejor es completarlos o borrarlos antes de publicar. ¿Publicar de todos modos?'))return;
    publishing29=true;lock29(true)
    publishButton.disabled=true;status.textContent='Publicando…';

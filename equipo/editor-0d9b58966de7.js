@@ -283,7 +283,7 @@ function editorVisual(contextoWeb=null){
  const barrasBtn=button(vista,'⤢ Más espacio',()=>{const on=root.classList.toggle('vv-sin-barras');barrasBtn.textContent=on?'⤡ Ver barras':'⤢ Más espacio';barrasBtn.setAttribute('aria-pressed',on)},'soft');
  const panelesBtn=button(vista,'◧ Ocultar paneles',()=>{const on=root.classList.toggle('vv-sin-paneles');panelesBtn.textContent=on?'◨ Ver paneles':'◧ Ocultar paneles';panelesBtn.setAttribute('aria-pressed',on);setTimeout(()=>window.vvVisualEditor?.refresh?.(),50)},'soft');
  barrasBtn.title='Oculta la barra de páginas y los avisos';panelesBtn.title='Oculta los paneles de la izquierda y la derecha';
- button(topbar,window.__vvAccesoReal?'Volver a mi inicio':'Volver al panel',()=>{if(window.__vvAccesoReal)return vvNav30.casa();view='Coordinación general';render()},'soft');
+ button(topbar,window.__vvAccesoReal?'Volver a mi inicio':'Volver al panel',()=>{if(window.__vvAccesoReal)return vvNav30.casa();view='Co-coordinación';render()},'soft');
  const pagebar=add(root,'div','','vv-page-manager');
  const pageLabel=add(pagebar,'label','Estás editando','vv-page-manager-label');
  const pageSelect=document.createElement('select');pageSelect.setAttribute('aria-label','Cambiar de página');pagebar.append(pageSelect);

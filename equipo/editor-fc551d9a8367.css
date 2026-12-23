@@ -576,15 +576,15 @@ body.vv-visual-shell>main>#screen.vv-visual-app>.vv-visual-status{grid-row:6}
 @media (prefers-reduced-motion:reduce){.vv-guardar{transition:none}}
 
 /* ── Estilo moderno del editor (morado y azul, más ligero). Solo cambia la apariencia: no quita botones ni funciones. ── */
-body.vv-visual-shell{--ev-tinta:#26215c;--ev-tinta-2:#4b4672;--ev-morado:#534ab7;--ev-morado-2:#3c3489;--ev-lavanda:#eeedfe;--ev-lavanda-2:#cecbf6;--ev-azul:#e6f1fb;--ev-borde:#e4e0f0;--ev-fondo:#f4f2f9;--ev-papel:#fff;background:var(--ev-fondo)!important;color:var(--ev-tinta)}
+body.vv-visual-shell{--ev-tinta:#26215c;--ev-tinta-2:#4b4672;--ev-morado:#534ab7;--ev-morado-2:#3c3489;--ev-lavanda:#eeedfe;--ev-lavanda-2:#cecbf6;--ev-azul:#e6f1fb;--ev-borde:#e4e0f0;--ev-fondo:#f4f2f9;--ev-papel:#fff;--ev-campo:#faf9fd;background:var(--ev-fondo)!important;color:var(--ev-tinta)}
 body.vv-visual-shell .vv-visual-app{background:var(--ev-fondo)!important}
 /* Barra superior blanca */
-body.vv-visual-shell .vv-visual-topbar{background:#fff!important;color:var(--ev-tinta)!important;border-bottom:1px solid var(--ev-borde)!important;box-shadow:none!important;padding:6px 14px!important;min-height:0}
+body.vv-visual-shell .vv-visual-topbar{background:var(--ev-papel)!important;color:var(--ev-tinta)!important;border-bottom:1px solid var(--ev-borde)!important;box-shadow:none!important;padding:6px 14px!important;min-height:0}
 body.vv-visual-shell .vv-visual-topbar *{color:inherit}
 body.vv-visual-shell .vv-visual-brand-text strong,body.vv-visual-shell .vv-visual-brand-text b{font-family:Fraunces,Georgia,serif;color:var(--ev-morado-2)!important}
 body.vv-visual-shell .vv-visual-brand-text small,body.vv-visual-shell .vv-visual-brand-text span{color:var(--ev-tinta-2)!important}
 /* Todos los botones: píldoras ligeras con tinta morada */
-body.vv-visual-shell .vv-visual-app button,body.vv-visual-shell .vv-visual-app .vv-mas>summary,body.vv-visual-shell .vv-visual-app select{background:#fff!important;color:var(--ev-tinta)!important;border:1px solid var(--ev-borde)!important;border-radius:999px!important;box-shadow:none!important;font-weight:600!important;transition:background .15s,border-color .15s}
+body.vv-visual-shell .vv-visual-app button,body.vv-visual-shell .vv-visual-app .vv-mas>summary,body.vv-visual-shell .vv-visual-app select{background:var(--ev-papel)!important;color:var(--ev-tinta)!important;border:1px solid var(--ev-borde)!important;border-radius:999px!important;box-shadow:none!important;font-weight:600!important;transition:background .15s,border-color .15s}
 body.vv-visual-shell .vv-visual-app button:hover,body.vv-visual-shell .vv-visual-app .vv-mas>summary:hover,body.vv-visual-shell .vv-visual-app select:hover{background:var(--ev-lavanda)!important;border-color:var(--ev-lavanda-2)!important}
 body.vv-visual-shell .vv-visual-app button:focus-visible,body.vv-visual-shell .vv-visual-app select:focus-visible{outline:3px solid #f0997b!important;outline-offset:2px}
 body.vv-visual-shell .vv-visual-app button:disabled{opacity:.45}
@@ -596,54 +596,54 @@ body.vv-visual-shell .vv-visual-app button.vv-guardar.vv-por-guardar{background:
 body.vv-visual-shell .vv-visual-app button.vv-guardar.vv-guardando{background:var(--ev-lavanda)!important;color:var(--ev-tinta)!important}
 body.vv-visual-shell .vv-visual-app button.vv-guardar.vv-guardado{background:#eaf3de!important;color:#27500a!important;border-color:#97c459!important}
 /* Barra de páginas y barras de herramientas: una franja blanca compacta */
-body.vv-visual-shell .vv-page-manager{background:#fff!important;border:0!important;border-bottom:1px solid var(--ev-borde)!important;padding:6px 14px!important;gap:8px!important;box-shadow:none!important}
+body.vv-visual-shell .vv-page-manager{background:var(--ev-papel)!important;border:0!important;border-bottom:1px solid var(--ev-borde)!important;padding:6px 14px!important;gap:8px!important;box-shadow:none!important}
 body.vv-visual-shell .vv-page-manager-label{color:var(--ev-tinta-2)!important;font-size:11px!important;letter-spacing:.06em}
 body.vv-visual-shell .vv-page-manager select{border-radius:12px!important;font-weight:700!important;background:var(--ev-lavanda)!important;border-color:var(--ev-lavanda-2)!important}
-body.vv-visual-shell .vv-visual-app .vv-visual-toolbar{background:#fff!important;border:0!important;border-bottom:1px solid var(--ev-borde)!important;border-radius:0!important;box-shadow:none!important;padding:5px 14px!important;gap:6px!important}
+body.vv-visual-shell .vv-visual-app .vv-visual-toolbar{background:var(--ev-papel)!important;border:0!important;border-bottom:1px solid var(--ev-borde)!important;border-radius:0!important;box-shadow:none!important;padding:5px 14px!important;gap:6px!important}
 body.vv-visual-shell .vv-visual-app .vv-visual-toolbar>*{background:transparent!important;border:0!important;box-shadow:none!important}
 body.vv-visual-shell .vv-visual-app .vv-visual-toolbar>*+*{border-left:1px solid var(--ev-borde)!important;padding-left:8px!important;border-radius:0!important}
 body.vv-visual-shell .vv-visual-app .vv-visual-toolbar button,body.vv-visual-shell .vv-visual-app .vv-visual-toolbar select{min-height:30px!important;padding:3px 10px!important;font-size:13px!important}
 body.vv-visual-shell .vv-toolbar-group-label{color:var(--ev-tinta-2)!important;font-size:11px!important}
-body.vv-visual-shell .vv-mas-caja{background:#fff!important;border:1px solid var(--ev-borde)!important;border-radius:16px!important;box-shadow:0 12px 30px rgba(38,33,92,.14)!important}
+body.vv-visual-shell .vv-mas-caja{background:var(--ev-papel)!important;border:1px solid var(--ev-borde)!important;border-radius:16px!important;box-shadow:0 12px 30px rgba(38,33,92,.14)!important}
 /* Paneles laterales: tarjetas suaves */
-body.vv-visual-shell .vv-visual-sidebar{background:#fff!important;border:1px solid var(--ev-borde)!important;border-radius:18px!important;box-shadow:0 1px 2px rgba(38,33,92,.05)!important}
+body.vv-visual-shell .vv-visual-sidebar{background:var(--ev-papel)!important;border:1px solid var(--ev-borde)!important;border-radius:18px!important;box-shadow:0 1px 2px rgba(38,33,92,.05)!important}
 body.vv-visual-shell .vv-visual-sidebar h3{font-family:Fraunces,Georgia,serif;color:var(--ev-morado-2)!important}
 body.vv-visual-shell .vv-visual-sidebar p{color:var(--ev-tinta-2)!important}
 body.vv-visual-shell .gjs-category-title,body.vv-visual-shell .gjs-block-category .gjs-title{background:var(--ev-lavanda)!important;color:var(--ev-morado-2)!important;border:0!important;border-radius:10px!important;font-size:13px!important;letter-spacing:.02em}
-body.vv-visual-shell .vv-visual-app .gjs-block{background:#fff!important;border:1px solid var(--ev-borde)!important;border-radius:12px!important;color:var(--ev-tinta)!important;box-shadow:none!important;transition:border-color .15s,background .15s}
+body.vv-visual-shell .vv-visual-app .gjs-block{background:var(--ev-papel)!important;border:1px solid var(--ev-borde)!important;border-radius:12px!important;color:var(--ev-tinta)!important;box-shadow:none!important;transition:border-color .15s,background .15s}
 body.vv-visual-shell .vv-visual-app .gjs-block:hover{border-color:var(--ev-morado)!important;background:var(--ev-lavanda)!important}
 body.vv-visual-shell .gjs-sm-sector-title,body.vv-visual-shell .gjs-sm-sector .gjs-sm-title,body.vv-visual-shell .vv-visual-properties summary{background:var(--ev-lavanda)!important;color:var(--ev-morado-2)!important;border:0!important;border-radius:10px!important}
-body.vv-visual-shell .gjs-field,body.vv-visual-shell .gjs-sm-field,body.vv-visual-shell .vv-visual-properties input{background:#faf9fd!important;border:1px solid var(--ev-borde)!important;border-radius:10px!important;color:var(--ev-tinta)!important}
+body.vv-visual-shell .gjs-field,body.vv-visual-shell .gjs-sm-field,body.vv-visual-shell .vv-visual-properties input{background:var(--ev-campo)!important;border:1px solid var(--ev-borde)!important;border-radius:10px!important;color:var(--ev-tinta)!important}
 body.vv-visual-shell .gjs-sm-label,body.vv-visual-shell .gjs-label{color:var(--ev-tinta-2)!important}
 /* Lienzo: la página es la protagonista */
 body.vv-visual-shell .vv-visual-canvas{background:var(--ev-fondo)!important;border:0!important;border-radius:18px!important;box-shadow:none!important}
 body.vv-visual-shell .gjs-cv-canvas{background:var(--ev-fondo)!important}
 body.vv-visual-shell .gjs-frame-wrapper,body.vv-visual-shell .gjs-frame{border-radius:14px;box-shadow:0 2px 14px rgba(38,33,92,.10)}
-body.vv-visual-shell .vv-tamanos{border:1px solid var(--ev-borde)!important;background:#fff;color:var(--ev-tinta)}
+body.vv-visual-shell .vv-tamanos{border:1px solid var(--ev-borde)!important;background:var(--ev-papel);color:var(--ev-tinta)}
 body.vv-visual-shell .vv-tamanos .vv-tamano{border:0!important}
 body.vv-visual-shell .vv-tamanos .vv-tamano[aria-pressed=true]{background:var(--ev-lavanda)!important;color:var(--ev-morado-2)!important}
 /* Herramientas sobre el elemento elegido, en morado */
 body.vv-visual-shell .gjs-toolbar{background:var(--ev-tinta)!important;border-radius:999px!important;padding:2px 4px!important}
 body.vv-visual-shell .gjs-toolbar-item{color:#fff!important}
 body.vv-visual-shell .gjs-badge{background:var(--ev-morado)!important;border-radius:999px!important;padding:2px 8px!important}
-body.vv-visual-shell .gjs-rte-toolbar{background:#fff!important;border:1px solid var(--ev-borde)!important;border-radius:12px!important;box-shadow:0 8px 20px rgba(38,33,92,.15)!important}
+body.vv-visual-shell .gjs-rte-toolbar{background:var(--ev-papel)!important;border:1px solid var(--ev-borde)!important;border-radius:12px!important;box-shadow:0 8px 20px rgba(38,33,92,.15)!important}
 body.vv-visual-shell .gjs-rte-action{color:var(--ev-tinta)!important;border-color:var(--ev-borde)!important}
 /* Avisos y estado: suaves */
-body.vv-visual-shell .vv-visual-app .vv-visual-status{background:#fff!important;color:var(--ev-tinta-2)!important;border-top:1px solid var(--ev-borde)!important;font-weight:600!important}
+body.vv-visual-shell .vv-visual-app .vv-visual-status{background:var(--ev-papel)!important;color:var(--ev-tinta-2)!important;border-top:1px solid var(--ev-borde)!important;font-weight:600!important}
 body.vv-visual-shell .vv-visual-note,body.vv-visual-shell .vv-aviso-inicio{background:var(--ev-azul)!important;color:#0c447c!important;border:0!important;border-radius:14px!important}
 body.vv-visual-shell .vv-visual-help summary{color:var(--ev-morado-2)!important}
 @media (prefers-reduced-motion:reduce){body.vv-visual-shell .vv-visual-app button,body.vv-visual-shell .vv-visual-app .gjs-block{transition:none}}
-body.vv-visual-shell .vv-visual-app .vv-toolbar-file button.vv-guardar:not(.soft):not(.vv-por-guardar):not(.vv-guardando):not(.vv-guardado){background:#fff!important;color:var(--ev-tinta)!important;border:1px solid var(--ev-borde)!important}
+body.vv-visual-shell .vv-visual-app .vv-toolbar-file button.vv-guardar:not(.soft):not(.vv-por-guardar):not(.vv-guardando):not(.vv-guardado){background:var(--ev-papel)!important;color:var(--ev-tinta)!important;border:1px solid var(--ev-borde)!important}
 body.vv-visual-shell .vv-visual-app .vv-toolbar-file button.vv-guardar.vv-por-guardar:not(.soft){background:#faeeda!important;color:#633806!important;border:1px solid #ef9f27!important}
 body.vv-visual-shell .vv-visual-app .vv-toolbar-file button.vv-guardar.vv-guardado:not(.soft){background:#eaf3de!important;color:#27500a!important;border:1px solid #97c459!important}
 body.vv-visual-shell .vv-visual-app .vv-toolbar-file button.vv-guardar.vv-guardando:not(.soft){background:var(--ev-lavanda)!important;color:var(--ev-tinta)!important}
 body.vv-visual-shell #screen,body.vv-visual-shell .vv-visual-layout,body.vv-visual-shell .vv-visual-app>*:not(.vv-visual-topbar){background-color:var(--ev-fondo)}
-body.vv-visual-shell .vv-visual-app .vv-page-manager,body.vv-visual-shell .vv-visual-app .vv-visual-toolbar{background-color:#fff!important}
+body.vv-visual-shell .vv-visual-app .vv-page-manager,body.vv-visual-shell .vv-visual-app .vv-visual-toolbar{background-color:var(--ev-papel)!important}
 body.vv-visual-shell .vv-page-manager{min-height:0!important;align-items:center!important}
 body.vv-visual-shell .vv-page-manager>*{margin-top:0!important;margin-bottom:0!important}
 body.vv-visual-shell #screen.vv-visual-app,body.vv-visual-shell .vv-visual-app .vv-visual-layout{background:var(--ev-fondo)!important}
 body.vv-visual-shell .vv-page-manager .vv-mas,body.vv-visual-shell .vv-page-manager .vv-ayuda{padding:0!important;margin:0!important;min-height:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
-body.vv-visual-shell .vv-page-manager .vv-mas>summary,body.vv-visual-shell .vv-page-manager .vv-ayuda>summary{display:inline-flex;align-items:center;min-height:32px!important;padding:3px 12px!important;margin:0!important;background:#fff!important;border:1px solid var(--ev-borde)!important;border-radius:999px!important;color:var(--ev-tinta)!important;font-weight:600!important;box-shadow:none!important}
+body.vv-visual-shell .vv-page-manager .vv-mas>summary,body.vv-visual-shell .vv-page-manager .vv-ayuda>summary{display:inline-flex;align-items:center;min-height:32px!important;padding:3px 12px!important;margin:0!important;background:var(--ev-papel)!important;border:1px solid var(--ev-borde)!important;border-radius:999px!important;color:var(--ev-tinta)!important;font-weight:600!important;box-shadow:none!important}
 body.vv-visual-shell .vv-page-manager button,body.vv-visual-shell .vv-page-manager select{min-height:32px!important;padding-top:3px!important;padding-bottom:3px!important}
 body.vv-visual-shell .vv-mas-caja{padding:6px!important}
 body.vv-visual-shell .vv-mas-caja button{width:100%;justify-content:flex-start;text-align:left;border-color:transparent!important;border-radius:10px!important;min-height:34px!important}
@@ -660,13 +660,13 @@ body.vv-visual-shell .gjs-selected{outline-color:#534ab7!important}
 .vv-proyecto-vista iframe{width:100%;min-height:65vh;border:1px solid #e7dccb;display:block;margin:auto;background:white}
 @media(max-width:620px){.vv-visual-proyecto .vv-visual-toolbar button,.vv-visual-proyecto .vv-page-manager button,.vv-proyecto-vista button{min-height:44px}.vv-visual-proyecto .vv-visual-note{font-size:1rem}}
 /* Preguntas frecuentes: pregunta y respuesta en el panel derecho */
-.vv-faq-panel{display:grid;gap:10px;margin:10px 0 14px;padding:12px;border:1px solid var(--ev-borde);border-radius:14px;background:#fff;color:var(--ev-tinta)}
+.vv-faq-panel{display:grid;gap:10px;margin:10px 0 14px;padding:12px;border:1px solid var(--ev-borde);border-radius:14px;background:var(--ev-papel);color:var(--ev-tinta)}
 .vv-faq-panel[hidden],.vv-faq-panel [hidden]{display:none!important}
 .vv-faq-panel h4{margin:0;font-size:16px}
 .vv-faq-lista,.vv-faq-campos{display:grid;gap:8px}
 .vv-faq-botones{display:flex;flex-wrap:wrap;gap:6px}
 .vv-faq-campos label{display:grid;gap:4px;font-size:14px;font-weight:700}
-.vv-faq-campos textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid #81769b;border-radius:10px;background:#fff;color:var(--ev-tinta);font:400 16px/1.45 Inter,system-ui,sans-serif;resize:vertical}
+.vv-faq-campos textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid #81769b;border-radius:10px;background:var(--ev-papel);color:var(--ev-tinta);font:400 16px/1.45 Inter,system-ui,sans-serif;resize:vertical}
 .vv-faq-campos textarea:focus-visible{outline:3px solid #6A4C93;outline-offset:1px}
 .vv-faq-nota,.vv-faq-ayuda ol{margin:0;font-size:14px;line-height:1.45}
 .vv-faq-ayuda ol{padding:8px 0 0 20px}
@@ -680,3 +680,36 @@ body.vv-visual-shell .vv-visual-app .vv-faq-ir{min-height:44px}
  body.vv-visual-shell #screen.vv-visual-app.vv-faq-solo .vv-visual-layout>.vv-visual-sidebar:not(.vv-visual-properties){display:none!important}
  body.vv-visual-shell #screen.vv-visual-app.vv-faq-solo .vv-visual-properties{display:block!important;max-height:none!important;min-height:0;overflow:auto!important}
 }
+/* Publicar página: acción directa, distinta de Guardar */
+body.vv-visual-shell .vv-visual-app button.vv-publicar-pagina{background:#6A4C93!important;color:#fff!important;border-color:#6A4C93!important}
+
+/* Editor en oscuro: sigue el fondo elegido en Apariencia. La página dentro del lienzo conserva sus colores, así se ve como saldrá publicada. */
+body.vv-visual-shell[data-vv-ap-fondo=oscuro]{--ev-tinta:#F3EDFF;--ev-tinta-2:#D9CFF2;--ev-morado:#7A5BB0;--ev-morado-2:#E4DAF7;--ev-lavanda:#4A3F6E;--ev-lavanda-2:#6F60A0;--ev-azul:#33446B;--ev-borde:#5A4D86;--ev-fondo:#2E2747;--ev-papel:#3C3360;--ev-campo:#332B55;color-scheme:dark}
+/* Celular: Vista previa, Guardar y Publicar siempre a la vista en la primera fila. Texto y edición se deslizan debajo. */
+@media(max-width:720px){
+ body.vv-visual-shell #screen.vv-visual-app .vv-visual-toolbar{display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;grid-template-rows:auto auto auto!important;max-height:none!important;overflow:visible!important}
+ body.vv-visual-shell #screen.vv-visual-app .vv-visual-toolbar>.vv-toolbar-file{grid-area:1/1/2/2!important;min-width:0!important;overflow:visible!important;padding-left:0!important}
+ body.vv-visual-shell #screen.vv-visual-app .vv-visual-toolbar>.vv-toolbar-publish{grid-area:1/2/2/3!important;min-width:0!important;overflow-x:auto!important;justify-content:flex-start!important;border-left:0!important;padding-left:0!important}
+ body.vv-visual-shell #screen.vv-visual-app .vv-visual-toolbar>.vv-text-tools{grid-area:2/1/3/3!important;min-width:0!important;overflow-x:auto!important}
+ body.vv-visual-shell #screen.vv-visual-app .vv-visual-toolbar>.vv-toolbar-edit{grid-area:3/1/4/3!important;min-width:0!important;width:100%;box-sizing:border-box;overflow-x:auto!important;border-left:0!important;padding-left:0!important}
+ body.vv-visual-shell #screen.vv-visual-app .vv-visual-toolbar :is(.vv-text-tools,.vv-toolbar-edit) button{flex:0 0 auto!important}
+ body.vv-visual-shell #screen.vv-visual-app .vv-toolbar-file button{flex:0 0 auto!important}
+ body.vv-visual-shell #screen.vv-visual-app :is(.vv-toolbar-file,.vv-toolbar-publish) button{flex:0 0 auto!important;min-height:44px!important;padding:5px 11px!important;font-size:14px!important}
+ body.vv-visual-shell #screen.vv-visual-app :is(.vv-toolbar-file button,.vv-toolbar-publish button[aria-label^="Publicar"],button.vv-publicar-pagina) svg{display:none!important}
+}
+/* El menú Más se abre debajo de las barras y no tapa Guardar ni Publicar. */
+body.vv-visual-shell #screen.vv-visual-app .vv-mas-caja{top:var(--mas-y,15vh)!important;left:var(--mas-x,auto)!important;right:auto!important;max-height:calc(100dvh - var(--mas-y,15vh) - 34px)!important}
+body.vv-visual-shell[data-vv-ap-fondo=oscuro] .vv-visual-app .vv-toolbar-publish button[aria-label^="Publicar"]:hover{background:#8F70C4!important}
+/* Oscuro: piezas que traen su propio color claro. */
+body.vv-visual-shell[data-vv-ap-fondo=oscuro] #screen.vv-visual-app .vv-visual-sidebar :is(.gjs-blocks-cs,.gjs-blocks-c,.gjs-block-categories,.gjs-block-category,.gjs-sm-sectors,.gjs-sm-sector,.gjs-sm-properties,.gjs-layers,.gjs-layer,.gjs-layer-title,.gjs-trt-traits,.gjs-traits-cs,.gjs-clm-tags,.gjs-one-bg,.gjs-two-color,#vv-gjs-blocks,#vv-gjs-styles,#vv-gjs-layers,#vv-gjs-traits){background-color:transparent!important;color:var(--ev-tinta)!important}
+body.vv-visual-shell[data-vv-ap-fondo=oscuro] #screen.vv-visual-app .vv-visual-sidebar :is(.gjs-block,.gjs-block-label,.gjs-sm-sector-title,.gjs-title,.gjs-sm-label,.gjs-label,.gjs-sm-icon,summary,label,legend,small,li,strong,h3,h4,p){color:var(--ev-tinta)!important}
+body.vv-visual-shell[data-vv-ap-fondo=oscuro] #screen.vv-visual-app .vv-visual-sidebar :is(input,textarea,select,.gjs-field,.gjs-field-units,.gjs-input-unit,.gjs-field-arrows,.gjs-input-holder,.gjs-sm-input-holder){background-color:var(--ev-campo)!important;color:var(--ev-tinta)!important}
+body.vv-visual-shell[data-vv-ap-fondo=oscuro] #screen.vv-visual-app .vv-visual-sidebar :is(input,textarea)::placeholder{color:var(--ev-tinta-2)!important;opacity:1}
+body.vv-visual-shell[data-vv-ap-fondo=oscuro] #screen.vv-visual-app .vv-visual-sidebar .gjs-block svg{fill:currentColor}
+body.vv-visual-shell[data-vv-ap-fondo=oscuro] #screen.vv-visual-app :is(.vv-toolbar-edit,.vv-text-tools) button{background:var(--ev-papel)!important;color:var(--ev-tinta)!important;border-color:var(--ev-borde)!important}
+body.vv-visual-shell[data-vv-ap-fondo=oscuro] #screen.vv-visual-app :is(.vv-toolbar-edit,.vv-text-tools) button[aria-pressed=true]{background:#CDBFF5!important;color:#2A2238!important}
+body.vv-visual-shell[data-vv-ap-fondo=oscuro] #screen.vv-visual-app .vv-visual-status{background:var(--ev-papel)!important;color:var(--ev-tinta)!important}
+body.vv-visual-shell[data-vv-ap-fondo=oscuro] #screen.vv-visual-app :is(.vv-forma-tools,.vv-faq-panel,.vv-visual-help ol,.vv-ayuda ol,.vv-version,.vv-aviso-inicio,.vv-visual-note){background:var(--ev-papel)!important;color:var(--ev-tinta)!important;border-color:var(--ev-borde)!important}
+body.vv-visual-shell[data-vv-ap-fondo=oscuro] #screen.vv-visual-app :is(.vv-visual-help,.vv-ayuda) :is(ol,li){color:var(--ev-tinta)!important}
+body.vv-visual-shell[data-vv-ap-fondo=oscuro] #screen.vv-visual-app .gjs-toolbar{background:#26215c!important}
+body.vv-visual-shell[data-vv-ap-fondo=oscuro] #screen.vv-visual-app .vv-visual-sidebar :is(.gjs-sm-property,.gjs-sm-composite,.gjs-radio-items,.gjs-radio-item,.gjs-field-radio){background-color:transparent!important;color:var(--ev-tinta)!important}

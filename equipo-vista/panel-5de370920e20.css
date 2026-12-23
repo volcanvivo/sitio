@@ -3878,6 +3878,43 @@ body[data-vv-ap-fondo=oscuro] #vv-tablero .vv-nm46-carpeta .vv-nf :is(.vv-nf-hoj
 @media (max-width:640px){
  body[data-vv-ap-fondo=oscuro] #vv-tablero .vv-nf .vv-nf-hoja .vv-nf-bloque.vv-nf-tabla table tbody tr:nth-child(n) :is(td,td input,td textarea),[data-vv-ap-fondo=oscuro] body #vv-tablero .vv-nf .vv-nf-hoja .vv-nf-bloque.vv-nf-tabla table tbody tr:nth-child(n) :is(td,td input,td textarea){background:transparent!important}
 }
+/* Ajuste #46: título de la nota arriba del primer bloque, texto grande sin caja ni borde, con indicación tenue. */
+#vv-tablero .vv-nf label.vv-nf-titulo46-campo{display:block;margin:0 0 6px;font-size:0}
+#vv-tablero .vv-nf label.vv-nf-titulo46-campo>:not(textarea){position:absolute!important;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#vv-tablero .vv-nf textarea.vv-nf-titulo46{display:block;inline-size:100%;box-sizing:border-box;margin:0 0 6px;padding:4px 0!important;border:0!important;outline:0;box-shadow:none!important;background:transparent!important;color:inherit;resize:none;overflow:hidden;font:700 clamp(1.5rem,3.4vw,2.1rem)/1.2 inherit;font-family:inherit;min-block-size:0}
+#vv-tablero .vv-nf textarea.vv-nf-titulo46::placeholder{color:currentColor;opacity:.42}
+#vv-tablero .vv-nf textarea.vv-nf-titulo46:focus-visible{box-shadow:inset 0 -2px 0 rgba(106,76,147,.45)!important}
+[data-vv-ap-fondo=oscuro] #vv-tablero .vv-nf textarea.vv-nf-titulo46:focus-visible{box-shadow:inset 0 -2px 0 rgba(205,191,245,.55)!important}
+#vv-tablero .vv-nf h2.vv-nf-titulo46-editable{cursor:text;border-radius:6px}
+#vv-tablero .vv-nf h2.vv-nf-titulo46-editable:hover{background:rgba(205,191,245,.18)}
+#vv-tablero .vv-nf h2.vv-nf-titulo46-editable:focus-visible{outline:3px solid #B45309;outline-offset:2px}
+#vv-tablero .vv-nf .vv-nf-autoria46{display:block;font-size:.78rem;opacity:.85;margin:0 0 2px}
+#vv-tablero .vv-nf label.vv-nf-visibilidad46{display:inline-grid;gap:2px;font-size:.78rem;font-weight:700;margin:8px 12px 0 0}
+#vv-tablero .vv-nf label.vv-nf-visibilidad46 select{min-block-size:36px;font-size:.86rem}
+#vv-tablero .vv-nf .vv-nf-etapa46{display:inline-grid;gap:2px;margin-top:8px;background:transparent!important;border:0!important;padding:0!important}
+#vv-tablero .vv-nf .vv-nf-etapa46-ayuda{font-size:.76rem;opacity:.85;max-inline-size:34rem}
+/* Ajuste #46 · nota abierta en modo enfoque: sin menús arriba, flecha discreta y ruta chica. */
+#vv-tablero .vv-nm46:has(.vv-nf-enfoque46)>:is(.vv-nm46-cab,.vv-nm46-pestanas){display:none!important}
+#vv-tablero .vv-tab-principal:has(.vv-nf-enfoque46) :is(.vv-tab-pestanas,.vv-proyecto-titulo017,.vv-tab-cabeza,.vv-tab-subvistas){display:none!important}
+#vv-tablero .vv-nf .vv-nf-enfoque46{display:flex;align-items:center;gap:8px;margin:0 0 14px;min-width:0}
+#vv-tablero .vv-nf .vv-nf-enfoque46 button.vv-nf-volver{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;inline-size:34px;block-size:34px;border-radius:50%;color:inherit;opacity:.8;flex:none}
+#vv-tablero .vv-nf .vv-nf-enfoque46 button.vv-nf-volver:hover{opacity:1;background:rgba(205,191,245,.25)}
+#vv-tablero .vv-nf .vv-nf-enfoque46 button.vv-nf-volver:focus-visible{outline:3px solid #B45309;outline-offset:2px}
+#vv-tablero .vv-nf .vv-nf-ruta46{min-width:0}
+#vv-tablero .vv-nf .vv-nf-ruta46 ol{list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:2px 0;margin:0;padding:0;font-size:.8rem}
+#vv-tablero .vv-nf .vv-nf-ruta46 li{display:inline-flex;align-items:center;min-width:0}
+#vv-tablero .vv-nf .vv-nf-ruta46 li+li::before{content:'/';margin:0 6px;opacity:.55}
+#vv-tablero .vv-nf .vv-nf-ruta46 button.vv-nf-ruta46-paso{all:unset;cursor:pointer;color:inherit;opacity:.85;text-decoration:underline;text-decoration-color:rgba(106,76,147,.4);text-underline-offset:3px;min-block-size:28px;display:inline-flex;align-items:center}
+#vv-tablero .vv-nf .vv-nf-ruta46 button.vv-nf-ruta46-paso:focus-visible{outline:3px solid #B45309;outline-offset:2px}
+#vv-tablero .vv-nf .vv-nf-ruta46-actual{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-inline-size:22rem}
+/* Bloques al centro con aire. */
+#vv-tablero .vv-nf .vv-nf-hoja:has(.vv-nf-enfoque46)>:not(.vv-nf-enfoque46):not(.vv-mi46-dos):not(.vv-mi46-detalles){max-inline-size:46rem;margin-inline:auto}
+#vv-tablero .vv-nf .vv-nf-hoja:has(.vv-nf-enfoque46) form.vv-nf-editor{max-inline-size:46rem;margin-inline:auto}
+#vv-tablero .vv-nf .vv-nf-guardado46{font-size:.76rem;opacity:.75;margin:18px auto 0;text-align:right}
+#vv-tablero .vv-nf .vv-nf-guardado46:empty{display:none}
+#vv-tablero .vv-mociones46-intro{margin:0 0 8px;font-size:.86rem;opacity:.95}
+#vv-tablero .vv-foro46-tipos-ayuda{font-size:.86rem;margin:0 0 6px}
+#vv-tablero .vv-foro46-tipos-ayuda ul{margin:4px 0 0;padding-inline-start:18px;display:grid;gap:3px}
 
 /* Pieza 3 del rediseño #46: Orden del día con mociones, ruta de tratamiento, tres opciones chiquitas y popover de simbología. */
 #vv-tablero .vv-puntos-region{position:relative;--m-crema:#FFF7E8;--m-beige:#F3E9D2;--m-tinta:#2E2747;--m-ambar:#D97706;--m-ambar-suave:#F6D7A8;--m-morado:#6A4C93;--m-lila:#CDBFF5;--m-musgo:#386641}
@@ -4181,6 +4218,8 @@ body[data-vv-ap-fondo=oscuro] #vv-tablero .vv-puntos-region .vv-mociones46 .vv-m
 #vv-tablero .vv-mi46-tabla-marco{background:transparent!important;border:0!important}
 #vv-tablero .vv-nf .vv-mi46-tarea-datos{grid-template-columns:minmax(0,1fr)!important}
 #vv-tablero .vv-nf .vv-mi46-campo select{block-size:38px!important;min-block-size:38px!important;max-block-size:38px!important;white-space:nowrap;text-overflow:ellipsis}
+#vv-tablero .vv-nf .vv-mi46-aviso{margin:0 0 14px;padding:10px 14px;border-radius:14px;background:#F3E9D2;color:#2E2747;font-size:.88rem;line-height:1.45;box-shadow:3px 3px 0 rgba(180,83,9,.35)}
+[data-vv-ap-fondo=oscuro] #vv-tablero .vv-nf .vv-mi46-aviso{background:#2E2747;color:#FFF7E8;box-shadow:3px 3px 0 rgba(245,158,11,.45)}
 
 /* Pieza 6 del rediseño #46: Foros. Tipos, filas por tipo, hilo con globitos, una acción principal y Más acciones. */
 #vv-tablero#vv-tablero .vv-foro-moderno{--f-crema:#FFF7E8;--f-tinta:#2E2747;--f-berenjena:#2E2747;--f-ambar:#D97706}

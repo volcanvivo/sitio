@@ -3354,7 +3354,10 @@ async function vvForos02100(host,{client,proyecto,origen,estado,guardarVista=()=
   if(r.error)throw r.error;
   return r.data;
  };
- const error=e=>{if(!sec.isConnected)return;eZona.textContent=['PGRST202','42883'].includes(e?.code)?'Foros se habilita después de verificar la migración 02100.':'No se pudo completar. '+errorPanel(e)};
+ const error=e=>{if(!sec.isConnected)return;
+  // Ajuste #46: sin códigos técnicos. En el colectivo general, el acceso de coordinación llega con 02400.
+  if(!proyectoId&&e?.code==='42501'&&/acceso a este ámbito/.test(e?.message||'')){eZona.textContent='No se pudo abrir Foros del colectivo. El acceso general para coordinación llega con la migración 02400, que falta aplicar. Si no coordinas, pide acceso a Coordinación.';return}
+  eZona.textContent=['PGRST202','42883'].includes(e?.code)?'Falta aplicar la migración 02100 para usar Foros.':(typeof vvFaltaMigracion46==='function'&&vvFaltaMigracion46(e))||'No se pudo completar. '+String(errorPanel(e)).replace(/\s*\(?\b(?:[0-9A-Z]{5}|PGRST\d+)\b\)?/g,'')};
  const shell=nodo('div','','vv-foro-cuerpo',sec);
  const cab=nodo('div','','vv-foro-collage',shell);
  if(!origen){
@@ -3390,7 +3393,11 @@ async function vvForos02100(host,{client,proyecto,origen,estado,guardarVista=()=
  const temaDatos=()=>({tema:tema?.id||null,...(origen||{})});
  function temaNuevo(){
   modal('Nuevo hilo',f=>{
-   const categoria=elegir(f,'Tipo de hilo',cats.map(c=>[c,c==='Propuesta'?'Propuesta (incluye ideas)':c]),filtro||cats[0]);
+   const ayudaTipos=nodo('div','','vv-foro46-tipos-ayuda',f);
+   nodo('p','Elige el tipo de hilo:',null,ayudaTipos);
+   const ul=nodo('ul','','',ayudaTipos);
+   for(const [t,d] of [['Pregunta','para resolver una duda.'],['Propuesta','incluye ideas para someter a discusión. Después, en Más acciones, Convertir en orden del día la lleva a reunión.'],['Problema','para algo que no funciona o preocupa.'],['Aviso','para informar al equipo.'],['Compartir','para materiales, enlaces o recursos.']]){const li=nodo('li','',null,ul);nodo('strong',t,null,li);li.append(document.createTextNode(' '+d))}
+   const categoria=elegir(f,'Tipo de hilo',cats.map(c=>[c,c==='Propuesta'?'Propuesta (incluye ideas)':c]),filtro||'Propuesta');
    const titulo=control(f,'Título','text','',160,true),contexto=control(f,'Contexto','textarea','',6000,true);
    const privacidad=modera?elegir(f,'Visibilidad',[['equipo','Equipo del proyecto'],['privada','Solo coordinación']],'equipo'):null;
    return ()=>({categoria:categoria.value,titulo:titulo.value.trim(),contexto:contexto.value.trim(),privada:privacidad?.value==='privada'});
@@ -4537,6 +4544,7 @@ async function vvPuntosReunion(p,n,{nodo,disponible,rpc,id,coordina,campo,error,
     propuesta.firstElementChild.classList.toggle('vv-gob46-primer-tema',!puedePasar);
    }
    // Pieza 3 (#46): cada moción es una ficha limpia con ruta de tratamiento y tres opciones chiquitas en la esquina inferior derecha.
+   nodo('p','Las propuestas se someten primero en Foros y aquí llegan como mociones para votar 👍 👎 📲. Cada número cuenta votos del total.','vv-mociones46-intro',lista);
    simbologia(lista,d);
    const tabla=nodo('section','','vv-puntos-lista vv-mociones46',lista);tabla.setAttribute('aria-label','Orden del día');
    const total=Number.isInteger(d.total)&&d.total>0?d.total:null;
@@ -4660,6 +4668,13 @@ async function vvPuntosReunion(p,n,{nodo,disponible,rpc,id,coordina,campo,error,
   }
   try{await cargarPuntos()}catch(e){if(s.isConnected)error(e)}
  }
+// Ajuste #46: un error técnico de datos sin migrar nunca se muestra crudo. Devuelve el aviso claro o null.
+function vvFaltaMigracion46(e){
+ const c=String(e?.code||''),t=String(e?.message||e||'');
+ if(/02400|vv_foro_02100|tarea_046|confirma_/.test(t)&&/does not exist|no válida|42703|42883|PGRST20/.test(c+' '+t))return 'Falta aplicar la migración 02400 para ver o guardar esta parte.';
+ if(['42703','PGRST204','PGRST202','42883'].includes(c)||/column .* does not exist|could not find .*(column|function)|vv_notas_02500|minuta_datos|bloques/i.test(t))return 'Falta aplicar la migración 02500 para ver o guardar esta parte.';
+ return null;
+}
 function vvMinutaPosterior46(n,reuniones){
  const vinculada=n.actividad_id&&reuniones.find(r=>r.id===n.actividad_id);
  if(vinculada)return vinculada.estado==='completada';
@@ -4671,7 +4686,7 @@ async function vvNotasProyecto(host,ctx){
  const {client,proyecto,cuenta,persona,puedeCrear,coordina,nodo,boton,campo,elegir,errorPanel,abrir,personas}=ctx,id=proyecto?.id??null;
  const delAmbito=q=>id?q.eq('proyecto_id',id):q.is('proyecto_id',null);
  const secciones={coleccion:'Notas e ideas',orden_dia:'Orden del día',minuta:'Minutas'};
- const tipos={nota:'Nota',idea:'Idea',orden_dia:'Orden del día',minuta:'Minuta',correccion:'Corrección'};
+ const tipos={nota:'Nota',idea:'Idea',orden_dia:'Orden del día',minuta:'Minuta',correccion:'Nota'}; // Una corrección es una nota: los registros anteriores se leen como Nota.
  const etapas={propuesta:'Propuesta',revision:'En revisión',aprobada:'Aprobada',avance:'En avance',hecha:'Hecha',archivada:'Archivada'};
  const etapa=n=>n.archivada?'archivada':n.etapa_proceso||'';
  let etapasAmbito=Object.entries(etapas).filter(([k])=>k!=='archivada').map(([id,nombre])=>({id,nombre}));
@@ -4697,7 +4712,7 @@ async function vvNotasProyecto(host,ctx){
  const svgFiltro=document.createElementNS('http://www.w3.org/2000/svg','svg');svgFiltro.setAttribute('viewBox','0 0 24 24');svgFiltro.setAttribute('aria-hidden','true');
  const rutaFiltro=document.createElementNS(svgFiltro.namespaceURI,'path');rutaFiltro.setAttribute('d','M3 6h18M6 12h12M10 18h4');svgFiltro.append(rutaFiltro);filtroIcono.append(svgFiltro);
  const ajustes=nodo('div','','vv-nf-acciones vv-nf-filtros-opciones',opciones);
- const clase=elegir(ajustes,'Tipo de nota',[['todas','Todos los tipos'],['nota','Nota'],['idea','Idea'],['correccion','Corrección']],'todas');
+ const clase=elegir(ajustes,'Tipo de nota',[['todas','Todos los tipos'],['nota','Nota'],['idea','Idea']],'todas');
  clase.setAttribute('aria-label','Tipo de nota');
  const movil=matchMedia('(max-width:650px)').matches,estadoCalendario={};
  let vista='tabla',vistaMinutas='calendario',tamanoMinutas=movil?'chiquitas':'grandes';
@@ -4741,11 +4756,11 @@ async function vvNotasProyecto(host,ctx){
  const coloresCarpeta=[['lila','Lila'],['verde','Verde'],['terracota','Terracota'],['azul','Azul'],['ambar','Ámbar']];
  if(!ctx.inicial){try{const p=JSON.parse(sessionStorage.getItem(recordar)||'null');if(p&&Object.hasOwn(secciones,p.seccion)){seccion=p.seccion;seleccion=p.id;carpetaActual=typeof p.carpeta==='string'?p.carpeta:'todas'}}catch{}}
  if(ctx.inicial?.id)seleccion=ctx.inicial.id;
- const tiposPara=()=>seccion==='coleccion'?['nota','idea','correccion']:[seccion];
+ const tiposPara=()=>seccion==='coleccion'?['nota','idea']:[seccion];
  if(ctx.inicial?.nueva){nuevo=true;edicion=true;origen=ctx.inicial.nueva}
  const fecha=s=>s?new Date(s).toLocaleDateString('es-MX',{timeZone:'America/Mexico_City'}):'';
  const normal=s=>String(s||'').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
- const error=e=>msg.textContent='No se pudo completar. '+errorPanel(e);
+ const error=e=>msg.textContent=vvFaltaMigracion46(e)||'No se pudo completar. '+errorPanel(e);
  const botonN=(p,t,fn,cl='vv-nf-control')=>{const b=boton(p,t,fn,cl);b.setAttribute('aria-label',t);return b};
  const copia=n=>structuredClone(n);
  const pagina=(tipo,id,titulo,obj)=>({tipo,id,titulo,obj});
@@ -4864,7 +4879,7 @@ async function vvNotasProyecto(host,ctx){
   const acciones=nodo('div','','vv-nf-acciones',f),g=nodo('button','Guardar ubicación','vv-nf-control',acciones);g.type='submit';g.disabled=true;
   sel.onchange=()=>{g.disabled=sel.value===(n.carpeta_02500||'')};botonN(acciones,'Cancelar',()=>{d.open=false;s.focus()});
   f.onsubmit=async e=>{
-   e.preventDefault();if(g.disabled)return;g.disabled=true;avis.textContent='';
+   e.preventDefault();if(g.disabled||esMinuta&&!disponible)return;g.disabled=true;avis.textContent='';
    try{
     const destino=sel.value||null,r=await rpc('mover_nota_carpeta',{nota:n.id,carpeta:destino});
     if(r?.id!==n.id||(r.carpeta_02500??null)!==destino)throw Error('No se pudo verificar la ubicación guardada.');
@@ -4972,7 +4987,7 @@ async function vvNotasProyecto(host,ctx){
   const term=calendario?'':normal(busca.value.trim());
   const coleccion=seccion==='coleccion';
   const enCarpeta=n=>!coleccion||!carpetasHabilitadas||carpetaActual==='todas'||(carpetaActual==='sin'?!n.carpeta_02500:n.carpeta_02500===carpetaActual);
-  const visibles=notas.filter(n=>tiposPara().includes(n.tipo)&&enCarpeta(n)&&(coleccion?(clase.value==='todas'||n.tipo===clase.value)&&(estadoFiltro.value==='activas'?!n.archivada:etapa(n)===estadoFiltro.value):!n.archivada)&&normal(texto(n)+(coleccion?' '+(carpetaDe(n.carpeta_02500)?.nombre||''):'')).includes(term));
+  const visibles=notas.filter(n=>(tiposPara().includes(n.tipo)||coleccion&&n.tipo==='correccion')&&enCarpeta(n)&&(coleccion?(clase.value==='todas'||n.tipo===clase.value||clase.value==='nota'&&n.tipo==='correccion')&&(estadoFiltro.value==='activas'?!n.archivada:etapa(n)===estadoFiltro.value):!n.archivada)&&normal(texto(n)+(coleccion?' '+(carpetaDe(n.carpeta_02500)?.nombre||''):'')).includes(term));
   const vistaActual=vista;
   ordenar.parentElement.hidden=esMinuta||vistaActual!=='tabla';
   if(esMinuta)visibles.sort((a,b)=>String(b.minuta_datos?.fecha||'').localeCompare(String(a.minuta_datos?.fecha||''))||String(b.actualizado||'').localeCompare(String(a.actualizado||'')));
@@ -5059,7 +5074,8 @@ async function vvNotasProyecto(host,ctx){
   }catch(e){error(e)}
  }
  function editarEtapas(host){
-  const d=nodo('details','','vv-nf-etapas-config',host);nodo('summary','Etapas del ámbito',null,d);
+  const d=nodo('details','','vv-nf-etapas-config',host);nodo('summary','Etapas de las ideas',null,d);
+  nodo('p','Solo las ideas tienen etapa. Sirve para ver en qué va cada idea y retomarla o llevarla al orden del día. Las notas no usan etapas.','vv-nf-proceso-meta',d);
   const f=nodo('form','','vv-nf-grupo',d),z=nodo('div','','vv-nf-grupo',f);
   let filas=etapasAmbito.map(x=>({...x})),quitar=[];
   function repintar(){
@@ -5100,19 +5116,25 @@ async function vvNotasProyecto(host,ctx){
  function reemplazar(n){notas=[n,...notas.filter(x=>x.id!==n.id)];notas.sort((a,b)=>Number(b.fijada)-Number(a.fijada)||String(b.actualizado).localeCompare(String(a.actualizado)));anexarPage(pagina(tipos[n.tipo],n.id,n.titulo,n));}
  function editor(n){
   nodo('h2',n?'Editar '+tipos[n.tipo].toLowerCase():'Nuevo registro','vv-nf-solo-lectura',hoja).tabIndex=-1;
-  const tipoInicial=n?.tipo||(seccion==='coleccion'?(clase.value==='idea'?'idea':'nota'):seccion), esMinuta=tipoInicial==='minuta';
-  const f=nodo('form','','vv-nf-editor',hoja),tipo=tiposPara().length>1?elegir(f,'Clasificación',tiposPara().map(k=>[k,tipos[k]]),tipoInicial):null;
+  const tipoInicial=n?.tipo||(seccion==='coleccion'?(origen?.tipo==='idea'||clase.value==='idea'?'idea':'nota'):seccion), esMinuta=tipoInicial==='minuta';
+  // La clasificación se elige al crear y no se cambia dentro de la nota abierta (#46).
+  const f=nodo('form','','vv-nf-editor',hoja),tipo=null;
   tipo?.parentElement.classList.add('vv-nf-clasificador-editor');
   tipo?.setAttribute('aria-label','Clasificación');
   const titulo=campo(f,'Título','textarea',n?.titulo||origen?.titulo||'');titulo.required=true;titulo.minLength=3;titulo.maxLength=180;titulo.rows=1;
   titulo.setAttribute('aria-label','Título');
-  titulo.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)e.preventDefault()});
+  // Ajuste #46: el título va arriba del primer bloque, como texto grande sin caja, con su indicación tenue.
+  titulo.placeholder=placeholderTitulo46(tipoInicial);titulo.classList.add('vv-nf-titulo46');titulo.closest('label')?.classList.add('vv-nf-titulo46-campo');
+  const crecer=()=>{titulo.style.height='auto';titulo.style.height=titulo.scrollHeight+'px'};titulo.addEventListener('input',crecer);requestAnimationFrame(crecer);
+  // Enter en el título baja al primer bloque.
+  titulo.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();f.querySelector('.vv-nf-bloque [contenteditable=true],.vv-nf-bloque textarea,.vv-nf-bloque input')?.focus()}});
   const contenido=copia(n?.bloques??vvBloquesDesdeTexto(n?.cuerpo||origen?.texto));
   if(!esMinuta&&origen?.tema){const b=vvBloquesNuevo('enlace');b.pagina={tipo:'Foro',id:origen.tema};contenido.push(b)}
   if(!esMinuta&&!contenido.length)contenido.push(vvBloquesNuevo('parrafo'));
   const m=copia(n?.minuta_datos||{});
   const cuerpo=nodo('div','','vv-nf-grupo',f);
   let lugar,dia,toma,granola,reunion;
+  if(esMinuta&&!disponible){const av=nodo('p','Esta minuta necesita la actualización de datos de Notas (02500), que todavía no está aplicada. Sin ella no se puede guardar. No se guardan Orden del día, Resumen, Acuerdos, Tareas ni Detalles por tema, y tampoco el lugar, la fecha y quién toma la minuta.','vv-mi46-aviso',cuerpo);av.setAttribute('role','status')}
   if(esMinuta){
    const meta=nodo('div','','vv-nf-columnas',cuerpo);
    lugar=campo(meta,'Lugar','text',m.lugar||'');dia=campo(meta,'Fecha','date',m.fecha||'');toma=campo(meta,'Quién toma la minuta','text',m.toma||'');
@@ -5139,20 +5161,22 @@ async function vvNotasProyecto(host,ctx){
    nodo('small','El acceso a la transcripción depende de los permisos de Granola.',null,cuerpo);
   }else bloques(cuerpo,contenido,true);
   if(tipo)f.append(tipo.parentElement);
-  let proceso,responsable,cuando,destacada,vis;
+  let proceso,vis;
+  // Ajuste #46: las notas no tienen etapas ni seguimiento; solo eligen quién las ve. Las ideas conservan su etapa.
   if(esMemoria(tipoInicial)){
-   const seg=nodo('details','','vv-nf-seguimiento',f);nodo('summary','Seguimiento de la nota',null,seg);
-   proceso=elegir(seg,'Estado de proceso',[['','Sin etapa'],...etapasAmbito.map(x=>[x.id,x.nombre]),['archivada','Archivada']],n?etapa(n):origen?.proceso?'propuesta':'');
-   vis=elegir(seg,'Visibilidad',Object.entries(visibilidad),n?.visibilidad||(id?'proyecto':'coordinacion'));vis.setAttribute('aria-label','Visibilidad');
-   const opciones=[...(ctx.integrantes||[])];
-   if(n?.responsable_proceso&&!opciones.some(([v])=>v===n.responsable_proceso))opciones.push([n.responsable_proceso,personas.get(n.responsable_proceso)||'Responsable registrado']);
-   responsable=elegir(seg,'Responsable',[['','Sin responsable'],...opciones],n?.responsable_proceso||'');
-   cuando=campo(seg,'Fecha del proceso','date',n?.fecha_proceso||'');
-   for(const [campo,nombre] of [[proceso,'Estado de proceso'],[responsable,'Responsable'],[cuando,'Fecha del proceso']])campo.setAttribute('aria-label',nombre);
-   destacada=nodo('input','','',nodo('label','Destacar para retomar',null,seg));destacada.type='checkbox';destacada.checked=!!n?.destacada;
+   const ops=[['proyecto',id?'Equipo del proyecto':'Co-Coordinación VV'],['privada','Solo yo']];
+   if(n?.visibilidad==='coordinacion')ops.push(['coordinacion','Solo coordinación (registro anterior)']);
+   vis=elegir(f,'Quién la ve',ops,n?.visibilidad||'proyecto');vis.setAttribute('aria-label','Quién la ve');vis.parentElement.classList.add('vv-nf-visibilidad46');
+   if(tipoInicial==='idea'){
+    const seg=nodo('div','','vv-nf-seguimiento vv-nf-etapa46',f);
+    proceso=elegir(seg,'Etapa de la idea',[['','Sin etapa'],...etapasAmbito.map(x=>[x.id,x.nombre]),['archivada','Archivada']],n?etapa(n):origen?.proceso?'propuesta':'');
+    proceso.setAttribute('aria-label','Etapa de la idea');
+    nodo('small','La etapa muestra en qué va la idea, de propuesta a hecha, para retomarla o pasarla al orden del día.','vv-nf-etapa46-ayuda',seg);
+   }
   }
-  if(coordina&&esMemoria(tipoInicial))editarEtapas(hoja);
+  if(coordina&&tipoInicial==='idea')editarEtapas(hoja);
   const a=nodo('div','','vv-nf-acciones',f),g=nodo('button','Guardar','vv-nf-primario',a);g.type='submit';
+  if(esMinuta&&!disponible){g.disabled=true;g.title='Disponible al aplicar 02500.'}
   botonN(a,'Cancelar',()=>{if(origen?.id){seccion='orden_dia';seleccion=origen.id}edicion=false;nuevo=false;origen=null;pintar()});
   f.onsubmit=async e=>{
    e.preventDefault();if(g.disabled)return;
@@ -5161,7 +5185,8 @@ async function vvNotasProyecto(host,ctx){
     if(!titulo.value.trim())return;
     const tipoNuevo=tipo?.value||tipoInicial;
     const datos={tipo:tipoNuevo,titulo:titulo.value.replace(/\s*\n\s*/g,' ').trim(),bloques:esMinuta?[]:contenido,cuerpo:esMinuta?vvBloquesTexto(Object.keys(etiquetas).flatMap(k=>m[k])).slice(0,60000):vvBloquesTexto(contenido).slice(0,60000)};
-    if(proceso)Object.assign(datos,{etapa_proceso:proceso.value==='archivada'?(n?.etapa_proceso||null):proceso.value||null,visibilidad:vis.value,archivada:proceso.value==='archivada',responsable_proceso:responsable.value||null,fecha_proceso:cuando.value||null,destacada:destacada.checked});
+    if(vis)datos.visibilidad=vis.value;
+    if(proceso)Object.assign(datos,{etapa_proceso:proceso.value==='archivada'?(n?.etapa_proceso||null):proceso.value||null,archivada:proceso.value==='archivada'});
     if(!n&&origen?.tema)datos.foro_origen_proceso=origen.tema;
     if(esMinuta)Object.assign(datos,{minuta_datos:{...m,lugar:lugar.value.trim(),fecha:dia.value,toma:toma.value.trim()},granola_enlace:enlace||null,actividad_id:reunion.value||null});
     if(!n&&tipoNuevo==='orden_dia')datos.fijada=!notas.some(x=>x.tipo==='orden_dia'&&x.fijada&&!x.archivada);
@@ -5307,6 +5332,28 @@ async function vvNotasProyecto(host,ctx){
  function agenda(p,n){return vvPuntosReunion(p,n,{nodo,disponible,rpc,id,coordina,campo,error,puedeCrear,botonN,vvNotaIcono,vvIconoPanel,mutar,msg,
   abrirMinuta:d=>{origen={...d,actividad:ctx.reuniones.some(r=>r.id===d.actividad)?d.actividad:null};seleccion=null;nuevo=true;edicion=true;seccion='minuta';pintar();enfocar()}
  })}
+ function placeholderTitulo46(t){return t==='orden_dia'?'Título del orden del día':'Título de la '+String(tipos[t]||'nota').toLowerCase()}
+ // Título editable ahí mismo: al pulsarlo se vuelve un campo sin caja; Enter guarda, Escape cancela.
+ function tituloEnLinea46(h2,n){
+  h2.title='Pulsa para editar el título';h2.classList.add('vv-nf-titulo46-editable');
+  const abrir=()=>{
+   if(h2.hidden)return;const t=document.createElement('textarea');t.className='vv-nf-titulo46';t.rows=1;t.maxLength=180;t.value=n.titulo||'';
+   t.placeholder=placeholderTitulo46(n.tipo);t.setAttribute('aria-label','Título');h2.hidden=true;h2.after(t);
+   const crecer=()=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};crecer();t.focus();t.select();t.addEventListener('input',crecer);
+   let listo=false;
+   const cerrar=async guardar=>{
+    if(listo)return;listo=true;const v=t.value.trim();
+    if(guardar&&v!==n.titulo){
+     if(v.length<3){msg.textContent='El título necesita al menos 3 letras.';listo=false;t.focus();return}
+     try{const nuevo=await cambio(n,{titulo:v});Object.assign(n,nuevo);reemplazar(n);h2.textContent=n.titulo;msg.textContent='Título guardado.'}catch(e){error(e)}
+    }
+    t.remove();h2.hidden=false;h2.focus();
+   };
+   t.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();void cerrar(true)}else if(e.key==='Escape'){e.preventDefault();void cerrar(false)}});
+   t.addEventListener('blur',()=>void cerrar(true));
+  };
+  h2.addEventListener('click',abrir);h2.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();abrir()}});
+ }
  function ver(n){
   if(n.tipo==='orden_dia'&&ctx.desdeGob){
    void agenda(hoja,n);
@@ -5317,8 +5364,11 @@ async function vvNotasProyecto(host,ctx){
    if(disponible&&puedeEditar(n))botonN(datos,'Editar datos de la reunión',()=>{edicion=true;pintar();enfocar()});
    return;
   }
-  nodo('small',[tipos[n.tipo],fecha(n.actualizado),n.editor_id?'Editó '+(personas.get(n.editor_id)||'Integrante'):''].filter(Boolean).join(' · '),null,hoja);
-  nodo('h2',n.titulo,null,hoja).tabIndex=-1;
+  // Autoría y fecha se registran solas y se muestran discretas; no se editan.
+  nodo('small',[tipos[n.tipo],n.autor_id?'Escribió '+(n.autor_id===persona?'tú':personas.get(n.autor_id)||'Integrante'):'',fecha(n.actualizado),n.editor_id&&n.editor_id!==n.autor_id?'Editó '+(personas.get(n.editor_id)||'Integrante'):''].filter(Boolean).join(' · '),'vv-nf-autoria46',hoja);
+  const h2=nodo('h2',n.titulo,'vv-nf-titulo46-lectura',hoja);h2.tabIndex=-1;
+  {const au=hoja.querySelector(':scope > .vv-nf-autoria46');if(au)h2.after(au)}
+  if(disponible&&puedeEditar(n)&&!n.archivada)tituloEnLinea46(h2,n);
   const ops=nodo('div','','vv-nf-acciones',hoja);
   if(disponible&&puedeEditar(n)){
    vvNotaIcono(botonN(ops,'Editar',()=>{edicion=true;pintar();enfocar()}),'Editar','✎');
@@ -5327,7 +5377,7 @@ async function vvNotasProyecto(host,ctx){
   vvNotaIcono(mutar(ops,'Copiar texto',async()=>{await navigator.clipboard.writeText(texto(n));msg.textContent='Texto copiado.'}),'Copiar texto','▣');
   if(esMemoria(n.tipo)){
    moverCarpeta(hoja,n);
-   nodo('p',[ambito,nombreEtapa(n),n.destacada?'Destacada':'',n.responsable_proceso?('Responsable: '+(personas.get(n.responsable_proceso)||'Integrante')):'',n.fecha_proceso?'Fecha: '+fecha(n.fecha_proceso+'T12:00:00Z'):''].filter(Boolean).join(' · '),'vv-nf-proceso-meta',hoja);
+   nodo('p',[ambito,n.visibilidad==='privada'?'Solo yo':'',n.tipo==='idea'?nombreEtapa(n):''].filter(Boolean).join(' · '),'vv-nf-proceso-meta',hoja);
    // Pieza 3: una idea puede pasar al orden del día del ámbito sin duplicarse.
    if(n.tipo==='idea'&&disponible&&puedeCrear&&!n.archivada)mutar(ops,'Pasar a orden del día',async()=>{
     const a=notas.find(x=>x.tipo==='orden_dia'&&x.fijada&&!x.archivada);
@@ -5342,8 +5392,11 @@ async function vvNotasProyecto(host,ctx){
     const tarea=await rpc('tarea_nota',{nota:n.id});await cargar();msg.textContent='Tarea vinculada a la nota.';return tarea;
    });
   }
-  const editorVersion=edita=>async()=>{try{const nuevo=await cambio(n,edita());Object.assign(n,nuevo);reemplazar(n);buscar();msg.textContent='Guardado.'}catch(e){error(e);throw e}};
+  const guardado46=nodo('p','','vv-nf-guardado46',null);guardado46.setAttribute('aria-live','polite');
+  const editorVersion=edita=>async()=>{try{guardado46.textContent='Guardando…';const nuevo=await cambio(n,edita());Object.assign(n,nuevo);reemplazar(n);buscar();guardado46.textContent='Guardado automáticamente · '+new Date().toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'})}catch(e){guardado46.textContent='';error(e);throw e}};
+  queueMicrotask(()=>{if(hoja.isConnected)hoja.append(guardado46)});
   if(n.tipo==='minuta'){
+   if(!disponible){const av=nodo('p','Esta minuta necesita la actualización de datos de Notas (02500), que todavía no está aplicada. Sin ella no se guardan ni se muestran Orden del día, Resumen, Acuerdos, Tareas ni Detalles por tema, y tampoco el lugar, la fecha y quién toma la minuta.','vv-mi46-aviso',hoja);av.setAttribute('role','status')}
    const m=n.minuta_datos||{};
    const posterior=vvMinutaPosterior46(n,ctx.reuniones);
    const edita=disponible&&puedeEditar(n);
@@ -5411,12 +5464,27 @@ async function vvNotasProyecto(host,ctx){
   if(ctx.desdeGob&&n?.tipo!=='orden_dia')botonN(hoja,'Volver a los temas',()=>{seleccion=notas.find(a=>a.tipo==='orden_dia'&&a.fijada&&!a.archivada)?.id||null;seccion='orden_dia';edicion=false;nuevo=false;origen=null;pintar()});
   if(!ctx.desdeGob)botonN(hoja,'Volver a la lista',()=>{const r=retornoComentario;retornoComentario=null;seleccion=null;edicion=false;nuevo=false;origen=null;pintar();(r?items.querySelector('[data-comentario-nota="'+r+'"]'):null)?.focus();if(!r){if(busca.hidden)vistasControl.querySelector('[aria-pressed=true]')?.focus();else busca.focus()}});
   hoja.querySelector(':scope > button')?.classList.add('vv-nf-volver');
+  // Ajuste #46, modo enfoque: flecha discreta para regresar y ruta chica de dónde vive la nota.
+  if(!ctx.desdeGob&&(n||nuevo)){
+   const v=hoja.querySelector(':scope > .vv-nf-volver');
+   const enfoque=nodo('div','','vv-nf-enfoque46',null);hoja.prepend(enfoque);if(v){enfoque.append(v);v.replaceChildren(vvIconoPanel('arrow-left'));v.setAttribute('aria-label',v.getAttribute('aria-label')||'Volver a la lista');v.title='Regresar'}
+   const ruta=nodo('nav','','vv-nf-ruta46',enfoque);ruta.setAttribute('aria-label','Dónde vive esta nota');
+   const ol=nodo('ol','','',ruta);
+   const irLista=(carpeta)=>{seleccion=null;edicion=false;nuevo=false;origen=null;if(carpeta!==undefined)carpetaActual=carpeta;pintar()};
+   const paso=(t,fn)=>{const li=nodo('li','','',ol);if(fn)botonN(li,t,fn,'vv-nf-ruta46-paso');else{const s0=nodo('span',t,'vv-nf-ruta46-actual',li);s0.setAttribute('aria-current','page')}};
+   paso(proyecto?.nombre||'Co-Coordinación VV',()=>irLista('todas'));
+   const tipoRuta=n?.tipo||(seccion==='coleccion'?'nota':seccion);
+   paso(tipoRuta==='minuta'?'Minutas':tipoRuta==='orden_dia'?'Orden del día':tipoRuta==='idea'?'Ideas':'Notas',()=>irLista('todas'));
+   const carpeta=n?.carpeta_02500&&typeof carpetaDe==='function'?carpetaDe(n.carpeta_02500):null;
+   if(carpeta)paso(carpeta.nombre,()=>irLista(carpeta.id));
+   paso(n?.titulo||'Nueva '+(tipoRuta==='idea'?'idea':tipoRuta==='minuta'?'minuta':'nota'),null);
+  }
   // Pieza 4: con una minuta abierta desde el calendario queda «Volver a calendario» y el menú compacto de minutas.
   layout.querySelector(':scope > .vv-mc46-menu')?.remove();
   if(!ctx.desdeGob&&!edicion&&n?.tipo==='minuta'&&vistaMinutas==='calendario'){
-   const v=hoja.querySelector(':scope > .vv-nf-volver');if(v){v.textContent='Volver a calendario';v.setAttribute('aria-label','Volver a calendario')}
+   const v=hoja.querySelector('.vv-nf-volver');if(v){v.setAttribute('aria-label','Volver a calendario');v.title='Volver a calendario'}
    const menuM=vvMinutasMenu46(layout,{nodo,boton,minutas:notas.filter(x=>x.tipo==='minuta'&&!x.archivada),activa:n.id,abrir:x=>{seleccion=x.id;edicion=false;nuevo=false;origen=null;pintar();hoja.scrollIntoView({block:'start'})}});
-   if(matchMedia('(max-width:760px)').matches&&v)v.after(menuM);
+   if(matchMedia('(max-width:760px)').matches)hoja.querySelector('.vv-nf-enfoque46')?.after(menuM);
   }
   if(edicion){editor(nuevo?null:n);
    if(n&&!n.archivada&&n.tipo!=='orden_dia')void vvNotaComentarios(hoja,n,{nodo,boton,campo,rpc,errorPanel,puedeCrear:!!persona,alContar:(id,num)=>{conteos[id]=num}}).then(c=>{if(edicion&&actual()?.id===n.id)controlComentarios=c});
@@ -5659,7 +5727,7 @@ async function vvGobernanza46(host,{client,proyecto,nodo,boton,elegir,campo,erro
   [...nav.querySelectorAll('button')].forEach((b,i)=>{if(i===activa)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   if(!lista)return;
   const campos=[['notas'],['decisiones','notas'],['notas','acuerdos','tareas']][activa];
-  for(const k of campos)if(guardas.errores[k]){const msg=nodo('p','Consulta incompleta ('+k+'): '+err(guardas.errores[k]),'err28',zona);msg.setAttribute('role','alert')}
+  for(const k of campos)if(guardas.errores[k]){const amigable=typeof vvFaltaMigracion46==='function'&&vvFaltaMigracion46(guardas.errores[k]);const msg=nodo('p',amigable||'No se pudo cargar una parte de Gobernanza. Recarga la página; si sigue, avisa a Coordinación.','err28',zona);msg.setAttribute('role','alert')}
   if(activa===0){if(!guardas.errores.notas)void montarTemas(zona,guardas.agenda?.id||null);return}
   encabezado(tabs[activa],activa===1?'clipboard-check':'handshake');
   if(activa===1){
@@ -6593,6 +6661,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   const d=ventana('Crear nuevo');d.classList.add('vv-nm46-dialogo');
   const tiposNuevo=[
    ['nota','Nota','Página larga para escribir, privada o compartida.','#6A4C93'],
+   ['idea','Idea','Propuesta corta que puede pasar a orden del día.','#386641'],
    ['minuta','Minuta','Registro de una reunión.','#386641'],
    ['orden_dia','Orden del día','Moción para tratar en reunión.','#D97706'],
    ['foro','Foro','Conversación por hilos.','#6A4C93']];
@@ -6633,9 +6702,9 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
    if(tipo==='orden_dia'){irGob46(a.proyecto,{seccion:'orden_dia'});return}
    if(tipo==='foro'){
     if(a.proyecto){estado.vista='misproyectos';estado.proyectoAbierto=a.proyecto.id;estado.pestanaProyecto='foros'}else estado.vista='foros_general';
-    pintar();setTimeout(()=>[...document.querySelectorAll('#vv-tablero button')].find(x=>/Nuevo tema/.test(x.textContent))?.click(),400);return;
+    pintar();setTimeout(()=>[...document.querySelectorAll('#vv-tablero button')].find(x=>/Nuevo hilo/.test(x.textContent))?.click(),400);return;
    }
-   estado.vista='notas_minutas';estado.nm46Ambito=a.id;estado.nm46Inicial={seccion:tipo==='minuta'?'minuta':'coleccion',nueva:{}};pintar();
+   estado.vista='notas_minutas';estado.nm46Ambito=a.id;estado.nm46Inicial={seccion:tipo==='minuta'?'minuta':'coleccion',nueva:tipo==='idea'?{tipo:'idea'}:{}};pintar();
   };
   filas.firstChild.focus();
  }

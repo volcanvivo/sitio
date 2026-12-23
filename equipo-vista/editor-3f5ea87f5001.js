@@ -1635,7 +1635,8 @@ function editorVisual(contextoWeb=null){
     }
     if(permisoWeb!=='publicar')return;
     const pagina=vvCloudPage,falta=faltantes();
-    if(!await vvPreguntarEnPagina('Página: '+pagina.titulo+'\nProyecto: '+alcanceWeb.nombre+(falta.length?'\n\nTodavía tiene '+falta.join(', ')+'.':'')+'\n\nSaldrá en la web pública y cualquier persona podrá verla. Lo que guardes después seguirá siendo borrador hasta que vuelvas a publicar.','Sí, publicar página','¿Publicar esta página en la web pública?'))return;
+    status.textContent='Esperando tu confirmación';
+    if(!await vvPreguntarEnPagina('Página: '+pagina.titulo+'\nProyecto: '+alcanceWeb.nombre+(falta.length?'\n\nTodavía tiene '+falta.join(', ')+'.':'')+'\n\nSaldrá en la web pública y cualquier persona podrá verla. Lo que guardes después seguirá siendo borrador hasta que vuelvas a publicar.','Sí, publicar página','¿Publicar esta página en la web pública?')){status.textContent='Publicación cancelada. No se publicó nada.';return}
     if(token!==vvVisualToken)return;
     if(vvCloudPage?.id!==pagina.id||vvCloudPage.actualizado!==pagina.actualizado||hasRealChanges())throw Error('El borrador cambió. Revísalo y vuelve a publicar.');
     publishing29=true;lock29(true);status.textContent='Publicando…';
@@ -1699,7 +1700,7 @@ function editorVisual(contextoWeb=null){
    if(/vv-logo-placeholder/.test(borrador))pendientes.push('recuadros de «Logotipo» vacíos');
    if(/Nombre de la actividad|En una o dos frases, qué hacemos|escribe aquí otro resultado|Primer paso, en una frase|Escribe aquí la respuesta|Escribe aquí la pregunta|Nombre del taller/.test(borrador))pendientes.push('textos de ejemplo');
       publishing29=true;lock29(true)
-   publishButton.disabled=true;status.textContent='Publicando…';
+   publishButton.disabled=true;status.textContent='Preparando la revisión…';
    try{
     clearTimeout(vvVisualAutosaveTimer);
     if(saving29&&await saving29===false)return
@@ -1716,8 +1717,10 @@ function editorVisual(contextoWeb=null){
     if(errActual||!actual||actual.actualizado!==pagina.actualizado||vvCloudPage!==pagina||vvConflict){status.textContent='El borrador cambió. Revisa la última versión antes de publicar.';await avisoPublicar('El borrador cambió mientras se preparaba. Revisa la última versión y vuelve a intentarlo. No se publicó nada.','Todavía no se puede publicar');return}
     if(pub&&pub.html===html&&pub.css===css){status.textContent='El borrador coincide con la página publicada. No hay nada nuevo que publicar.';await avisoPublicar('«'+pagina.titulo+'» ya está publicada y tu borrador no tiene cambios nuevos.','No hay cambios por publicar');return}
     const aviso=giro29()+resumen29(pub,html,css)
+    status.textContent='Esperando tu confirmación';
     if(!await vvPreguntarEnPagina('Página: '+pagina.titulo+'\nSitio Volcán Vivo, versión para '+vvVersiones[vvVersionDe(pagina)].toLowerCase()+(pendientes.length?'\n\nTodavía tiene '+pendientes.join(', ')+'.':'')+'\n\n'+aviso+'\n\nSaldrá en la web pública y cualquier persona podrá verla. Lo que guardes después seguirá siendo borrador hasta que vuelvas a publicar.','Sí, publicar página','¿Publicar esta página en la web pública?')){status.textContent='Publicación cancelada. El borrador sigue en el panel.';return}
 
+    status.textContent='Publicando…';
     const {error}=await cloudClient.rpc('vv_publicar_pagina',{p_pagina:vvCloudPage.id,p_ruta:ruta,p_version:vvVersionDe(vvCloudPage),p_html:html,p_css:css});
     if(error)throw error;
     await cargarPublicadas();

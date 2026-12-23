@@ -1939,7 +1939,7 @@ async function vvMiEspacio(){
 // En la versión de un solo archivo las direcciones quedan vacías y el editor
 // ya viene incluido más adelante en el mismo script.
 const vvNetworkHint=error=>/failed to fetch|networkerror|load failed/i.test(String(error?.message||''))?'No se pudo conectar con el servidor de acceso. Abre el archivo descargado directamente en Chrome, Edge o Firefox (no en una vista previa) y revisa tu conexión a internet.':(error?.message||'');
-const vvEditorArchivos={js:'editor-2a65a883e7db.js',css:'editor-c9919393d23d.css',datos:'editor-datos-048223624125.json'};
+const vvEditorArchivos={js:'editor-ba5525c4f682.js',css:'editor-7ff47a0d3e77.css',datos:'editor-datos-048223624125.json'};
 let vvEditorCargado=false;
 let vvEditorPromesa=null;
 let vvDatosSitioPromesa=null;
@@ -5027,6 +5027,8 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
    const selector=selectorColor(f,null,()=>n.value,color=>{if(b)b.disabled=!color})
    n.addEventListener('input',()=>selector.vista())
    nodo('p','El color queda fijo al crear el proyecto.','vv-tab-gris',f)
+   const web=vvPermisosWeb?elegir(f,'¿Tendrá página web pública?',[['','Elige sí o no'],['si','Sí'],['no','No']],''):null
+   if(web)web.required=true
    b=vvRotularIcono(nodo('button','','vv-tab-primario',f),'Crear proyecto','plus');b.type='submit';b.disabled=true
    const nota=nodo('p','','vv-tab-gris',f);nota.setAttribute('role','status')
    const confirma=nodo('div','','vv-tab-caja',f);confirma.hidden=true
@@ -5036,17 +5038,18 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
    const crear=nodo('button','Confirmar creación','vv-tab-primario',fila30);crear.type='button'
    const error30=nodo('p','','err28',f);error30.setAttribute('role','alert')
    n.minLength=3
-   function editarAlta(){confirma.hidden=true;b.hidden=false;n.readOnly=false;selector.bloquear(false);n.focus();nota.textContent=''}
+   function editarAlta(){confirma.hidden=true;b.hidden=false;n.readOnly=false;if(web)web.disabled=false;selector.bloquear(false);n.focus();nota.textContent=''}
    cancelar.onclick=()=>{editarAlta();error30.textContent=''}
    selector.cargar()
    f.onsubmit=e=>{
     e.preventDefault()
     if(n.readOnly||!selector.color)return
+    if(web&&!web.value){nota.textContent='Elige si el proyecto tendrá página web.';web.focus();return}
     const nombre=n.value.trim()
     if(nombre.length<3){nota.textContent='Escribe al menos tres caracteres.';n.focus();return}
     if(proyectos.some(p=>p.nombre.trim().localeCompare(nombre,'es',{sensitivity:'base'})===0)){nota.textContent='Ya tienes un proyecto con ese nombre. Revisa Mis proyectos.';n.focus();return}
-    n.readOnly=true;selector.bloquear(true);b.hidden=true;nota.textContent='';error30.textContent=''
-    texto.textContent='¿Crear «'+nombre+'» con el color '+vvNombresColor[vvTabColores.indexOf(selector.color)]+'? Quedarás en la coordinación del proyecto. No se publicará una página web.'
+    n.readOnly=true;if(web)web.disabled=true;selector.bloquear(true);b.hidden=true;nota.textContent='';error30.textContent=''
+    texto.textContent='¿Crear «'+nombre+'» con el color '+vvNombresColor[vvTabColores.indexOf(selector.color)]+'? Quedarás en la coordinación del proyecto. '+(web?.value==='si'?'Tendrá página web: empieza como borrador y no se publica sola.':'No tendrá página web.')
     confirma.hidden=false;crear.focus()
    }
    crear.onclick=async()=>{
@@ -5064,11 +5067,14 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
      error30.scrollIntoView({block:'nearest'})
      return
     }
+    let errorWeb=''
+    if(web)try{await guardarPaginaWeb03100(id,web.value==='si')}catch{errorWeb='El proyecto se creó, pero no se guardó si tendrá página web. Pide a Administración que lo elija.'}
     nota.textContent='Proyecto creado. Actualizando tus accesos…'
     if(!app.isConnected||real!==window.__vvAccesoReal)return
     try{
      await vvAccesoEntrar(real.user)
      vvNav30.abrir('proyecto',()=>vvTablero('misproyectos',{proyecto:id}))
+     if(errorWeb)vvAvisarEnPagina(errorWeb)
     }catch{
      el('heading').textContent='Proyectos nuevos'
      nota.textContent='El proyecto se creó. Recarga el panel para ver tus permisos actualizados. No lo crees otra vez.'
@@ -5278,7 +5284,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   const {fecha,datos}=await webApi(p,'leer',{p_pagina:pag.id})
   if(estado.proyectoAbierto!==p.id)return
   const d=ventana('Editar página web · '+p.nombre),ediciones=[]
-  nodo('p','Solo puedes cambiar los textos de este borrador. La coordinación revisará los cambios antes de publicar.','vv-tab-gris',d)
+  nodo('p','Solo puedes cambiar los textos de este borrador. Guardar no cambia la página pública.','vv-tab-gris',d)
   function recorrer(c,ruta){
    if(!c||typeof c!=='object')return
    if(c.type==='textnode'&&typeof c.content==='string'&&c.content.trim()){
@@ -5297,14 +5303,17 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
    try{await webApi(p,'guardar',{p_pagina:pag.id,p_fecha:fecha,p_cambios:cambios});d.close();aviso('Borrador guardado. Pendiente de revisión.');pintar()}catch(e){mensaje.textContent=e.message}
   },'vv-tab-primario')
  }
+ const editaWeb03100=id=>coordinaProyecto(id)||vvAccesoEditablesWeb.some(x=>x.id===id)
  function entrarWeb(p,pag){
-  if(!coordinaProyecto(p.id))return textosProyecto(p,pag)
+  if(!vvTienePaginaWeb(p))return
+  if(!editaWeb03100(p.id))return textosProyecto(p,pag)
   vvNav30.abrir('editor-proyecto',()=>vvAccesoAbrir('Página web · '+p.nombre,()=>editorVisual({proyecto:p,pagina:pag?.id||null})))
  }
  // Botones de página web fáciles de encontrar: Editar mi página e Ir a mi página web, con su ayuda en globito.
  const paginasWeb017=new Map()
  async function botonesWeb017(p,padre){
-  const jefe=coordinaProyecto(p.id)
+  if(!vvTienePaginaWeb(p))return
+  const jefe=editaWeb03100(p.id)
   if(!jefe&&!asignaciones.some(a=>a.proyecto_id===p.id&&['voluntariado','colaboracion','edicion'].includes(a.rol)))return
   const fila=nodo('div','','vv-web-botones017',padre);fila.setAttribute('aria-label','Página web de '+p.nombre);fila.setAttribute('role','group')
   const antes=paginasWeb017.get(p.id);let paginas=null
@@ -5318,10 +5327,16 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   vvGloboSiempre017(ed,pag?'Abre el borrador de la página del proyecto. Los cambios se guardan como borrador hasta publicar.':'Crea la página del proyecto desde una plantilla. Se guarda como borrador.')
   const ir=boton(fila,'Ir a mi página web',()=>{},'vv-tab-subvista vv-web-ir017');vvRotularIcono(ir,'Ir a mi página web','external-link')
   ir.setAttribute('aria-disabled','true');ir.onclick=e=>e.preventDefault()
+  if(pag&&jefe)client.rpc('vv_web_revision_01300',{p_proyecto:p.id,p_pagina:pag.id,p_accion:'estado'}).then(({data,error})=>{
+   if(error||!data?.publicada||!ir.isConnected)return
+   ir.removeAttribute('aria-disabled');ir.onclick=()=>window.open(new URL('../#/'+data.ruta,location.href.split('#')[0]).href,'_blank','noopener')
+   vvGloboSiempre017(ir,'Abre la versión publicada en otra pestaña.')
+  }).catch(()=>{})
   vvGloboSiempre017(ir,pag?'Se abre aquí cuando la página esté publicada en el sitio de Volcán Vivo.':'Primero crea la página con Editar mi página.')
  }
  async function accionesWeb(p,padre,admin=false){
-  const jefe=coordinaProyecto(p.id)
+  if(!vvTienePaginaWeb(p))return
+  const jefe=editaWeb03100(p.id)
   if(!jefe&&!asignaciones.some(a=>a.proyecto_id===p.id&&['voluntariado','colaboracion','edicion'].includes(a.rol)))return
   const box=nodo('div','','vv-web27',padre)
   let paginas
@@ -5359,6 +5374,23 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
     },'vv-tab-subvista')
    }
   }
+ }
+ // ¿Este proyecto tiene página web pública? Administración lo cambia; en un proyecto nuevo lo elige quien lo crea.
+ function paginaWebSiNo03100(p,bloque){
+  if(!vvPermisosWeb?.admin)return
+  const si=vvTienePaginaWeb(p)
+  const b=bloque('Página web','globe','vv-admin-web03100','Decide si el proyecto muestra Editar mi página web y Publicar página. Cambiar a No conserva el borrador y no retira lo publicado.',si?'Sí tiene':'No tiene')
+  nodo('p',si?'Este proyecto tiene página web pública.':'Este proyecto no tiene página web. No aparecen Editar mi página web ni Publicar página.','vv-admin-dato017',b)
+  const fila=nodo('div','','vv-admin-acciones017',b),error=nodo('p','','err28',b);error.setAttribute('role','alert')
+  boton(fila,si?'Cambiar a No':'Cambiar a Sí',async()=>{
+   if(!await vvPreguntarEnPagina(si?'Se ocultan Editar mi página web y Publicar página en '+p.nombre+'. El borrador se conserva y lo publicado sigue en línea.':'Aparecen Editar mi página web y Publicar página en '+p.nombre+'. No se publica nada por este cambio.',si?'Sí, cambiar a No':'Sí, cambiar a Sí','Página web de '+p.nombre))return
+   try{await guardarPaginaWeb03100(p.id,!si);aviso('Página web de '+p.nombre+': '+(si?'No':'Sí')+'.');pintar()}catch(e){error.textContent='No se guardó. '+errorPanel(e)}
+  },'vv-tab-subvista')
+ }
+ async function guardarPaginaWeb03100(id,activa){
+  const r=await client.rpc('vv_web_lista_03100',{p_proyecto:id,p_activa:activa});if(r.error)throw r.error
+  const x=vvPermisosWeb?.proyectos.find(y=>y.id===id);if(x)x.pagina_web=activa
+  if(vvPermisosWeb)vvAccesoEditablesWeb=vvPermisosWeb.proyectos.filter(y=>y.editar&&y.pagina_web&&y.activo!==false)
  }
  function administrarProyecto(p){
   if(!coordinaProyecto(p.id))return
@@ -5405,6 +5437,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   if(puedeCambiarColor(p.id))vvRotularIcono(boton(accCol,'Elegir color',()=>elegirColor(p),'vv-tab-subvista'),'Elegir color','droplet')
   boton(accCol,'Privacidad por lote',()=>privacidadLote01400(p),'vv-tab-subvista')
   boton(accCol,'Carpetas y calendario',()=>{estado.pestanaProyecto='enlaces';pintar()},'vv-tab-subvista')
+  paginaWebSiNo03100(p,bloque)
   accionesWeb(p,col,true)
   const ps=pasosEstado017(p),hechos=ps.filter(x=>x.hecho).length
   const pp=bloque('Primeros pasos','list-checks','vv-admin-pasos017','Guía opcional. El recordatorio desaparece al completarla; puedes retomarla aquí o desde el botón flotante.',guiaCompleta017(p.id)?'Completada':hechos+' de '+ps.length)
@@ -5523,7 +5556,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
    }},
    {texto:'Acuerda qué hará cada persona.',boton:'Asignar personas',hecho:integrantes>1,fn:()=>vvEditarRol(p,null,cargar)},
    {texto:'Revisa la disponibilidad antes de repartir trabajo.',boton:'Equipo y cuidados',hecho:null,fn:()=>ir('cuidados')},
-   {texto:'Ya hiciste tu página web',boton:'Editar mi página',hecho:paginasWeb017.has(p.id)?paginasWeb017.get(p.id).length>0:null,fn:()=>entrarWeb(p,paginasWeb017.get(p.id)?.[0]||null)},
+   ...(vvTienePaginaWeb(p)?[{texto:'Ya hiciste tu página web',boton:'Editar mi página',hecho:paginasWeb017.has(p.id)?paginasWeb017.get(p.id).length>0:null,fn:()=>entrarWeb(p,paginasWeb017.get(p.id)?.[0]||null)}]:[]),
    {texto:'Define el siguiente paso y su fecha.',boton:'Crear tarea',hecho:conTareas,fn:()=>formularioTarea({proyecto_id:p.id})},
    {texto:'Planea un encuentro o una salida.',boton:'Crear actividad',hecho:conActividades,fn:()=>formularioActividad({proyecto_id:p.id})}
   ]
@@ -8088,7 +8121,7 @@ function vvInicioNavegar017(padre,global=false){
   ['mis-tareas','Mis tareas',()=>vvTablero('mio'),!!persona],
   ['porAsignar','Tareas por asignar',()=>vvTablero('porAsignar'),miembros&& (admin||vvAccesoProyectos.length>0)],
   ['misproyectos','Proyectos',()=>vvTablero('misproyectos'),miembros||!!aliada],
-  ['editar-pagina','Editar mi página web',()=>vvAbrirEditarPaginaWeb(),vvProyectosEditablesWeb().length>0],
+  ['editar-pagina','Editar mi página web',()=>vvAbrirEditarPaginaWeb(),vvProyectosEditablesWeb().length>0||vvPuedeEditarSitio()],
   ['calendario','Calendario',()=>vvTablero('semana'),miembros||!!vvAccesoProyectos.some(a=>(a.permisos_aliada||[]).includes('calendario'))],
   ['documentacion','Documentación',()=>vvTablero('documentacion'),miembros||!!vvAccesoProyectos.some(a=>(a.permisos_aliada||[]).includes('documentos')||(a.permisos_aliada||[]).includes('biblioteca'))],
   ['inventario','Inventario',()=>vvTablero('inventario'),miembros],
@@ -8510,7 +8543,26 @@ function vvProyectosCoordinados(){
  return [...new Set(vvAccesoProyectos.filter(a=>vvRolEquipo(a.rol)==='coordinacion').map(a=>a.proyecto_id))]
 }
 
-function vvProyectosEditablesWeb(){
+// Proyectos con página web. La lista vive en Supabase (03100) y Administración la cambia.
+// Mientras esa actualización no esté aplicada, se usa la lista acordada con Treisy el 2026-12-22.
+let vvPermisosWeb=null
+const vvWebAcordada=/^(parques vivos|eco ?urbanidad|revalorizacion integral de residuos solidos urbanos y compostaje domiciliario|agua en movimiento|mi trayecto justo y verde|volcanikas)$/
+const vvSinAcentos=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim()
+const vvPermisoWebDe=id=>vvPermisosWeb?.proyectos?.find(x=>x.id===id)||null
+function vvTienePaginaWeb(p){
+ if(!p)return false
+ return vvPermisosWeb?vvPermisoWebDe(p.id)?.pagina_web===true:vvWebAcordada.test(vvSinAcentos(p.nombre))
+}
+function vvPermisoPublicarWeb(p){
+ if(!vvTienePaginaWeb(p))return 'ninguno'
+ if(window.__vvAccesoReal?.rol==='admin')return 'publicar'
+ if(vvPermisosWeb){const x=vvPermisoWebDe(p.id);return x?.publicar?'publicar':x?.editar?'pedir':'ninguno'}
+ return vvAccesoPersona?.es_coordinacion_general?'activar':'pedir'
+}
+const vvPuedeEditarSitio=()=>!!window.__vvAccesoReal?.permitido&&['admin','general','edita'].includes(window.__vvAccesoReal.rol)
+const vvProyectosEditablesWeb=()=>vvProyectosEditablesTodos().filter(vvTienePaginaWeb)
+function vvProyectosEditablesTodos(){
+ if(vvPermisosWeb)return vvPermisosWeb.proyectos.filter(p=>p.editar&&p.activo!==false)
  if(vvAccesoEditablesWeb.length)return vvAccesoEditablesWeb
  const real=window.__vvAccesoReal||{},aut=window.__vvEditorAuthorized||{}
  if(real.rol==='admin')return (aut.proyectos||[]).filter(p=>p.activo!==false)
@@ -8520,22 +8572,37 @@ function vvProyectosEditablesWeb(){
  for(const p of aut.proyectos||[])if(coord.has(p.id))porId.set(p.id,p)
  return [...porId.values()].sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'))
 }
-function vvAbrirEditarPaginaWeb(){
- const proyectos=vvProyectosEditablesWeb()
- if(!proyectos.length)return
+async function vvAbrirEditarPaginaWeb(){
+ const proyectos=vvProyectosEditablesWeb(),sitio=vvPuedeEditarSitio()
+ if(!proyectos.length&&!sitio)return
  let guardada=null;try{guardada=JSON.parse(sessionStorage.getItem('vv-tablero-vista')||'null')}catch{}
  const actual=guardada?.vista==='misproyectos'?proyectos.find(p=>p.id===guardada.proyecto):null
- const destino=actual||(proyectos.length===1?proyectos[0]:null)
+ const destino=actual||(proyectos.length===1&&!sitio?proyectos[0]:null)
  if(destino)return editorVisual({proyecto:destino})
  const d=document.createElement('dialog');d.className='vv-confirmar-pagina';d.setAttribute('aria-label','Editar mi página web')
  const h=document.createElement('h2');h.textContent='Editar mi página web'
- const t=document.createElement('p');t.textContent='Elige el proyecto cuya página quieres editar.'
+ const t=document.createElement('p');t.textContent='Elige la página que quieres editar. Guardar conserva un borrador.'
  const lista=document.createElement('div');lista.style.cssText='display:grid;gap:8px;margin:14px 0'
- for(const proyecto of proyectos){
-  const b=document.createElement('button');b.type='button';b.textContent=proyecto.nombre
-  b.style.cssText='text-align:left;border:1px solid #b7c8bd;border-radius:9px;padding:11px 14px;background:#fff;color:#214a3b;cursor:pointer;font:inherit'
-  b.onclick=()=>{d.close();d.remove();editorVisual({proyecto})};lista.append(b)
+ lista.className='vv-elegir-pagina'
+ const grupo=(titulo,opciones)=>{
+  const g=document.createElement('section'),h3=document.createElement('h3');h3.textContent=titulo;g.append(h3)
+  g.setAttribute('aria-label',titulo)
+  for(const [texto,abrir] of opciones){
+   const b=document.createElement('button');b.type='button';b.textContent=texto
+   b.style.cssText='display:block;width:100%;margin-top:8px;text-align:left;border:1px solid #b7c8bd;border-radius:9px;padding:11px 14px;background:#fff;color:#214a3b;cursor:pointer;font:inherit'
+   b.onclick=()=>{d.close();d.remove();abrir()};g.append(b)
+  }
+  lista.append(g);return g
  }
+ if(sitio){
+  // Solo las páginas del sitio que ya tienen borrador. Inicio siempre está: si falta, el editor lo crea.
+  let paginas=[]
+  try{const r=await vvAccesoCliente().from('vv_diseno_paginas').select('slug,titulo').eq('alcance','general').order('creado',{ascending:true});if(!r.error)paginas=r.data||[]}catch{}
+  const orden=['inicio','quienes-somos','proyectos','contacto']
+  const visibles=orden.filter(s=>s==='inicio'||paginas.some(p=>p.slug===s))
+  grupo('Sitio',visibles.map(s=>[s==='inicio'?'Inicio':paginas.find(p=>p.slug===s).titulo,()=>editorVisual({sitio:s})]))
+ }
+ if(proyectos.length)grupo('Proyectos',proyectos.map(proyecto=>[proyecto.nombre,()=>editorVisual({proyecto})]))
  const cancelar=document.createElement('button');cancelar.type='button';cancelar.textContent='Cancelar'
  cancelar.style.cssText='border:1px solid #b7c8bd;border-radius:9px;padding:10px 16px;background:#fff;color:#214a3b;cursor:pointer;font:inherit'
  cancelar.onclick=()=>{d.close();d.remove()}
@@ -8765,6 +8832,13 @@ async function vvAccesoEntrar(user){
   const editables=await client.rpc('vv_mis_paginas_editables_02700')
   if(!editables.error&&Array.isArray(editables.data))vvAccesoEditablesWeb=editables.data
  }catch{}
+ // 03100: qué proyectos tienen página web y quién publica directo. Lo decide la base, no este archivo.
+ vvPermisosWeb=null
+ try{
+  const permisos=await client.rpc('vv_web_permisos_03100')
+  if(!permisos.error&&Array.isArray(permisos.data?.proyectos))vvPermisosWeb=permisos.data
+ }catch{}
+ if(vvPermisosWeb)vvAccesoEditablesWeb=vvPermisosWeb.proyectos.filter(p=>p.editar&&p.pagina_web&&p.activo!==false)
  if(vvAccesoEditablesWeb.length){
   const porId=new Map(proyectos.map(p=>[p.id,p]))
   for(const p of vvAccesoEditablesWeb)porId.set(p.id,p)
@@ -8806,7 +8880,7 @@ async function vvAccesoSalir(mensaje){
  document.querySelectorAll('dialog[open]').forEach(d=>{try{d.close()}catch{}});
  document.getElementById('vv-tablero')?.remove();document.body.classList.remove('vv-tab-abierto');
  try{await vvAccesoCliente()?.auth.signOut()}catch{}
- window.__vvEditorAuthorized=null;window.__vvAccesoReal=null;vvAccesoPersona=null;vvAccesoProyectos=[];vvAccesoEquipos=[];vvAccesoEditablesWeb=[];
+ window.__vvEditorAuthorized=null;window.__vvAccesoReal=null;vvAccesoPersona=null;vvAccesoProyectos=[];vvAccesoEquipos=[];vvAccesoEditablesWeb=[];vvPermisosWeb=null;
  vvAccesoPantallaLogin(typeof mensaje==='string'&&mensaje?mensaje:'Cerraste tu sesión.');
 }
 function vvAccesoCabecera(){
@@ -8935,7 +9009,8 @@ async function vvAccesoProyecto(id,nombre,slug){
  if(['admin','general','proyecto'].includes(rol)&&(coordina||rol==='admin'))atajo('Tablero de actividades y tareas del equipo','Planea actividades y reparte tareas.',()=>vvTablero('resumen'));
  if(vvAccesoPersona)atajo('Tareas asignadas a mí','Lo que tienes asignado y tus avances.',()=>vvTablero('mio'));
  const fichaWeb={id,nombre,slug};
- if(rol==='admin'||coordina||vvAccesoEditablesWeb.some(p=>p.id===id))atajo('Editar mi página','Borrador, vista previa e historial de este proyecto.',()=>editorVisual({proyecto:fichaWeb}));
+ if(!vvTienePaginaWeb(fichaWeb)){}
+ else if(rol==='admin'||coordina||vvAccesoEditablesWeb.some(p=>p.id===id))atajo('Editar mi página','Borrador, vista previa e historial de este proyecto.',()=>editorVisual({proyecto:fichaWeb}));
  else {
   const teaser=()=>vvTablero('misproyectos',{proyecto:id,pestana:'avance'});
   client.rpc('vv_web_proyecto',{p_proyecto:id,p_accion:'listar'}).then(({data,error})=>{if(!error&&atajos.isConnected&&Array.isArray(data)&&data.length)atajo('Editar mi página','Cambios de texto que te autorizó coordinación.',teaser)}).catch(()=>{});

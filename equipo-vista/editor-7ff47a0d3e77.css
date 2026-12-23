@@ -680,3 +680,7 @@ body.vv-visual-shell .vv-visual-app .vv-faq-ir{min-height:44px}
  body.vv-visual-shell #screen.vv-visual-app.vv-faq-solo .vv-visual-layout>.vv-visual-sidebar:not(.vv-visual-properties){display:none!important}
  body.vv-visual-shell #screen.vv-visual-app.vv-faq-solo .vv-visual-properties{display:block!important;max-height:none!important;min-height:0;overflow:auto!important}
 }
+/* Publicar página: acción directa, distinta de Guardar */
+body.vv-visual-shell .vv-visual-app button.vv-publicar-pagina{background:#6A4C93!important;color:#fff!important;border-color:#6A4C93!important}
+.vv-elegir-pagina{max-height:55vh;overflow:auto}
+.vv-elegir-pagina h3{margin:10px 0 0;font-size:15px}

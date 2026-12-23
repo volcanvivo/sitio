@@ -2884,6 +2884,8 @@ function vvEnergiaIcs(texto,lunes){
 // El tablero se vuelve a dibujar seguido; la última consulta se reutiliza hasta cumplir 30 minutos.
 const vvEnergiaCada=30*60*1000
 let vvEnergiaUltima=null
+// Los nombres de los calendarios viven solo en la memoria de esta pestaña. No van al almacenamiento del navegador ni a la base.
+let vvEnergiaCalendarios=null
 function vvEnergiaSemana(root,{client,user,tareas,hoy,lunes,domingo,proyectos,nodo,boton,cabeza,hechas=0,semillas}){
  const t=vvEnergiaTareas(tareas,hoy,domingo)
  const icono=(b,s,i)=>{if(typeof vvRotularIcono==='function')vvRotularIcono(b,s,i);return b}
@@ -2903,6 +2905,7 @@ function vvEnergiaSemana(root,{client,user,tareas,hoy,lunes,domingo,proyectos,no
  const fuera=nodo('div','','vv-energia-fuera',root)
  const carga=nodo('p','','vv-energia-nota',fuera),mensaje=nodo('p','','vv-energia-aviso',fuera);mensaje.setAttribute('aria-live','polite')
  const acciones=nodo('div','','vv-energia-acciones',fuera)
+ const misCal=nodo('div','','vv-energia-calendarios',root);misCal.hidden=true;misCal.setAttribute('role','group');misCal.setAttribute('aria-label','Mis calendarios')
  const respaldo=nodo('details','','vv-energia-compartir',root);nodo('summary','Usar un archivo .ics como respaldo',null,respaldo)
  nodo('p','Sirve si no quieres conectar tu cuenta. Se lee solo en este navegador y guardamos únicamente el total de horas ocupadas, sin títulos.',null,respaldo)
  const archivo=nodo('input','',null,respaldo);archivo.type='file';archivo.accept='.ics,text/calendar';archivo.setAttribute('aria-label','Archivo .ics')
@@ -2946,48 +2949,97 @@ function vvEnergiaSemana(root,{client,user,tareas,hoy,lunes,domingo,proyectos,no
  select.onchange=()=>{generacion++;respuesta.textContent='';void share('estado')}
  boton(compartir,'Compartir esta semana',()=>share('compartir'),'vv-tab-subvista')
  boton(compartir,'Dejar de compartir',()=>share('quitar'),'vv-tab-subvista')
+ // Mis calendarios. Solo los ve su dueña o dueño; a coordinación nunca le llegan nombres.
+ function pintarCalendarios(){
+  const conListado=info?.conectado&&info.lista!==undefined
+  misCal.hidden=!conListado;misCal.replaceChildren();if(!conListado)return
+  nodo('h3','Mis calendarios',null,misCal)
+  if(!info.lista){
+   nodo('p','Solo cuenta tu calendario principal. Para elegir otros, Google te pedirá permiso para ver los nombres de tus calendarios. Nunca los títulos de tus eventos.','vv-energia-nota',misCal)
+   boton(misCal,'Elegir otros calendarios',()=>conectar(true),'vv-tab-subvista');return
+  }
+  const lista=vvEnergiaCalendarios?.user===user?vvEnergiaCalendarios.lista:null
+  if(!lista){nodo('p',vvEnergiaCalendarios?.error||'Leyendo tus calendarios…','vv-energia-nota',misCal);if(vvEnergiaCalendarios?.error)boton(misCal,'Intentar de nuevo',()=>{vvEnergiaCalendarios=null;void leerCalendarios()},'vv-tab-subvista');return}
+  nodo('p','Elige cuáles suman a tu carga. Solo tú ves esta lista. Una hora ocupada en dos calendarios cuenta una vez.','vv-energia-nota',misCal)
+  const ul=nodo('ul','','vv-energia-lista',misCal)
+  for(const c of lista){
+   const li=nodo('li','',null,ul),l=nodo('label','',null,li),t=nodo('span','','vv-energia-cal-nombre',l)
+   nodo('strong',c.nombre,null,t);if(c.principal)nodo('small','Principal',null,t)
+   const s=nodo('span','','vv-energia-suma',l);nodo('span','Sumar a mi carga',null,s)
+   const x=nodo('input','','vv-energia-interruptor',s);x.type='checkbox';x.setAttribute('role','switch');x.setAttribute('aria-label','Sumar a mi carga: '+c.nombre);x.checked=c.activo;x.disabled=estadoOp
+   x.onchange=()=>elegir(c.ref,x.checked)
+  }
+ }
+ async function leerCalendarios(){
+  if(!info?.conectado||!info.lista)return
+  // El tablero se vuelve a dibujar mientras Google responde: todas las tarjetas esperan la misma lectura.
+  if(vvEnergiaCalendarios?.user!==user){
+   const yo=vvEnergiaCalendarios={user,lista:null}
+   yo.promesa=vvEnergiaCall(client,'calendarios').then(r=>{if(Array.isArray(r.lista))yo.lista=r.lista;else yo.sin=r.falta_permiso?false:undefined,yo.vacia=true},()=>{yo.error='No pudimos leer la lista de tus calendarios. Tu carga sigue igual.'})
+  }
+  const yo=vvEnergiaCalendarios;pintarCalendarios();await yo.promesa
+  if(yo.vacia){info={...info,lista:yo.sin};if(vvEnergiaCalendarios===yo)vvEnergiaCalendarios=null}
+  pintarCalendarios()
+ }
+ async function elegir(ref,activo){
+  if(estadoOp)return;estadoOp=true
+  const antes=vvEnergiaCalendarios.lista
+  vvEnergiaCalendarios={user,lista:antes.map(c=>c.ref===ref?{...c,activo}:c)};pintarCalendarios();status('Guardando tu elección…')
+  let aviso=''
+  try{
+   const r=await vvEnergiaCall(client,'elegir',{calendario:ref,activo})
+   if(!Array.isArray(r.lista))throw Error('')
+   vvEnergiaCalendarios={user,lista:r.lista}
+  }catch(e){vvEnergiaCalendarios={user,lista:antes};aviso='No se guardó tu elección. '+(e.causa?e.message:'Intenta de nuevo en un rato.')}
+  estadoOp=false
+  if(aviso){status(aviso);pintarCalendarios();return}
+  await actualizar(true)
+  // El teclado se queda en el mismo interruptor.
+  const i=vvEnergiaCalendarios?.lista?.findIndex(c=>c.ref===ref);misCal.querySelectorAll?.('input')[i]?.focus({preventScroll:true})
+ }
  function pintar(cargando=false){
   reset();const m=est(),conocido=Number.isInteger(m)&&m>=0
   if(conocido)dato('ocupadas fuera del panel',vvEnergiaHoras(m),'fuera017')
   const nivel=vvEnergiaNivel(t,m)
   const falta=t.sinEstimacion?(t.sinEstimacion===1?' Una tarea de la semana no tiene tiempo estimado.':' '+t.sinEstimacion+' tareas de la semana no tienen tiempo estimado.'):''
   carga.textContent=conocido?(nivel.alto?'La carga estimada es alta, '+vvEnergiaHoras(t.minutos+m)+' en total. Puedes mover algo o pedir apoyo.':'En total son '+vvEnergiaHoras(t.minutos+m)+' entre tareas y compromisos conocidos. Puede haber otros que el panel no ve.')+falta
-   :'Todavía no sabemos tu carga fuera del panel. Si conectas Google Calendar, solo vemos libre u ocupado, sin títulos privados.'+(nivel.alto?' Tus tareas ya suman una carga alta. Puedes mover algo o pedir apoyo.':'')+falta
+   :(info?.ninguno?'Ningún calendario suma a tu carga. Enciende al menos uno en Mis calendarios.':'Todavía no sabemos tu carga fuera del panel. Si conectas Google Calendar, solo vemos libre u ocupado, sin títulos privados.')+(nivel.alto?' Tus tareas ya suman una carga alta. Puedes mover algo o pedir apoyo.':'')+falta
   acciones.replaceChildren()
   if(cargando)return
+  pintarCalendarios()
   if(info?.conectado){
    nodo('p','Google Calendar conectado'+(hora?' · Sincronizado a las '+hora:''),'vv-energia-nota',acciones)
    icono(boton(acciones,'Sincronizar ahora',()=>actualizar(true),'vv-tab-subvista'),'Sincronizar ahora','history')
    boton(acciones,'Desconectar',desconectar,'vv-tab-subvista')
   }else{
    boton(acciones,'Conectar Google Calendar',conectar,'vv-tab-primario vv-energia-conectar')
-   nodo('p','Es opcional. Puedes desconectar cuando quieras.','vv-energia-nota',acciones)
+   nodo('p','Es opcional. Google también puede pedirte ver los nombres de tus calendarios, para que elijas cuáles suman. Ese permiso es voluntario. Puedes desconectar cuando quieras.','vv-energia-nota',acciones)
   }
  }
  async function actualizar(manual=false){
   if(estadoOp)return
   const u=vvEnergiaUltima
-  if(!manual&&u&&u.user===user&&u.lunes===lunes&&Date.now()-u.cuando<vvEnergiaCada){info=u.info;hora=u.hora;status(u.aviso);pintar();return}
+  if(!manual&&u&&u.user===user&&u.lunes===lunes&&Date.now()-u.cuando<vvEnergiaCada){info=u.info;hora=u.hora;status(u.aviso);pintar();void leerCalendarios();return}
   estadoOp=true
   if(manual||!info)pintar(true)
   if(manual)status('Sincronizando…')
   try{
    const x=await vvEnergiaCall(client,'semana');info=x
    if(x.conectado){guardado(marca,'1');if(!x.error)hora=new Intl.DateTimeFormat('es-MX',{hour:'numeric',minute:'2-digit'}).format(new Date())}else guardado(marca,null)
-   status(x.error?'No pudimos actualizar tu calendario. Tus tareas siguen igual. Intenta de nuevo en un rato.':'')
+   status(x.error?'No pudimos actualizar tu calendario. Tus tareas siguen igual. Intenta de nuevo en un rato.':x.omitidos?(x.omitidos===1?'Un calendario no respondió y no se sumó.':x.omitidos+' calendarios no respondieron y no se sumaron.'):'')
   }catch(e){
    // Quien nunca conectó no ve ningún aviso. Quien sí conectó recibe uno amable y conserva sus botones.
    const antes=info?.conectado||guardado(marca)==='1'
-   info=antes?{conectado:true,minutos:info?.minutos??null,semana:info?.semana}:{conectado:false}
+   info=antes?{conectado:true,minutos:info?.minutos??null,semana:info?.semana,lista:info?.lista}:{conectado:false}
    status(antes?'No pudimos actualizar tu calendario. Tus tareas siguen igual. Intenta de nuevo en un rato.':'')
-  }finally{vvEnergiaUltima={user,lunes,info,hora,aviso:mensaje.textContent,cuando:Date.now()};estadoOp=false;pintar()}
+  }finally{vvEnergiaUltima={user,lunes,info,hora,aviso:mensaje.textContent,cuando:Date.now()};estadoOp=false;pintar();void leerCalendarios()}
  }
- async function conectar(){
+ async function conectar(ampliar=false){
   if(estadoOp)return;estadoOp=true;pintar(true);status('Conectando con Google…')
   try{
-   const x=await vvEnergiaCall(client,'inicio'),u=new URL(x.url)
+   const x=await vvEnergiaCall(client,'inicio',{lista:true}),u=new URL(x.url)
    if(u.origin!=='https://accounts.google.com'||u.pathname!=='/o/oauth2/v2/auth'||!/^[-_A-Za-z0-9]{43}$/.test(x.estado))throw Error('El enlace de Google no se pudo verificar. Intenta de nuevo.')
-   sessionStorage.setItem('vv-gcal-estado',JSON.stringify({estado:x.estado,usuario:user}))
+   sessionStorage.setItem('vv-gcal-estado',JSON.stringify({estado:x.estado,usuario:user,ampliar:ampliar===true}))
    location.assign(u.href)
   }catch(e){status(e.sinActivar?'No pudimos abrir la conexión con Google. Puede que todavía no esté activada en el panel. Todo lo demás funciona igual.':e.message);estadoOp=false;pintar()}
  }
@@ -2995,9 +3047,9 @@ function vvEnergiaSemana(root,{client,user,tareas,hoy,lunes,domingo,proyectos,no
   if(estadoOp)return;estadoOp=true
   pintar(true);status('Desconectando…')
   try{
-   const x=await vvEnergiaCall(client,'quitar');vvEnergiaUltima=null;info={conectado:false,minutos:null};hora='';guardado(marca,null)
+   const x=await vvEnergiaCall(client,'quitar');vvEnergiaUltima=null;vvEnergiaCalendarios=null;info={conectado:false,minutos:null};hora='';guardado(marca,null)
    respuesta.textContent='Se retiraron los niveles compartidos.'
-   status(x.revocado?'Calendario desconectado. Se eliminaron la conexión y sus horas.':'El panel eliminó la conexión y sus horas. Google no confirmó el retiro, revisa también los accesos de tu cuenta de Google.')
+   status(x.revocado?'Calendario desconectado. Se eliminaron la conexión, sus horas y tu elección de calendarios.':'El panel eliminó la conexión, sus horas y tu elección de calendarios. Google no confirmó el retiro, revisa también los accesos de tu cuenta de Google.')
   }catch(e){status('No se pudo desconectar en este momento. Intenta de nuevo en un rato.')}
   finally{estadoOp=false;pintar()}
  }
@@ -3005,11 +3057,12 @@ function vvEnergiaSemana(root,{client,user,tareas,hoy,lunes,domingo,proyectos,no
   // El tablero se vuelve a dibujar mientras se confirma: todas las tarjetas esperan la misma confirmación.
   const r=vvEnergiaRetorno
   if(r&&!r.usado){
-   r.usado=true;vvEnergiaUltima=null
+   r.usado=true;vvEnergiaUltima=null;vvEnergiaCalendarios=null
    const valido=r.previo?.usuario===user&&r.previo.estado===r.estado&&!r.rechazado&&r.codigo
-   const fallo=aviso=>{vvEnergiaUltima={user,lunes,info:{conectado:false},hora:'',aviso,cuando:Date.now()}}
+   // Al ampliar el permiso, la conexión anterior sigue viva: solo se avisa.
+   const fallo=aviso=>{if(r.previo?.ampliar&&r.previo.usuario===user){r.aviso=aviso;return}vvEnergiaUltima={user,lunes,info:{conectado:false},hora:'',aviso,cuando:Date.now()}}
    r.promesa=(async()=>{
-    if(!valido){fallo('No se completó la autorización. Puedes conectar cuando quieras.');return}
+    if(!valido){fallo(r.previo?.ampliar?'Todo sigue igual. Solo cuenta tu calendario principal.':'No se completó la autorización. Puedes conectar cuando quieras.');return}
     try{await vvEnergiaCall(client,'confirmar',{estado:r.estado,codigo:r.codigo})}
     // La función ya registró el motivo. Aquí se dice qué hacer, con una referencia para Administración.
     catch(e){fallo(e.causa?'No se pudo confirmar la conexión. '+e.message+' Referencia: '+e.causa+'.':'No se pudo confirmar la conexión. Puedes intentar de nuevo.')}
@@ -3021,6 +3074,7 @@ function vvEnergiaSemana(root,{client,user,tareas,hoy,lunes,domingo,proyectos,no
    estadoOp=false;status('')
   }
   await actualizar()
+  if(r?.aviso){status(r.aviso);r.aviso=''}
   // Con el panel abierto y la conexión activa, se sincroniza cada 30 minutos.
   if(typeof setInterval==='function'){const cada=setInterval(()=>{if(root.isConnected===false){clearInterval(cada);return}if(info?.conectado&&!(typeof document!=='undefined'&&document.hidden))void actualizar()},60*1000)}
  }
@@ -7208,7 +7262,7 @@ const vvAyudaTemas={
  calendario:['Calendario','Usa los controles para recorrer las fechas de las actividades y tareas de tus proyectos.','semana',['[data-vv-ayuda="calendario"]'],'mes semana fecha agenda actividades'],
  reunion:['Programar una reunión','Abre «Actividad», selecciona el tipo Reunión e indica fecha y horario cuando los conozcas. No necesitas crear una de prueba.','semana',['[data-vv-ayuda="reunion"]','dialog[open] .vv-tab-form input[type="text"]'],'programo programar crear agendar convocar reunión reunion'],
  disponibilidad:['Disponibilidad','Consulta las coincidencias del equipo para encontrar un horario que funcione.','disponibilidad',['[data-vv-ayuda="vista-disponibilidad"]'],'horarios coincidencias disponibilidad ocupado libre'],
- google:['Conectar Google Calendar','Es opcional: si lo conectas, el panel consulta horas ocupadas, no nombres de eventos. No lo conecta el recorrido.','mio',['[data-vv-ayuda="google"]'],'gcal google calendar conecto conectar vincular calendario personal'],
+ google:['Conectar Google Calendar','Es opcional: si lo conectas, el panel consulta horas ocupadas, no nombres de eventos. En Mis calendarios eliges cuáles suman a tu carga y solo tú ves la lista. No lo conecta el recorrido.','mio',['[data-vv-ayuda="google"]'],'gcal google calendar conecto conectar vincular calendario personal'],
  notas:['Notas y minutas','Aquí puedes consultar las notas del proyecto que tu rol permite ver.','misproyectos',['[data-vv-ayuda="vista-misproyectos"]'],'minuta acuerdos registro'],
  documentos:['Documentos y controles','Consulta los documentos de tu proyecto. Si Controles está habilitado, se encuentra en Documentación.','documentacion',['[data-vv-ayuda="vista-documentacion"]'],'documentación documentos controles oficios redes material propio'],
  inventario:['Inventario y pedir material','Busca el material y abre «Solicitar» si está disponible para tu cuenta. El recorrido no registra solicitudes.','inventario',['[data-vv-ayuda="solicitar"]','[data-vv-ayuda="vista-inventario"]'],'pido pedir prestamo préstamo reservar material solicitud'],

@@ -1939,7 +1939,7 @@ async function vvMiEspacio(){
 // En la versión de un solo archivo las direcciones quedan vacías y el editor
 // ya viene incluido más adelante en el mismo script.
 const vvNetworkHint=error=>/failed to fetch|networkerror|load failed/i.test(String(error?.message||''))?'No se pudo conectar con el servidor de acceso. Abre el archivo descargado directamente en Chrome, Edge o Firefox (no en una vista previa) y revisa tu conexión a internet.':(error?.message||'');
-const vvEditorArchivos={js:'editor-e001eeb02753.js',css:'editor-487f1a4a123f.css',datos:'editor-datos-b43802f7a3e9.json',plantilla:'editor-plantilla-dca5003ecc6d.json'};
+const vvEditorArchivos={js:'editor-2f2748c57b14.js',css:'editor-fc551d9a8367.css',datos:'editor-datos-b43802f7a3e9.json',plantilla:'editor-plantilla-dca5003ecc6d.json'};
 let vvEditorCargado=false;
 let vvEditorPromesa=null;
 let vvDatosSitioPromesa=null;
@@ -5370,6 +5370,8 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
  function entrarWeb(p,pag){
   if(!vvTienePaginaWeb(p))return
   if(!editaWeb03100(p.id))return textosProyecto(p,pag)
+  // La misma ventana desde cualquier lugar, con este proyecto a la mano. Con varias páginas en un proyecto se abre la elegida.
+  if(!pag||(paginasWeb017.get(p.id)||[]).length<2)return vvAbrirEditarPaginaWeb(p.id)
   vvNav30.abrir('editor-proyecto',()=>vvAccesoAbrir('Página web · '+p.nombre,()=>editorVisual({proyecto:p,pagina:pag?.id||null})))
  }
  // Botones de página web fáciles de encontrar: Editar mi página e Ir a mi página web, con su ayuda en globito.
@@ -5444,6 +5446,7 @@ async function vvTablero(vistaInicial='resumen',opciones={}){
   const si=vvTienePaginaWeb(p)
   const b=bloque('Página web','globe','vv-admin-web03100','Decide si el proyecto muestra Editar mi página web y Publicar página. Cambiar a No conserva el borrador y no retira lo publicado.',si?'Sí tiene':'No tiene')
   nodo('p',si?'Este proyecto tiene página web pública.':'Este proyecto no tiene página web. No aparecen Editar mi página web ni Publicar página.','vv-admin-dato017',b)
+  if(vvWebExcluida.test(vvSinAcentos(p.nombre))){nodo('p','Quedó sin página web por acuerdo de Coordinación. No se cambia desde aquí.','',b);return}
   const fila=nodo('div','','vv-admin-acciones017',b),error=nodo('p','','err28',b);error.setAttribute('role','alert')
   boton(fila,si?'Cambiar a No':'Cambiar a Sí',async()=>{
    if(!await vvPreguntarEnPagina(si?'Se ocultan Editar mi página web y Publicar página en '+p.nombre+'. El borrador se conserva y lo publicado sigue en línea.':'Aparecen Editar mi página web y Publicar página en '+p.nombre+'. No se publica nada por este cambio.',si?'Sí, cambiar a No':'Sí, cambiar a Sí','Página web de '+p.nombre))return
@@ -8593,6 +8596,140 @@ function vvAparienciaAbrir(){
  const cerrar=vvAparienciaNodo(cab,'button','Cerrar','vv-ap-cerrar');cerrar.type='button';cerrar.onclick=()=>d.close();
  vvAparienciaControles(d);d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();
 }
+// Ventana Editar mi página web. Diseño aprobado por Treisy el 2026-12-22.
+// Los datos de cada fichita salen de la base, de la presencia del editor y del peso real de los archivos.
+// Lo que no se pueda consultar se dice; nunca se completa con un valor supuesto.
+const vvPaginasSitio=[['inicio','Inicio','house'],['quienes-somos','Quiénes somos','users-round'],['proyectos','Proyectos','folder-open'],['contacto','Contacto','mail']]
+const vvOrdenWeb=['parques-vivos','ecourbanidad','residuos','agua','transicion-energetica-justa','volcanikas']
+const vvPesoTexto=b=>b<1048576?Math.max(1,Math.round(b/1024))+' KB':new Intl.NumberFormat('es-MX',{maximumFractionDigits:1}).format(b/1048576)+' MB'
+function vvFechaCorta(iso){
+ const d=new Date(iso);if(!iso||Number.isNaN(+d))return ''
+ const p=(x,o)=>Object.fromEntries(new Intl.DateTimeFormat('es-MX',{timeZone:'America/Mexico_City',...o}).formatToParts(x).map(y=>[y.type,y.value]))
+ const a=p(d,{day:'numeric',month:'short',year:'numeric'}),hoy=p(new Date(),{year:'numeric'})
+ return a.day+' '+a.month.replace('.','')+(a.year===hoy.year?'':' '+a.year)
+}
+// Peso del borrador guardado: texto y estilos, más cada imagen una sola vez, incrustada o enlazada.
+async function vvPesoPagina(datos,medidas,corte){
+ const vistas=new Set();let total=0,falta=false
+ const resto=JSON.stringify(datos||{}).replace(/data:[a-z]+\/[a-z0-9.+-]+(?:;[a-z0-9=-]+)*?(;base64)?,([^"'\\)\s<>]+)/gi,(todo,b64,x)=>{
+  if(!vistas.has(todo)){vistas.add(todo);total+=b64?Math.floor(x.replace(/=+$/,'').length*3/4):x.length}
+  return ''
+ })
+ for(const [,n] of resto.matchAll(/assets\/([\w.-]+\.\w+)/g))if(!vistas.has(n)){vistas.add(n);if(Number.isInteger(medidas?.[n]))total+=medidas[n];else falta=true}
+ for(const [u] of resto.matchAll(/https?:\/\/[^"'\\)\s<>]+?\.(?:png|jpe?g|webp|gif|svg|avif)(?:\?[^"'\\)\s<>]*)?/gi))if(!vistas.has(u)){
+  vistas.add(u)
+  try{const r=await fetch(u,{method:'HEAD',signal:corte}),n=Number(r.headers.get('content-length'));if(r.ok&&n>0)total+=n;else falta=true}catch{falta=true}
+ }
+ return falta?null:total+new TextEncoder().encode(resto).length
+}
+const vvPesoGuardado={
+ leer(p){try{const x=JSON.parse(localStorage.getItem('vv-peso-pagina:'+p.id)||'null');return x?.a===p.actualizado&&Number.isInteger(x.b)?x.b:null}catch{return null}},
+ guardar(p,b){try{localStorage.setItem('vv-peso-pagina:'+p.id,JSON.stringify({a:p.actualizado,b}))}catch{}}
+}
+async function vvAbrirEditarPaginaWeb(foco=null){
+ const sitio=vvPuedeEditarSitio(),orden=p=>{const i=vvOrdenWeb.indexOf(p.slug);return i<0?99:i}
+ const proyectos=[...vvProyectosEditablesWeb()].sort((a,b)=>orden(a)-orden(b)||a.nombre.localeCompare(b.nombre,'es'))
+ if(!proyectos.length&&!sitio||document.querySelector('dialog.vv-elige'))return
+ const client=vvAccesoCliente(),previo=document.activeElement,corte=new AbortController()
+ const n=(tag,texto,padre,clase='')=>{const x=document.createElement(tag);if(texto)x.textContent=texto;if(clase)x.className=clase;padre?.append(x);return x}
+ const d=n('dialog','',document.body,'vv-elige');d.setAttribute('aria-labelledby','vv-elige-titulo');d.setAttribute('aria-describedby','vv-elige-texto')
+ const cab=n('div','',d,'vv-elige-cab'),tit=n('div','',cab)
+ n('h2','Editar mi página web',tit).id='vv-elige-titulo';n('p','Elige una página para entrar a editarla.',tit).id='vv-elige-texto'
+ const x=n('button','',cab,'vv-elige-cerrar');x.type='button';x.setAttribute('aria-label','Cerrar');x.append(vvIconoPanel('x')||'×')
+ let canal=null,abierto=true
+ const cerrar=async(volver=true)=>{
+  if(!abierto)return;abierto=false;corte.abort();d.close();d.remove()
+  // El editor usa este mismo canal: se suelta antes de entrar.
+  if(canal)try{await client.removeChannel(canal)}catch{}
+  if(volver&&previo?.isConnected)previo.focus()
+ }
+ x.onclick=()=>cerrar();d.addEventListener('cancel',e=>{e.preventDefault();cerrar()})
+ d.addEventListener('click',e=>{if(e.target!==d)return;const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)cerrar()})
+ // Navegación: si se vuelve atrás o se cierra desde fuera, también se suelta el canal.
+ d.addEventListener('close',()=>cerrar(false))
+ const fichas=[]
+ const seccion=(titulo,lista)=>{
+  const s=n('section','',d,'vv-elige-seccion'),h=n('h3',titulo,s);h.id='vv-elige-'+fichas.length;s.setAttribute('aria-labelledby',h.id)
+  const caja=n('div','',s,'vv-elige-lista')
+  for(const f of lista){
+   const b=n('button','',caja,'vv-elige-ficha');b.type='button';b.dataset.pagina=f.clave
+   f.marca=n('span','',b,'vv-elige-marca');f.marca.setAttribute('aria-hidden','true');f.pintarMarca()
+   n('strong',f.nombre,b);f.linea=n('span','',b,'vv-elige-datos');n('span','Consultando datos…',f.linea,'vv-elige-dato')
+   b.onclick=async()=>{await cerrar(false);f.entrar()}
+   f.boton=b;fichas.push(f)
+  }
+ }
+ if(sitio)seccion('Sitio Volcán Vivo',vvPaginasSitio.map(([slug,nombre,icono])=>{const f={clave:'sitio:'+slug,slug,nombre,entrar:()=>editorVisual({sitio:slug}),pintarMarca:()=>{f.marca.classList.add('vv-elige-sitio');const i=vvIconoPanel(icono);if(i)f.marca.append(i)}};return f}))
+ if(proyectos.length)seccion('Proyectos con página web',proyectos.map(p=>{const nombre=vvNombreProyectoWeb(p),f={clave:'proyecto:'+p.id,proyecto:p,nombre,entrar:()=>editorVisual({proyecto:{...p,nombre}}),pintarMarca:()=>{f.marca.replaceChildren();f.marca.style.background=vvColorProyecto(p)}};return f}))
+ d.showModal();(fichas.find(f=>foco&&f.proyecto?.id===foco)||fichas[0]).boton.focus()
+
+ // Datos. Cada consulta falla por separado y lo dice.
+ let presencia=null,paginas=null,publicadas=null,personas=new Map()
+ const quienes=id=>presencia&&id?[...new Set(Object.values(presencia).flat().filter(m=>m?.pagina===id&&m.nombre).map(m=>m.nombre))]:[]
+ const pintar=()=>{
+  if(!abierto)return
+  for(const f of fichas){
+   const p=f.pagina,l=f.linea;l.replaceChildren()
+      const parte=(texto,clase='')=>n('span',texto,n('span','',l,'vv-elige-dato'),clase),editan=quienes(p?.id)
+   if(!paginas){parte(paginas===false?'No se pudieron consultar los datos de esta página':'Consultando datos…');continue}
+   if(editan.length)parte('Editando '+new Intl.ListFormat('es',{type:'conjunction'}).format(editan)+' ahora','vv-elige-editando')
+   else parte(presencia?'Libre':presencia===false?'Presencia sin confirmar':'Revisando presencia…')
+   if(p?.actualizado){
+    const e=parte(''),quien=personas.get(p.actualizado_por)||'';n('span','Última edición ',e,'vv-elige-largo');e.append(vvFechaCorta(p.actualizado)+(quien?', '+quien:''))
+   }else parte('Sin ediciones todavía')
+   const pub=publicadas&&p?publicadas.find(y=>y.pagina_id===p.id&&(y.version||'general')==='general'):null
+   const estado=!publicadas?'Publicación sin consultar':!pub?'Sin publicar':new Date(p.actualizado)>new Date(pub.publicado)?'Cambios':'Publicada'
+   const globo=parte(estado,'vv-elige-globo');globo.dataset.estado=estado
+   if(estado==='Cambios')globo.title='Está publicada y el borrador tiene cambios nuevos'
+   parte(f.peso===undefined&&p?'Calculando peso…':Number.isInteger(f.peso)?vvPesoTexto(f.peso):'Peso sin calcular')
+  }
+ }
+ const escuchar=()=>{
+  try{
+   canal=client.channel('vv-editor-presencia',{config:{presence:{key:'mira-'+crypto.randomUUID()}}})
+   const limite=setTimeout(()=>{if(presencia===null){presencia=false;pintar()}},7000)
+   canal.on('presence',{event:'sync'},()=>{clearTimeout(limite);presencia=canal.presenceState?.()||{};pintar()})
+    .subscribe(e=>{if(['CHANNEL_ERROR','TIMED_OUT'].includes(e)&&!presencia){clearTimeout(limite);presencia=false;pintar()}})
+  }catch{presencia=false}
+ }
+ escuchar()
+ const colores=async()=>{
+  if(!proyectos.length)return
+  const ids=proyectos.map(p=>p.id)
+  // La base entrega el logo a quien participa en el proyecto; en los demás se conserva el círculo de color.
+  const [c,l]=await Promise.allSettled([vvLeerColores(client,ids),vvLogoLeer017(client,ids)])
+  for(const f of fichas)if(f.proyecto){
+   if(c.value?.[f.proyecto.id])f.marca.style.background=vvColorProyecto({...f.proyecto,color:c.value[f.proyecto.id]})
+   const logo=l.value?.get?.(f.proyecto.id)?.imagen
+   if(/^data:image\//.test(logo||'')){const i=n('img','',null);i.alt='';i.src=logo;f.marca.style.background='#fff';f.marca.replaceChildren(i)}
+  }
+ }
+ void colores()
+ try{
+  const [r,pub]=await Promise.all([
+   client.from('vv_diseno_paginas').select('id,slug,titulo,alcance,proyecto_id,estado,actualizado,actualizado_por').neq('estado','archivado').order('creado',{ascending:true}),
+   client.from('vv_sitio_publicado').select('ruta,version,pagina_id,publicado')])
+  if(r.error)throw r.error
+  paginas=r.data||[];publicadas=pub.error?null:pub.data||[]
+  for(const f of fichas)f.pagina=f.proyecto?paginas.find(p=>p.alcance==='proyecto'&&p.proyecto_id===f.proyecto.id):paginas.find(p=>p.alcance!=='proyecto'&&p.slug===f.slug)
+  const ids=[...new Set(fichas.map(f=>f.pagina?.actualizado_por).filter(Boolean))]
+  if(ids.length)try{const q=await client.from('vv_equipo').select('nombre,auth_user_id').in('auth_user_id',ids);for(const e of q.data||[])if(e.auth_user_id&&e.nombre)personas.set(e.auth_user_id,e.nombre)}catch{}
+ }catch{paginas=false}
+ pintar()
+ if(!paginas||!abierto)return d
+ // El peso necesita leer cada borrador. Se calcula de uno en uno y se recuerda hasta la siguiente edición.
+ for(const f of fichas)f.peso=f.pagina?vvPesoGuardado.leer(f.pagina)??undefined:null
+ pintar()
+ void (async()=>{
+  let medidas=null;try{const r=await fetch('assets/pesos.json',{cache:'no-cache',signal:corte.signal});if(r.ok)medidas=await r.json()}catch{}
+  for(const f of fichas.filter(f=>f.pagina&&f.peso===undefined)){
+   if(!abierto)return
+   try{const r=await client.from('vv_diseno_paginas').select('datos').eq('id',f.pagina.id).single();if(r.error||!r.data?.datos)throw Error();f.peso=await vvPesoPagina(r.data.datos,medidas,corte.signal);if(Number.isInteger(f.peso))vvPesoGuardado.guardar(f.pagina,f.peso)}catch{f.peso=null}
+   pintar()
+  }
+ })()
+ return d
+}
 // Entrada al panel con cuenta real de Supabase.
 // 1) Página general de inicio de sesión. 2) «Hola, nombre» con lo que cada persona puede hacer según sus accesos.
 // Solo se entra con cuenta: ya no hay demostración con datos de ejemplo.
@@ -8614,8 +8751,10 @@ const vvSinAcentos=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,
 // Nombre oficial de EcoUrbanidad. La base todavía lo guarda con minúscula.
 const vvNombreProyectoWeb=p=>p?.slug==='ecourbanidad'||/^eco ?urbanidad$/i.test(p?.nombre||'')?'EcoUrbanidad':p?.nombre||''
 const vvPermisoWebDe=id=>vvPermisosWeb?.proyectos?.find(x=>x.id===id)||null
+// Sin página web por decisión de Treisy del 2026-12-22, aunque la lista de la base diga otra cosa.
+const vvWebExcluida=/^(cumbre climatica infantil|asesoria ccj|postulacion sede lcoy 2027|sentipensares\b.*|representacion\b.*)$/
 function vvTienePaginaWeb(p){
- if(!p)return false
+ if(!p||vvWebExcluida.test(vvSinAcentos(p.nombre)))return false
  return vvPermisosWeb?vvPermisoWebDe(p.id)?.pagina_web===true:vvWebAcordada.test(vvSinAcentos(p.nombre))
 }
 function vvPermisoPublicarWeb(p){
@@ -8636,44 +8775,6 @@ function vvProyectosEditablesTodos(){
  for(const a of vvAccesoProyectos)if(coord.has(a.proyecto_id)&&a.proyecto)porId.set(a.proyecto_id,{id:a.proyecto_id,nombre:a.proyecto.nombre,slug:a.proyecto.slug})
  for(const p of aut.proyectos||[])if(coord.has(p.id))porId.set(p.id,p)
  return [...porId.values()].sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'))
-}
-async function vvAbrirEditarPaginaWeb(){
- const proyectos=vvProyectosEditablesWeb(),sitio=vvPuedeEditarSitio()
- if(!proyectos.length&&!sitio)return
- // El proyecto abierto solo cuenta si el tablero está a la vista; desde Mi inicio siempre se elige.
- let guardada=null;try{if(document.getElementById('vv-tablero'))guardada=JSON.parse(sessionStorage.getItem('vv-tablero-vista')||'null')}catch{}
- const actual=guardada?.vista==='misproyectos'?proyectos.find(p=>p.id===guardada.proyecto):null
- const destino=actual||(proyectos.length===1&&!sitio?proyectos[0]:null)
- if(destino)return editorVisual({proyecto:{...destino,nombre:vvNombreProyectoWeb(destino)}})
- const sinWeb=guardada?.vista==='misproyectos'&&guardada.proyecto?vvProyectosEditablesTodos().find(p=>p.id===guardada.proyecto):null
- const d=document.createElement('dialog');d.className='vv-confirmar-pagina';d.setAttribute('aria-label','Editar mi página web')
- const h=document.createElement('h2');h.textContent='Editar mi página web'
- const t=document.createElement('p');t.textContent=(sinWeb?sinWeb.nombre+' no tiene página web. Estas son las que puedes editar.':'Elige la página que quieres editar.')+' Guardar conserva un borrador.'
- const lista=document.createElement('div');lista.style.cssText='display:grid;gap:8px;margin:14px 0'
- lista.className='vv-elegir-pagina'
- const grupo=(titulo,opciones)=>{
-  const g=document.createElement('section'),h3=document.createElement('h3');h3.textContent=titulo;g.append(h3)
-  g.setAttribute('aria-label',titulo)
-  for(const [texto,abrir] of opciones){
-   const b=document.createElement('button');b.type='button';b.textContent=texto
-   b.style.cssText='display:block;width:100%;margin-top:8px;text-align:left;border:1px solid #b7c8bd;border-radius:9px;padding:11px 14px;background:#fff;color:#214a3b;cursor:pointer;font:inherit'
-   b.onclick=()=>{d.close();d.remove();abrir()};g.append(b)
-  }
-  lista.append(g);return g
- }
- if(sitio){
-  // Solo las páginas del sitio que ya tienen borrador. Inicio siempre está: si falta, el editor lo crea.
-  let paginas=[]
-  try{const r=await vvAccesoCliente().from('vv_diseno_paginas').select('slug,titulo').eq('alcance','general').order('creado',{ascending:true});if(!r.error)paginas=r.data||[]}catch{}
-  const orden=['inicio','quienes-somos','proyectos','contacto']
-  const visibles=orden.filter(s=>s==='inicio'||paginas.some(p=>p.slug===s))
-  grupo('Sitio',visibles.map(s=>[s==='inicio'?'Inicio':paginas.find(p=>p.slug===s).titulo,()=>editorVisual({sitio:s})]))
- }
- if(proyectos.length)grupo('Proyectos con página web',proyectos.map(proyecto=>[vvNombreProyectoWeb(proyecto),()=>editorVisual({proyecto:{...proyecto,nombre:vvNombreProyectoWeb(proyecto)}})]))
- const cancelar=document.createElement('button');cancelar.type='button';cancelar.textContent='Cancelar'
- cancelar.style.cssText='border:1px solid #b7c8bd;border-radius:9px;padding:10px 16px;background:#fff;color:#214a3b;cursor:pointer;font:inherit'
- cancelar.onclick=()=>{d.close();d.remove()}
- d.append(h,t,lista,cancelar);document.body.append(d);d.showModal();lista.querySelector('button')?.focus()
 }
 const vvAccesoRolProyecto={coordinacion:'Coordinación',edicion:'Colaboración con edición',colaboracion:'Colaboración',voluntariado:'Voluntariado'}
 let vvAccesoPersona=null,vvAccesoProyectos=[],vvAccesoEquipos=[],vvAccesoEditablesWeb=[]
@@ -9028,6 +9129,7 @@ function vvAccesoInicio(){
   vvInicioSiguienteTarea017(t1,t2,ab).catch(()=>{t1.textContent='No se pudo cargar tu siguiente tarea.';t2.textContent='Ábrela desde Mis tareas.'})
  }
  if(vvAccesoPersona)vvInicioConteo017(opcion(grid,'mis-tareas','Mis tareas','Tus pendientes y avances.',()=>vvTablero('mio')),'mis')
+ if(vvProyectosEditablesWeb().length||vvPuedeEditarSitio())opcion(grid,'editar-pagina','Editar mi página web','Páginas del sitio y de proyecto que puedes editar.').onclick=()=>vvAbrirEditarPaginaWeb()
  if(vvAccesoPersona||['admin','general','proyecto'].includes(rol))opcion(grid,'tablero','Tablero del equipo','Calendario y reparto por proyecto.',()=>vvTablero('resumen'))
  if(rol==='admin'||vvAccesoProyectos.some(a=>a.rol!=='aliada'))vvInicioConteo017(opcion(grid,'porAsignar','Tareas por asignar','Tareas libres para tomar.',()=>vvTablero('porAsignar')),'libres')
  if(vvAccesoPersona?.es_coordinacion_general||rol==='general')opcion(grid,'colectivo','Co-coordinación','Convocatorias y tareas del colectivo.',()=>vvTablero('colectivo')).classList.add('cgInicio31')
@@ -9071,13 +9173,13 @@ async function vvAccesoProyecto(id,nombre,slug){
  // Atajos: solo lo que esta cuenta puede usar.
  const hacer=add(root,'section','','vv-pro-hacer');add(hacer,'h2','¿Qué quieres hacer?');
  const atajos=add(hacer,'div','','vv-pro-atajos');
- const atajo=(t,d,fn)=>{const b=add(atajos,'button','','vv-pro-atajo');b.type='button';vvRotularIcono(add(b,'strong',t),t);add(b,'span',d);b.onclick=()=>vvAccesoAbrir(t,fn)};
+ const atajo=(t,d,fn)=>{const b=add(atajos,'button','','vv-pro-atajo');b.type='button';vvRotularIcono(add(b,'strong',t),t);add(b,'span',d);b.onclick=()=>t==='Editar mi página'&&vvProyectosEditablesWeb().some(p=>p.id===id)?fn():vvAccesoAbrir(t,fn)};
  const rol=real.rol||'sin_acceso',coordina=(window.__vvEditorAuthorized?.coordina||[]).includes(id)||vvAccesoProyectos.some(a=>a.proyecto_id===id&&vvRolEquipo(a.rol)==='coordinacion');
  if(['admin','general','proyecto'].includes(rol)&&(coordina||rol==='admin'))atajo('Tablero de actividades y tareas del equipo','Planea actividades y reparte tareas.',()=>vvTablero('resumen'));
  if(vvAccesoPersona)atajo('Tareas asignadas a mí','Lo que tienes asignado y tus avances.',()=>vvTablero('mio'));
  const fichaWeb={id,nombre,slug};
  if(!vvTienePaginaWeb(fichaWeb)){}
- else if(rol==='admin'||coordina||vvAccesoEditablesWeb.some(p=>p.id===id))atajo('Editar mi página','Borrador, vista previa e historial de este proyecto.',()=>editorVisual({proyecto:fichaWeb}));
+ else if(rol==='admin'||coordina||vvAccesoEditablesWeb.some(p=>p.id===id))atajo('Editar mi página','Borrador, vista previa e historial de este proyecto.',()=>vvAbrirEditarPaginaWeb(id));
  else {
   const teaser=()=>vvTablero('misproyectos',{proyecto:id,pestana:'avance'});
   client.rpc('vv_web_proyecto',{p_proyecto:id,p_accion:'listar'}).then(({data,error})=>{if(!error&&atajos.isConnected&&Array.isArray(data)&&data.length)atajo('Editar mi página','Cambios de texto que te autorizó coordinación.',teaser)}).catch(()=>{});

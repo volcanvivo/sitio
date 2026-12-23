@@ -1001,7 +1001,24 @@ function editorVisual(contextoWeb=null){
       vvCloudPage=alta.data;vvCloudPages=[alta.data]
      }finally{vvRestoring=false}
     }
-   }else vvCloudPage=accesoWeb.rol==='proyecto'?(vvCloudPages[0]||null):vvCloudPages.find(page=>page.slug===(contextoWeb?.sitio||'inicio'))||vvCloudPages.find(page=>page.slug==='inicio');
+   }else{
+    // Una página del sitio que todavía no tiene borrador se crea al entrar, igual que Inicio y las de proyecto.
+    const pedida=contextoWeb?.sitio;
+    if(pedida&&pedida!=='inicio'&&accesoWeb.rol!=='proyecto'&&!vvCloudPages.some(page=>page.slug===pedida)){
+     const titulo={'quienes-somos':'Quiénes somos','proyectos':'Proyectos','contacto':'Contacto'}[pedida];
+     if(!titulo)throw Error('Esa página del sitio no está disponible.');
+     vvRestoring=true;
+     try{
+      const publica=vvPublicPages?.[pedida];
+      ed.setStyle(publica?vvPublicCss:'body{margin:0;background:#fcf6e7;color:#183f37;font-family:Inter,Arial,sans-serif}');
+      ed.setComponents(publica||'<main style="min-height:60vh;padding:5%"><h1>'+titulo+'</h1></main>');
+      const alta=await cloudClient.from('vv_diseno_paginas').insert({slug:pedida,titulo,datos:ed.getProjectData(),estado:'borrador',alcance:'general',proyecto_id:null}).select(vvPageColumns).single();
+      if(alta.error||!alta.data)throw Error('No se pudo crear el borrador de '+titulo+'. Revisa tu conexión y tus permisos.');
+      vvCloudPages.push(alta.data);
+     }finally{vvRestoring=false}
+    }
+    vvCloudPage=accesoWeb.rol==='proyecto'?(vvCloudPages[0]||null):vvCloudPages.find(page=>page.slug===(contextoWeb?.sitio||'inicio'))||vvCloudPages.find(page=>page.slug==='inicio');
+   }
    if(!vvCloudPage&&accesoWeb.rol==='proyecto'){
     vvRestoring=true;ed.setComponents('<main style="max-width:1000px;margin:0 auto;padding:56px 6%;color:#183f37"><h1>Comienza la página de tu proyecto</h1><p>Elige el proyecto en la barra superior y crea un borrador. Este espacio no modifica el sitio público.</p></main>');vvRestoring=false;
     renderPageSelect();subscribeCurrentPage();status.textContent='Todavía no hay una página de borrador para tus proyectos. Puedes crear una nueva página de proyecto.';

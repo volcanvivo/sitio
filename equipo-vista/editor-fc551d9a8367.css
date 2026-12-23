@@ -682,8 +682,6 @@ body.vv-visual-shell .vv-visual-app .vv-faq-ir{min-height:44px}
 }
 /* Publicar página: acción directa, distinta de Guardar */
 body.vv-visual-shell .vv-visual-app button.vv-publicar-pagina{background:#6A4C93!important;color:#fff!important;border-color:#6A4C93!important}
-.vv-elegir-pagina{max-height:55vh;overflow:auto}
-.vv-elegir-pagina h3{margin:10px 0 0;font-size:15px}
 
 /* Editor en oscuro: sigue el fondo elegido en Apariencia. La página dentro del lienzo conserva sus colores, así se ve como saldrá publicada. */
 body.vv-visual-shell[data-vv-ap-fondo=oscuro]{--ev-tinta:#F3EDFF;--ev-tinta-2:#D9CFF2;--ev-morado:#7A5BB0;--ev-morado-2:#E4DAF7;--ev-lavanda:#4A3F6E;--ev-lavanda-2:#6F60A0;--ev-azul:#33446B;--ev-borde:#5A4D86;--ev-fondo:#2E2747;--ev-papel:#3C3360;--ev-campo:#332B55;color-scheme:dark}

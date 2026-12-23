@@ -2820,9 +2820,9 @@ async function vvEnergiaCall(client,op,m={}){
  let r
  try{r=await client.functions.invoke('vv-energia-google',{body:{op,...m}})}catch(e){r={error:e}}
  if(r.error){
-  let msg='',estado=Number(r.error.context?.status)||0
-  try{msg=(await r.error.context?.json())?.error||''}catch{}
-  const e=Error(msg||'No pudimos hablar con Google Calendar en este momento.')
+  let msg='',causa='',estado=Number(r.error.context?.status)||0
+  try{const x=await r.error.context?.json();msg=x?.error||'';causa=/^[a-z_]{3,30}$/.test(x?.causa||'')?x.causa:''}catch{}
+  const e=Error(msg||'No pudimos hablar con Google Calendar en este momento.');e.causa=causa
   e.sinActivar=estado===404||estado===503&&/no está configurado/i.test(msg)||!estado
   throw e
  }
@@ -3002,17 +3002,23 @@ function vvEnergiaSemana(root,{client,user,tareas,hoy,lunes,domingo,proyectos,no
   finally{estadoOp=false;pintar()}
  }
  async function inicio(){
+  // El tablero se vuelve a dibujar mientras se confirma: todas las tarjetas esperan la misma confirmación.
   const r=vvEnergiaRetorno
   if(r&&!r.usado){
-   r.usado=true
-   if(r.previo?.usuario!==user||r.previo.estado!==r.estado||r.rechazado||!r.codigo){
-    info={conectado:false};pintar();status('No se completó la autorización. Puedes conectar cuando quieras.');return
-   }
+   r.usado=true;vvEnergiaUltima=null
+   const valido=r.previo?.usuario===user&&r.previo.estado===r.estado&&!r.rechazado&&r.codigo
+   const fallo=aviso=>{vvEnergiaUltima={user,lunes,info:{conectado:false},hora:'',aviso,cuando:Date.now()}}
+   r.promesa=(async()=>{
+    if(!valido){fallo('No se completó la autorización. Puedes conectar cuando quieras.');return}
+    try{await vvEnergiaCall(client,'confirmar',{estado:r.estado,codigo:r.codigo})}
+    // La función ya registró el motivo. Aquí se dice qué hacer, con una referencia para Administración.
+    catch(e){fallo(e.causa?'No se pudo confirmar la conexión. '+e.message+' Referencia: '+e.causa+'.':'No se pudo confirmar la conexión. Puedes intentar de nuevo.')}
+   })().finally(()=>{r.codigo=null;r.promesa=null})
+  }
+  if(r?.promesa){
    estadoOp=true;status('Confirmando la conexión…');pintar(true)
-   vvEnergiaUltima=null
-   try{await vvEnergiaCall(client,'confirmar',{estado:r.estado,codigo:r.codigo})}
-   catch(e){info={conectado:false};status('No se pudo confirmar la conexión. Puedes intentar de nuevo.');return}
-   finally{r.codigo=null;estadoOp=false;pintar()}
+   await r.promesa
+   estadoOp=false;status('')
   }
   await actualizar()
   // Con el panel abierto y la conexión activa, se sincroniza cada 30 minutos.

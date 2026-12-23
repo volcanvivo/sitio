@@ -696,8 +696,8 @@ body.vv-visual-shell[data-vv-ap-fondo=oscuro]{--ev-tinta:#F3EDFF;--ev-tinta-2:#D
  body.vv-visual-shell #screen.vv-visual-app .vv-visual-toolbar>.vv-toolbar-edit{grid-area:3/1/4/3!important;min-width:0!important;width:100%;box-sizing:border-box;overflow-x:auto!important;border-left:0!important;padding-left:0!important}
  body.vv-visual-shell #screen.vv-visual-app .vv-visual-toolbar :is(.vv-text-tools,.vv-toolbar-edit) button{flex:0 0 auto!important}
  body.vv-visual-shell #screen.vv-visual-app .vv-toolbar-file button{flex:0 0 auto!important}
- body.vv-visual-shell #screen.vv-visual-app .vv-toolbar-file button:not(.vv-guardar){width:44px;min-width:44px!important;padding:5px!important;overflow:hidden;font-size:0!important}
- body.vv-visual-shell #screen.vv-visual-app .vv-toolbar-file button:not(.vv-guardar) svg{margin:0!important}
+ body.vv-visual-shell #screen.vv-visual-app :is(.vv-toolbar-file,.vv-toolbar-publish) button{flex:0 0 auto!important;min-height:44px!important;padding:5px 11px!important;font-size:14px!important}
+ body.vv-visual-shell #screen.vv-visual-app :is(.vv-toolbar-file button,.vv-toolbar-publish button[aria-label^="Publicar"],button.vv-publicar-pagina) svg{display:none!important}
 }
 /* El menú Más se abre debajo de las barras y no tapa Guardar ni Publicar. */
 body.vv-visual-shell #screen.vv-visual-app .vv-mas-caja{top:var(--mas-y,15vh)!important;left:var(--mas-x,auto)!important;right:auto!important;max-height:calc(100dvh - var(--mas-y,15vh) - 34px)!important}

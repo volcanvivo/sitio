@@ -1939,7 +1939,7 @@ async function vvMiEspacio(){
 // En la versión de un solo archivo las direcciones quedan vacías y el editor
 // ya viene incluido más adelante en el mismo script.
 const vvNetworkHint=error=>/failed to fetch|networkerror|load failed/i.test(String(error?.message||''))?'No se pudo conectar con el servidor de acceso. Abre el archivo descargado directamente en Chrome, Edge o Firefox (no en una vista previa) y revisa tu conexión a internet.':(error?.message||'');
-const vvEditorArchivos={js:'editor-f4eed09a6ebd.js',css:'editor-f2bc60cff48e.css',datos:'editor-datos-b43802f7a3e9.json',plantilla:'editor-plantilla-dca5003ecc6d.json'};
+const vvEditorArchivos={js:'editor-e001eeb02753.js',css:'editor-487f1a4a123f.css',datos:'editor-datos-b43802f7a3e9.json',plantilla:'editor-plantilla-dca5003ecc6d.json'};
 let vvEditorCargado=false;
 let vvEditorPromesa=null;
 let vvDatosSitioPromesa=null;
@@ -8669,7 +8669,7 @@ async function vvAbrirEditarPaginaWeb(){
   const visibles=orden.filter(s=>s==='inicio'||paginas.some(p=>p.slug===s))
   grupo('Sitio',visibles.map(s=>[s==='inicio'?'Inicio':paginas.find(p=>p.slug===s).titulo,()=>editorVisual({sitio:s})]))
  }
- if(proyectos.length)grupo('Proyectos',proyectos.map(proyecto=>[vvNombreProyectoWeb(proyecto),()=>editorVisual({proyecto:{...proyecto,nombre:vvNombreProyectoWeb(proyecto)}})]))
+ if(proyectos.length)grupo('Proyectos con página web',proyectos.map(proyecto=>[vvNombreProyectoWeb(proyecto),()=>editorVisual({proyecto:{...proyecto,nombre:vvNombreProyectoWeb(proyecto)}})]))
  const cancelar=document.createElement('button');cancelar.type='button';cancelar.textContent='Cancelar'
  cancelar.style.cssText='border:1px solid #b7c8bd;border-radius:9px;padding:10px 16px;background:#fff;color:#214a3b;cursor:pointer;font:inherit'
  cancelar.onclick=()=>{d.close();d.remove()}

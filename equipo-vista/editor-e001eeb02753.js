@@ -1643,12 +1643,13 @@ function editorVisual(contextoWeb=null){
   publishButton.title='Cualquier persona que abra el sitio verá este diseño';
   retireButton.title='El sitio vuelve a mostrar su versión original';
   pagebar.append(publishState);right.prepend(formaTools);right.prepend(units)
+  const sinCambiosPublicar=()=>{const pub=vvPublicadas[vvRutaDe(vvCloudPage)+'|'+vvVersionDe(vvCloudPage)];return !!(pub&&pub.pagina_id===vvCloudPage?.id&&!vvCloudDirty&&!hasRealChanges()&&vvCloudPage.actualizado&&new Date(vvCloudPage.actualizado)<=new Date(pub.publicado))};
   const pintarEstadoPublicacion=()=>{
    const ruta=vvRutaDe(vvCloudPage),pub=ruta&&vvPublicadas[ruta+'|'+vvVersionDe(vvCloudPage)];
    publishButton.hidden=!vvPuedePublicar;retireButton.hidden=!vvPuedePublicar||!pub;
-   publishButton.disabled=!ruta||publishing29||!!vvConflict||!!(pub&&pub.pagina_id===vvCloudPage?.id&&!vvCloudDirty&&vvCloudPage.actualizado&&new Date(vvCloudPage.actualizado)<=new Date(pub.publicado));retireButton.disabled=!pub;
+   publishButton.disabled=!ruta||publishing29;retireButton.disabled=!pub;
    publishState.className='vv-publish-state';
-   publishButton.title=publishButton.disabled?'No hay cambios pendientes o esta página no está disponible para publicación.':'Revisar cambios y confirmar publicación';publishState.title='💾 Guardar: guarda tu avance en el panel; solo el equipo lo ve. 🌐 Publicar: lo muestra en el sitio público para todo el mundo.';
+   publishButton.title=publishButton.disabled?'Esta página no es parte del sitio público.':'Revisar cambios y confirmar publicación';publishState.title='💾 Guardar: guarda tu avance en el panel; solo el equipo lo ve. 🌐 Publicar: lo muestra en el sitio público para todo el mundo.';
    if(alcanceWeb){
     publishState.title='Guardar conserva el borrador. Publicar página lo pone en la web pública.';
     const f=estadoWeb?.publicada&&new Date(estadoWeb.publicada);
@@ -1669,20 +1670,23 @@ function editorVisual(contextoWeb=null){
    if(!error)vvPublicadas=Object.fromEntries((data||[]).map(x=>[x.ruta+'|'+(x.version||'general'),x]));
    pintarEstadoPublicacion();
   };
+  // Un clic en Publicar siempre responde con una ventana dentro del panel. La del navegador puede no mostrarse.
+  const avisoPublicar=(texto,titulo)=>vvPreguntarEnPagina(texto,'Entendido',titulo);
   const publicar=async()=>{
-   ed.Canvas.getDocument()?.activeElement?.blur();const ruta=vvRutaDe(vvCloudPage);if(!ruta||!vvPuedePublicar||changing29||publishing29||vvConflict)return;
+   ed.Canvas.getDocument()?.activeElement?.blur();const ruta=vvRutaDe(vvCloudPage);if(!ruta||!vvPuedePublicar||changing29||publishing29)return;
+   if(vvConflict){await avisoPublicar('Otra persona guardó cambios en esta página. Resuelve ese aviso antes de publicar.','Todavía no se puede publicar');return}
+   if(sinCambiosPublicar()){await avisoPublicar('«'+vvCloudPage.titulo+'» ya está publicada y tu borrador no tiene cambios nuevos.','No hay cambios por publicar');return}
    // Aviso de piezas de plantilla sin completar, para que nada se publique a medias.
    const borrador=ed.getHtml(),pendientes=[];
    if(borrador.includes("NDIwIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iNDAiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMyYjI1NTIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlR1IGZvdG8gYXF1w608L3RleHQ+PC9zdmc+")||vvBloquesProyecto.some(b=>{const m=b[3].match(/src="(data:image\/svg\+xml;base64,[^"]{40})/);return m&&borrador.includes(m[1])}))pendientes.push('fotos de ejemplo («Foto del taller»)');
    if(/vv-logo-placeholder/.test(borrador))pendientes.push('recuadros de «Logotipo» vacíos');
    if(/Nombre de la actividad|En una o dos frases, qué hacemos|escribe aquí otro resultado|Primer paso, en una frase|Escribe aquí la respuesta|Escribe aquí la pregunta|Nombre del taller/.test(borrador))pendientes.push('textos de ejemplo');
-   if(pendientes.length&&!confirm('Esta página todavía tiene '+pendientes.join(', ')+'. Lo mejor es completarlos o borrarlos antes de publicar. ¿Publicar de todos modos?'))return;
-   publishing29=true;lock29(true)
+      publishing29=true;lock29(true)
    publishButton.disabled=true;status.textContent='Publicando…';
    try{
     clearTimeout(vvVisualAutosaveTimer);
     if(saving29&&await saving29===false)return
-    if((vvCloudDirty||hasRealChanges())&&await saveCloudPage(false)===false){status.textContent='Antes de publicar, resuelve el aviso de edición simultánea.';return}
+    if((vvCloudDirty||hasRealChanges())&&await saveCloudPage(false)===false){status.textContent='Antes de publicar, resuelve el aviso de edición simultánea.';await avisoPublicar('El borrador no se pudo guardar. Revisa el aviso del editor y vuelve a intentarlo. No se publicó nada.','Todavía no se puede publicar');return}
     vvArreglarStickers();
     let {html,css}=await vvParaPublicar(ed.getHtml(),ed.getCss());
     const usadas=vvFuentesPropias.filter(f=>(html+css).includes(f.familia));
@@ -1692,17 +1696,17 @@ function editorVisual(contextoWeb=null){
     const {data:pub,error:errPub}=await cloudClient.from('vv_sitio_publicado').select('html,css,publicado').eq('ruta',ruta).eq('version',vvVersionDe(pagina)).maybeSingle()
     if(errPub)throw errPub
     const {data:actual,error:errActual}=await cloudClient.from('vv_diseno_paginas').select('actualizado').eq('id',pagina.id).single()
-    if(errActual||!actual||actual.actualizado!==pagina.actualizado||vvCloudPage!==pagina||vvConflict){status.textContent='El borrador cambió. Revisa la última versión antes de publicar.';return}
-    if(pub&&pub.html===html&&pub.css===css){status.textContent='El borrador coincide con la página publicada. No hay nada nuevo que publicar.';return}
+    if(errActual||!actual||actual.actualizado!==pagina.actualizado||vvCloudPage!==pagina||vvConflict){status.textContent='El borrador cambió. Revisa la última versión antes de publicar.';await avisoPublicar('El borrador cambió mientras se preparaba. Revisa la última versión y vuelve a intentarlo. No se publicó nada.','Todavía no se puede publicar');return}
+    if(pub&&pub.html===html&&pub.css===css){status.textContent='El borrador coincide con la página publicada. No hay nada nuevo que publicar.';await avisoPublicar('«'+pagina.titulo+'» ya está publicada y tu borrador no tiene cambios nuevos.','No hay cambios por publicar');return}
     const aviso=giro29()+resumen29(pub,html,css)
-    if(!confirm('¿Publicar «'+pagina.titulo+'» para '+vvVersiones[vvVersionDe(pagina)].toLowerCase()+'?\n\n'+aviso+'\n\nCualquier persona podrá ver esta versión del sitio.')){status.textContent='Publicación cancelada. El borrador sigue en el panel.';return}
+    if(!await vvPreguntarEnPagina('Página: '+pagina.titulo+'\nSitio Volcán Vivo, versión para '+vvVersiones[vvVersionDe(pagina)].toLowerCase()+(pendientes.length?'\n\nTodavía tiene '+pendientes.join(', ')+'.':'')+'\n\n'+aviso+'\n\nSaldrá en la web pública y cualquier persona podrá verla. Lo que guardes después seguirá siendo borrador hasta que vuelvas a publicar.','Sí, publicar página','¿Publicar esta página en la web pública?')){status.textContent='Publicación cancelada. El borrador sigue en el panel.';return}
 
     const {error}=await cloudClient.rpc('vv_publicar_pagina',{p_pagina:vvCloudPage.id,p_ruta:ruta,p_version:vvVersionDe(vvCloudPage),p_html:html,p_css:css});
     if(error)throw error;
     await cargarPublicadas();
     if(['encabezado','pie'].includes(ruta))window.vvMarcoPublicado[ruta]={html,css};
     status.textContent='Listo: «'+vvCloudPage.titulo+'» ya se ve en el sitio'+(['encabezado','pie'].includes(ruta)?', en todas las páginas':'')+'. Quien lo tenga abierto lo verá al recargar.';
-   }catch(error){status.textContent='No se pudo publicar: '+(vvNetworkHint(error)||'intenta de nuevo')}
+   }catch(error){status.textContent='No se pudo publicar: '+(vvNetworkHint(error)||'intenta de nuevo');await avisoPublicar('No se pudo publicar «'+(vvCloudPage?.titulo||'la página')+'». Revisa tu conexión e intenta de nuevo.','No se publicó')}
    finally{publishing29=false;lock29(false);pintarEstadoPublicacion()}
   };
   const retirar=async()=>{
@@ -1933,7 +1937,7 @@ function editorVisual(contextoWeb=null){
    '＋ Traer al editor':['＋ Traer al editor','Traer al editor la página del sitio elegida'],'Ver sitio completo ↗':['🌎 Ver sitio completo','Abrir el sitio entero con tu borrador, sin publicarlo'],
    'Mover libremente':['✥ Mover','Mover libremente el elemento seleccionado'],'Eliminar elemento':['🗑 Borrar','Borrar el elemento seleccionado'],
    'Vista previa ↗':['👁 Vista previa','Ver este borrador en otra pestaña'],'Guardar borrador':['💾 Guardar','Guardar ahora y crear una copia de respaldo'],
-   'Publicar en el sitio':['🌐 Publicar','Publicar esta página en el sitio de Volcán Vivo'],'Retirar del sitio':['🚫 Quitar esta página del sitio público','Dejar de mostrarla en el sitio (no deshace cambios del borrador)']
+   'Publicar en el sitio':['🌐 Publicar página','Publicar esta página en el sitio de Volcán Vivo'],'Retirar del sitio':['🚫 Quitar esta página del sitio público','Dejar de mostrarla en el sitio (no deshace cambios del borrador)']
   };
   for(const b of root.querySelectorAll('button')){const m=vvIconos[b.textContent.trim()];if(m&&!(alcanceWeb&&['Vista previa ↗','Guardar borrador'].includes(b.textContent.trim()))){rotular(b,m[0]);b.title=b.title||m[1];b.setAttribute('aria-label',m[1])}}
   const mas=document.createElement('details');mas.className='vv-mas';

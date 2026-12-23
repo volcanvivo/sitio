@@ -1228,7 +1228,7 @@ async function publishLibrary(){
  const base=JSON.parse(JSON.stringify(datos?.catalogo||{"council":[{"kind":"Sesión","name":"Primera sesión ordinaria","date":"2026-12-11","hour":"10:30","end":"12:00","status":"Realizada","place":"La Campana · Villa de Álvarez","note":"Se presentaron las leyes estatales de cambio climático y transición energética justa. Se habló del impuesto al carbono, del destino de los recursos y del ordenamiento de la laguna de Cuyutlán.","next":"Buscar la convocatoria del ordenamiento y confirmar el cierre antes de difundir una fecha.","agenda":"Instalación y quórum · Presentación de las dos leyes · Instrumentos económicos y sello estatal · Asuntos generales","decision":"IMADES y POLEA firmaron un memorando para trabajar en el reglamento de transición energética. Queda por documentar el destino de los recursos del impuesto al carbono.","id":"c0"},{"kind":"Sesión","name":"Sesión extraordinaria","date":"2026-12-11","hour":"12:00","end":"16:00","status":"Realizada","place":"La Campana · Villa de Álvarez","note":"Se presentó la estrategia Colima Azul y se aprobó crear una mesa técnica permanente de energía. Hubo un taller para el reglamento de transición energética justa.","next":"Confirmar cómo participará la sociedad civil en la mesa técnica y dónde se publicarán la estrategia y el borrador del reglamento.","agenda":"Estrategia Colima Azul · Mesa técnica de energía · Taller sobre el reglamento","decision":"Se aprobó por unanimidad crear la mesa técnica permanente de energía. El taller reunió aportaciones en cinco temas. Falta conocer el texto final del reglamento.","id":"c1"},{"kind":"Pregunta","name":"Laguna de Cuyutlán","note":"¿Dónde están la convocatoria, los mapas y la fecha exacta para opinar sobre el ordenamiento de la laguna?","next":"Se mencionó enero de 2027 como posible cierre. Falta el aviso oficial. No confundir con los foros sobre el área natural protegida.","status":"Para proponer","date":"","hour":"","end":"","place":"","id":"c2"},{"kind":"Pregunta","name":"Mesa técnica de energía","note":"¿La sociedad civil puede integrarse a la mesa técnica o asistir como invitada?","next":"Confirmar cupos, procedimiento y plazos aplicables antes de convocar a una selección.","status":"Para proponer","date":"","hour":"","end":"","place":"","id":"c3"},{"kind":"Pregunta","name":"Colima Azul","note":"¿Cuándo se publicará la estrategia completa y cómo podrán participar las comunidades de los humedales?","next":"Localizar el documento público y las vías para integrarse al grupo de trabajo.","status":"Para proponer","date":"","hour":"","end":"","place":"","id":"c4"},{"kind":"Pregunta","name":"Impuesto al carbono","note":"¿Qué proyectos recibieron recursos y cómo se comprobarán los beneficios ambientales?","next":"Pedir una relación de proyectos, montos ejercidos y resultados públicos.","status":"Para proponer","date":"","hour":"","end":"","place":"","id":"c5"}],"projects":[{"id":"p0","nombre":"Parques Vivos","objetivo":"Conocer y cuidar los parques de Colima."},{"id":"p1","nombre":"Residuos","objetivo":"Reducir residuos y aprovechar recursos."},{"id":"p2","nombre":"ecoUrbanidad","objetivo":"Explorar la ciudad desde la comunidad."},{"id":"p3","nombre":"Agua","objetivo":"Cuidar el agua y sus recorridos."},{"id":"p4","nombre":"Transición energética justa","objetivo":"Explorar alternativas energéticas justas."},{"id":"p5","nombre":"Volcanikas","objetivo":"Ecofeminismo, cuidados y cambio climático."}],"resources":[{"title":"El mapa de los sonidos","project":"p2","lesson":0,"kind":"Actividad educativa","description":"Dibuja lo que escuchas en tu entorno.","audience":"En familia o en grupo","credit":"Dillo"},{"title":"El viaje de la lluvia","project":"p3","lesson":1,"kind":"Actividad educativa","description":"Compara lo que pasa con el agua en dos superficies.","audience":"En familia o en grupo","credit":"Ola"},{"title":"Un árbol, muchas vidas","project":"p0","lesson":2,"kind":"Actividad educativa","description":"Descubre quién visita un árbol.","audience":"En familia o en grupo","credit":"Manchas"},{"title":"Una pausa a la sombra","project":"p5","lesson":3,"kind":"Actividad educativa","description":"Piensa cómo cuidar a tu grupo en días de calor.","audience":"En familia o en grupo","credit":"Lila"},{"title":"Una idea para el barrio","project":"general","lesson":4,"kind":"Actividad educativa","description":"Decidan qué mejorar en su comunidad.","audience":"En familia o en grupo","credit":"Chispa"}]}))
  const items=resources.filter(x=>x.approved).map(({title,description,credit,audience,kind,href,data,ext,project})=>({title,description,credit,audience,kind,href,data,ext,project}))
  base.council=civicRows.filter(x=>x.approved).map(({approved,...item})=>item);base.resources.push(...items)
- const tpl=datos?new TextDecoder().decode(Uint8Array.from(atob(datos.plantilla),x=>x.charCodeAt(0))):new TextDecoder().decode(Uint8Array.from(atob(''),x=>x.charCodeAt(0)))
+ const tpl=datos?await window.vvPlantillaSitio():new TextDecoder().decode(Uint8Array.from(atob(''),x=>x.charCodeAt(0)))
  const html=tpl.replace('PUBLIC_DATA',()=>JSON.stringify(base).replaceAll('<','\\u003c'))
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));a.download='Volcan-Vivo-Plataforma.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),15000)
 }
@@ -1939,22 +1939,54 @@ async function vvMiEspacio(){
 // En la versión de un solo archivo las direcciones quedan vacías y el editor
 // ya viene incluido más adelante en el mismo script.
 const vvNetworkHint=error=>/failed to fetch|networkerror|load failed/i.test(String(error?.message||''))?'No se pudo conectar con el servidor de acceso. Abre el archivo descargado directamente en Chrome, Edge o Firefox (no en una vista previa) y revisa tu conexión a internet.':(error?.message||'');
-const vvEditorArchivos={js:'editor-ba5525c4f682.js',css:'editor-7ff47a0d3e77.css',datos:'editor-datos-048223624125.json'};
+const vvEditorArchivos={js:'editor-f4eed09a6ebd.js',css:'editor-f2bc60cff48e.css',datos:'editor-datos-b43802f7a3e9.json',plantilla:'editor-plantilla-dca5003ecc6d.json'};
 let vvEditorCargado=false;
 let vvEditorPromesa=null;
 let vvDatosSitioPromesa=null;
+let vvPlantillaPromesa=null;
 function destroyVisualEditor(){}
+// Descarga con tres intentos. Un corte de red no debe impedir abrir el editor.
+const vvEsperas=[0,900,2500];
+const vvErrorDescarga=(que,estado)=>Error(estado===404?'Hay una versión nueva del panel. Recarga la página para abrir '+que+'.':'No se pudo descargar '+que+'. Revisa tu conexión e intenta de nuevo.');
+async function vvBajarJson(ruta,que){
+ let fallo=null;
+ for(const [i,espera] of vvEsperas.entries()){
+  if(espera)await new Promise(r=>setTimeout(r,espera));
+  const corte=new AbortController(),reloj=setTimeout(()=>corte.abort(),60000);
+  try{
+   const r=await fetch(ruta,{signal:corte.signal,cache:i?'reload':'default'});
+   if(!r.ok){fallo=vvErrorDescarga(que,r.status);if(r.status===404)break;continue}
+   return await r.json();
+  }catch{fallo=vvErrorDescarga(que)}
+  finally{clearTimeout(reloj)}
+ }
+ throw fallo;
+}
 async function vvDatosSitio(){
  if(!vvEditorArchivos.datos)return null;
  if(window.__vvDatosSitio)return window.__vvDatosSitio;
- if(!vvDatosSitioPromesa){
-  vvDatosSitioPromesa=fetch(vvEditorArchivos.datos).then(async r=>{
-   if(!r.ok)throw Error('No se pudo descargar la plantilla de la web ('+r.status+'). Revisa tu conexión e inténtalo de nuevo.');
-   window.__vvDatosSitio=await r.json();
-   return window.__vvDatosSitio;
-  }).catch(error=>{vvDatosSitioPromesa=null;throw error});
- }
+ if(!vvDatosSitioPromesa)vvDatosSitioPromesa=vvBajarJson(vvEditorArchivos.datos,'el editor visual').then(d=>window.__vvDatosSitio=d).catch(error=>{vvDatosSitioPromesa=null;throw error});
  return vvDatosSitioPromesa;
+}
+// La web pública completa se descarga solo al verla entera o al exportarla.
+window.vvPlantillaSitio=async()=>{
+ if(!vvEditorArchivos.plantilla)return null;
+ if(!vvPlantillaPromesa)vvPlantillaPromesa=vvBajarJson(vvEditorArchivos.plantilla,'la vista del sitio completo').then(d=>d.plantilla).catch(error=>{vvPlantillaPromesa=null;throw error});
+ return vvPlantillaPromesa;
+};
+async function vvBajarCodigo(){
+ let fallo=null;
+ for(const espera of vvEsperas){
+  if(espera)await new Promise(r=>setTimeout(r,espera));
+  try{return await new Promise((resolve,reject)=>{
+   const script=document.createElement('script');
+   script.src=vvEditorArchivos.js;script.async=true;
+   script.onload=()=>resolve();
+   script.onerror=()=>{script.remove();reject(vvErrorDescarga('el editor visual'))};
+   document.head.append(script);
+  })}catch(error){fallo=error}
+ }
+ throw fallo;
 }
 function vvCargarEditor(){
  if(vvEditorCargado||!vvEditorArchivos.js)return Promise.resolve();
@@ -1964,37 +1996,46 @@ function vvCargarEditor(){
   if(vvEditorArchivos.css&&!document.querySelector('link[data-vv-editor-css]')){
    const link=document.createElement('link');
    link.rel='stylesheet';link.href=vvEditorArchivos.css;link.dataset.vvEditorCss='1';
+   link.onerror=()=>link.remove();
    document.head.append(link);
   }
-  await new Promise((resolve,reject)=>{
-   const script=document.createElement('script');
-   script.src=vvEditorArchivos.js;script.async=true;
-   script.onload=()=>resolve();
-   script.onerror=()=>{script.remove();reject(Error('No se pudo descargar el editor visual. Revisa tu conexión e inténtalo de nuevo.'))};
-   document.head.append(script);
-  });
+  await vvBajarCodigo();
   vvEditorCargado=true;
  })().catch(error=>{vvEditorPromesa=null;throw error});
  return vvEditorPromesa;
 }
+// Aviso de carga por encima de todo el panel. El tablero es una capa fija y tapaba el error y su botón.
+function vvAvisoEditor(){
+ document.getElementById('vv-editor-carga')?.remove();
+ const capa=document.createElement('div');capa.id='vv-editor-carga';
+ const caja=document.createElement('div');caja.className='vv-editor-carga-caja';
+ const texto=document.createElement('p');texto.setAttribute('role','status');texto.textContent='Cargando el editor visual…';
+ const acciones=document.createElement('div');acciones.className='vv-editor-carga-acciones';
+ caja.append(texto,acciones);capa.append(caja);document.body.append(capa);
+ const boton=(t,fn,clase)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.className=clase;b.onclick=fn;acciones.append(b);return b};
+ const volver=()=>boton('Volver al panel',()=>{vvAperturaEditor++;capa.remove();vvNav30.casa()},'');
+ // Si tarda, siempre hay salida.
+ setTimeout(()=>{if(capa.isConnected&&!capa.dataset.fallo){texto.textContent='Cargando el editor visual… Tu conexión va lenta, seguimos intentando.';volver()}},6000);
+ return {quitar:()=>capa.remove(),fallo:(mensaje,otra)=>{
+  capa.dataset.fallo='1';texto.setAttribute('role','alert');texto.textContent=mensaje;acciones.replaceChildren();
+  boton('Intentar de nuevo',()=>{capa.remove();otra()},'vv-editor-carga-si').focus();
+  volver();
+ }};
+}
+let vvAperturaEditor=0;
 async function editorVisual(contextoWeb=null){
  const abrir=window.__vvEditorVisualReal;
  if(abrir)return abrir(contextoWeb);
- const pantalla=document.getElementById('screen');
- const aviso=document.createElement('p');
- aviso.setAttribute('role','status');
- aviso.textContent='Cargando el editor visual…';
- pantalla?.replaceChildren(aviso);
+ const turno=++vvAperturaEditor,aviso=vvAvisoEditor();
  try{
   await vvCargarEditor();
-  if(!window.__vvEditorVisualReal)throw Error('El editor visual no terminó de cargar. Recarga el panel e inténtalo de nuevo.');
-  return window.__vvEditorVisualReal(contextoWeb);
+  if(turno!==vvAperturaEditor)return;
+  if(!window.__vvEditorVisualReal)throw Error('El editor visual no terminó de cargar. Recarga el panel e intenta de nuevo.');
+  const listo=window.__vvEditorVisualReal(contextoWeb);aviso.quitar();
+  return listo;
  }catch(error){
-  aviso.textContent=error?.message||'No se pudo cargar el editor visual.';
-  const boton=document.createElement('button');
-  boton.type='button';boton.textContent='Intentar de nuevo';
-  boton.onclick=()=>editorVisual(contextoWeb);
-  pantalla?.append(boton);
+  if(turno!==vvAperturaEditor)return;
+  aviso.fallo(error?.message||'No se pudo cargar el editor visual.',()=>editorVisual(contextoWeb));
  }
 }
 // Cartografía en el panel: captura de aportes de talleres y capas propias del colectivo.
@@ -2460,6 +2501,19 @@ function vvSemillasSemana(host,datos,semana,hoy){
   const t=document.createElement('span');t.className='vv-solo-lector';t.textContent=vvDiasSemana[i]+(si?', con semillita':', sin semillita');li.title=t.textContent;li.append(v,t);ul.append(li)})
  host.append(ul);return ul
 }
+// Cómo se suma, a la vista antes de empezar. Los números salen de vvSemillasTarea y vvSemillasCuenta.
+function vvSemillasExplica(host){
+ const n=(tag,s,p,cls='')=>{const x=document.createElement(tag);x.textContent=s;if(cls)x.className=cls;p.append(x);return x}
+ const sec=n('section','',host,'vv-enfoque-explica');sec.setAttribute('aria-label','Ecosistema, semillitas y especies')
+ n('h3','Ecosistema, semillitas y especies',sec)
+ const ul=n('ul','',sec),punto=(fuerte,resto)=>{const li=n('li','',ul);n('strong',fuerte,li);li.append(resto)}
+ punto('10 minutos de enfoque',' dan 1 semillita.')
+ punto('Una tarea completada',' da 1, 2 o 3 semillitas según su esfuerzo. Si dura una hora o más, suma otra. El tope es 4.')
+ punto('Cada tarea completada',' también suma una especie a tu ecosistema.')
+ punto('Tu primer avance del día',' prende 1 semillita.')
+ n('p','Todo lo que sumas se conserva. Descansar también cuida tu ecosistema.',sec)
+ return sec
+}
 function vvEspecieDibujo(e){
  const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 64 64');s.setAttribute('aria-hidden','true');s.setAttribute('class','vv-especie-dibujo');s.innerHTML=e.dibujo;return s
 }
@@ -2505,6 +2559,8 @@ function vvEspeciesTarjetas(host,datos,{nueva='',tareaDe,porDescubrir=false}={})
 }
 // Lo que has logrado: resumen de concentración. Informa lo hecho; no compara, no pone metas ni marca días vacíos.
 const vvEnfoqueDuracion=s=>{const m=Math.floor((Number(s)||0)/60),h=Math.floor(m/60);return h?h+' h'+(m%60?' '+m%60+' min':''):m+' min'}
+// La semana se lee en horas. Solo usa minutos mientras no completa la primera hora.
+const vvEnfoqueSemana=s=>{const m=Math.floor((Number(s)||0)/60);return !m?'0 h':m<60?m+' min':new Intl.NumberFormat('es-MX',{maximumFractionDigits:1}).format(m/60)+' h'}
 function vvLogrosEnfoque(host,datos,{hoy,semana,completadas,estaSemana,esteMes,tareaDe}){
  const n=(tag,s,p,cls='')=>{const x=document.createElement(tag);x.textContent=s;if(cls)x.className=cls;p.append(x);return x}
  const caja=n('div','',host,'vv-logros-cuerpo'),izq=n('div','',caja),der=n('div','',caja)
@@ -2512,7 +2568,7 @@ function vvLogrosEnfoque(host,datos,{hoy,semana,completadas,estaSemana,esteMes,t
  const cifras=n('div','',izq,'vv-logros-cifras')
  const cifra=(v,t,nota='')=>{const c=n('div','',cifras);n('strong',v,c);n('span',t,c);if(nota)n('small',nota,c);return c}
  cifra(String(Math.floor(seg(hoy)/60)),'minutos de enfoque hoy')
- cifra(vvEnfoqueDuracion(semana.reduce((a,d)=>a+seg(d),0)),'de enfoque esta semana')
+ cifra(vvEnfoqueSemana(semana.reduce((a,d)=>a+seg(d),0)),'de enfoque esta semana')
  cifra(String(completadas),completadas===1?'tarea completada':'tareas completadas',[estaSemana?estaSemana+' esta semana':'',esteMes?esteMes+' este mes':''].filter(Boolean).join(' · '))
  const sm=vvSemillasCuenta(datos),semillas=sm.total,cs=cifra(String(semillas),semillas===1?'semillita de parota':'semillitas de parota',[sm.tiempo?sm.tiempo+' por tiempo':'',sm.tareas?sm.tareas+' por tareas':'',sm.dias?sm.dias+(sm.dias===1?' por día con avance':' por días con avance'):''].filter(Boolean).join(' · '))
  const sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('viewBox','0 0 24 24');sv.setAttribute('aria-hidden','true');sv.setAttribute('class','vv-semilla');sv.innerHTML='<ellipse cx="12" cy="12" rx="7" ry="10" transform="rotate(28 12 12)" fill="#7A4A2E"/><ellipse cx="12" cy="12" rx="3.8" ry="6.4" transform="rotate(28 12 12)" fill="none" stroke="#E0B27A" stroke-width="1.6"/>';cs.prepend(sv)
@@ -2644,6 +2700,7 @@ function vvEnfoqueMontar(d,{tareas,usuario,hoy,inicial,nombre,titulo=t=>t.titulo
    if(personal||hay)b(panel,'Iniciar enfoque',()=>{const e=elegida();if(!e||!vvEnfoqueDuraciones.includes(minutos))return
     const ms=minutos*60000;cache.datos.sesion={clave:crypto.randomUUID(),...e,minutos,resto:ms,hasta:Date.now()+ms,final:false,pausado:false,nota:String(cache.datos.notas?.[e.id]||'').slice(0,1000)};logro='';nueva='';guardar();pintar()},'vv-enfoque-primario vv-enfoque-iniciar','play')
    if(personal){const z=n('div','',panel,'vv-enfoque-semillas');n('h3','Tus semillitas de la semana',z);vvSemillasSemana(z,jardin.datos,semana,diaActual());return}
+   vvSemillasExplica(panel)
    vvEspeciesTarjetas(panel,jardin.datos,{nueva,tareaDe})
    if(!tareas.length)return
    const h=n('details','',panel);h.open=listaHoy;n('summary','Mis tareas para hoy (hasta 3)',h)
@@ -8548,6 +8605,8 @@ function vvProyectosCoordinados(){
 let vvPermisosWeb=null
 const vvWebAcordada=/^(parques vivos|eco ?urbanidad|revalorizacion integral de residuos solidos urbanos y compostaje domiciliario|agua en movimiento|mi trayecto justo y verde|volcanikas)$/
 const vvSinAcentos=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim()
+// Nombre oficial de EcoUrbanidad. La base todavía lo guarda con minúscula.
+const vvNombreProyectoWeb=p=>p?.slug==='ecourbanidad'||/^eco ?urbanidad$/i.test(p?.nombre||'')?'EcoUrbanidad':p?.nombre||''
 const vvPermisoWebDe=id=>vvPermisosWeb?.proyectos?.find(x=>x.id===id)||null
 function vvTienePaginaWeb(p){
  if(!p)return false
@@ -8575,13 +8634,15 @@ function vvProyectosEditablesTodos(){
 async function vvAbrirEditarPaginaWeb(){
  const proyectos=vvProyectosEditablesWeb(),sitio=vvPuedeEditarSitio()
  if(!proyectos.length&&!sitio)return
- let guardada=null;try{guardada=JSON.parse(sessionStorage.getItem('vv-tablero-vista')||'null')}catch{}
+ // El proyecto abierto solo cuenta si el tablero está a la vista; desde Mi inicio siempre se elige.
+ let guardada=null;try{if(document.getElementById('vv-tablero'))guardada=JSON.parse(sessionStorage.getItem('vv-tablero-vista')||'null')}catch{}
  const actual=guardada?.vista==='misproyectos'?proyectos.find(p=>p.id===guardada.proyecto):null
  const destino=actual||(proyectos.length===1&&!sitio?proyectos[0]:null)
- if(destino)return editorVisual({proyecto:destino})
+ if(destino)return editorVisual({proyecto:{...destino,nombre:vvNombreProyectoWeb(destino)}})
+ const sinWeb=guardada?.vista==='misproyectos'&&guardada.proyecto?vvProyectosEditablesTodos().find(p=>p.id===guardada.proyecto):null
  const d=document.createElement('dialog');d.className='vv-confirmar-pagina';d.setAttribute('aria-label','Editar mi página web')
  const h=document.createElement('h2');h.textContent='Editar mi página web'
- const t=document.createElement('p');t.textContent='Elige la página que quieres editar. Guardar conserva un borrador.'
+ const t=document.createElement('p');t.textContent=(sinWeb?sinWeb.nombre+' no tiene página web. Estas son las que puedes editar.':'Elige la página que quieres editar.')+' Guardar conserva un borrador.'
  const lista=document.createElement('div');lista.style.cssText='display:grid;gap:8px;margin:14px 0'
  lista.className='vv-elegir-pagina'
  const grupo=(titulo,opciones)=>{
@@ -8602,7 +8663,7 @@ async function vvAbrirEditarPaginaWeb(){
   const visibles=orden.filter(s=>s==='inicio'||paginas.some(p=>p.slug===s))
   grupo('Sitio',visibles.map(s=>[s==='inicio'?'Inicio':paginas.find(p=>p.slug===s).titulo,()=>editorVisual({sitio:s})]))
  }
- if(proyectos.length)grupo('Proyectos',proyectos.map(proyecto=>[proyecto.nombre,()=>editorVisual({proyecto})]))
+ if(proyectos.length)grupo('Proyectos',proyectos.map(proyecto=>[vvNombreProyectoWeb(proyecto),()=>editorVisual({proyecto:{...proyecto,nombre:vvNombreProyectoWeb(proyecto)}})]))
  const cancelar=document.createElement('button');cancelar.type='button';cancelar.textContent='Cancelar'
  cancelar.style.cssText='border:1px solid #b7c8bd;border-radius:9px;padding:10px 16px;background:#fff;color:#214a3b;cursor:pointer;font:inherit'
  cancelar.onclick=()=>{d.close();d.remove()}

@@ -215,7 +215,7 @@ async function vvParaPublicar(html,css){
 }
 const vvDecodeBase64=value=>new TextDecoder().decode(Uint8Array.from(atob(value),char=>char.charCodeAt(0)));
 const vvPublicCss=vvDecodeBase64(vvDatosSitioCargados.cssPublico||'');
-const vvPublicTemplate=vvDecodeBase64(vvDatosSitioCargados.plantilla||'');
+const vvPublicTemplate=async()=>await window.vvPlantillaSitio?.()||vvDecodeBase64('');
 const vvPublicCatalog=vvDatosSitioCargados.catalogo||null;
 
 function editorVisual(contextoWeb=null){
@@ -1060,22 +1060,25 @@ function editorVisual(contextoWeb=null){
    conflictBar.hidden=false;
    status.textContent='Edición simultánea detectada. Revisa el aviso.';
   }
-  function openPublicPreview(route){
+  async function openPublicPreview(route){
+   // La ventana se abre con el clic; el sitio completo se descarga después.
+   const opened=window.open('','_blank');
+   if(!opened){status.textContent='El navegador bloqueó la ventana. Permite ventanas emergentes para este archivo y vuelve a intentarlo.';return}
    try{
+    status.textContent='Preparando el sitio completo…';try{opened.document.body.textContent='Preparando la vista previa…'}catch{}
+    const plantilla=await vvPublicTemplate();
     const catalog=JSON.stringify(vvPublicCatalog).replaceAll('<','\\u003c');
-    let html=vvPublicTemplate.replace('PUBLIC_DATA',()=>catalog);
+    let html=plantilla.replace('PUBLIC_DATA',()=>catalog);
     const hash=route?'#/'+route:'#/';
     const ruta=vvRutaDe(vvCloudPage);
     const version=vvVersionDe(vvCloudPage),borrador=ruta&&(route||'index')===ruta?JSON.stringify({ruta,version,html:ed.getHtml(),css:ed.getCss()}).replaceAll('<','\\u003c'):'null';
     html=html.replace('\x3cscript>',()=>'\x3cscript>window.__vvVistaPrevia='+borrador+';window.__vvEdadInicial='+(version==='ninez'?0:3)+';location.hash='+JSON.stringify(hash)+';');
     // Se escribe en una ventana en blanco: así funciona también cuando el panel se abre como archivo
     // descargado, donde Chrome no deja abrir direcciones blob: en otra pestaña.
-    const opened=window.open('','_blank');
-    if(!opened){status.textContent='El navegador bloqueó la ventana. Permite ventanas emergentes para este archivo y vuelve a intentarlo.';return}
     try{opened.document.open();opened.document.write(html);opened.document.close();menu29(opened.document)}
     catch{const url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));opened.location.href=url;setTimeout(()=>URL.revokeObjectURL(url),60000)}
     status.textContent=ruta&&(route||'index')===ruta?'Se abrió el sitio completo con tu borrador de «'+vvCloudPage.titulo+'» en su lugar. No se publicó nada.':'Se abrió el sitio completo tal como está publicado.';
-   }catch(error){status.textContent='No se pudo abrir el sitio: '+(error.message||'intenta de nuevo')}
+   }catch(error){try{opened.close()}catch{}status.textContent='No se pudo abrir el sitio: '+(error.message||'intenta de nuevo')}
   }
   window.vvOpenPublicPreview=openPublicPreview;
   const importPublicPage=async(slug)=>{
@@ -1442,8 +1445,11 @@ function editorVisual(contextoWeb=null){
    saveButton.classList.toggle('vv-por-guardar',!!vvCloudDirty);rotular(saveButton,vvCloudDirty?'Guardar •':'Guardar','save');
    saveButton.title=vvCloudDirty?'Hay cambios sin guardar. Se guardan solos en unos segundos, o presiona para guardar ya.':'Todo está guardado en el panel.'};
   // También el guardado automático se nota: después de guardarse solo, el botón se pone verde un momento.
-  let vvHuboCambios=false;ed.on('update',()=>{if(!vvRestoring)vvHuboCambios=true});
-  setInterval(()=>{
+  // Solo cuenta un cambio real: elegir una pieza o abrir una pregunta también avisa «update» y hacía alternar el botón sin editar.
+  let vvHuboCambios=false;
+  const relojGuardar=setInterval(()=>{
+   if(!saveButton.isConnected){clearInterval(relojGuardar);return}
+   if(vvCloudDirty)vvHuboCambios=true;
    if(vvHuboCambios&&!vvCloudDirty&&!saveButton.classList.contains('vv-guardando')){vvHuboCambios=false;clearTimeout(vvGuardarTimer);
     saveButton.classList.remove('vv-por-guardar');saveButton.classList.add('vv-guardado');rotular(saveButton,'Guardado','check');
     vvGuardarTimer=setTimeout(()=>{saveButton.classList.remove('vv-guardado');rotular(saveButton,'Guardar','save');pintarGuardar()},2000);return}
@@ -1789,15 +1795,15 @@ function editorVisual(contextoWeb=null){
    versionAviso.textContent=sitio?'Estás diseñando la versión para '+vvVersiones[v].toLowerCase()+'. '+(v==='ninez'?'La ven quienes eligen «Niñeces» o «Adolescencias» al entrar al sitio.':'La ven quienes eligen «Juventudes», «Personas adultas» o «Explorar sin elegir».'):'';
   };
   // Muestra la página del sitio tal como la ve una niña, un niño o una adolescente, para usarla como punto de partida.
-  const vistaInfantil=ruta=>new Promise((ok,fallo)=>{
+  const vistaInfantil=async ruta=>{const plantilla=await vvPublicTemplate();return new Promise((ok,fallo)=>{
    const catalog=JSON.stringify(vvPublicCatalog).replaceAll('<','\\u003c');
-   let html=vvPublicTemplate.replace('PUBLIC_DATA',()=>catalog);
+   let html=plantilla.replace('PUBLIC_DATA',()=>catalog);
    html=html.replace('\x3cscript>',()=>'\x3cscript>window.__vvEdadInicial=0;location.hash='+JSON.stringify('#/'+(ruta==='index'?'':ruta))+';');
    const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.style.cssText='position:fixed;left:-10000px;top:0;width:1280px;height:900px;border:0';
    document.body.append(f);
    try{const d=f.contentDocument;d.open();d.write(html);d.close()}catch(e){f.remove();fallo(e);return}
    setTimeout(()=>{try{const r=f.contentDocument.getElementById('root'),out=r?r.innerHTML:'';f.remove();out.trim()?ok(out):fallo(Error('la vista salió vacía'))}catch(e){f.remove();fallo(e)}},3600);
-  });
+  })};
   const crearVersion=async(base,v)=>{
    const ruta=vvRutasSitio[base],slug=v==='ninez'?base+'-ninez':base;
    const titulo=(vvCloudPage.titulo||base).replace(/ · niñeces y adolescencias$/,'')+(v==='ninez'?' · niñeces y adolescencias':'');
@@ -1938,6 +1944,10 @@ function editorVisual(contextoWeb=null){
   for(const el of [marcoEnc,marcoPie,retireButton,nuevaInicio,usarInicio,nuevaProyecto,pageRename,pageDuplicate,pageDelete,templateSelect,pageImport,sitePreviewSelect,sitePreviewButton])masCaja.append(el);
   pagebar.append(mas);mas.hidden=!!alcanceWeb;
   document.addEventListener('click',e=>{if(mas.open&&!mas.contains(e.target))mas.open=false});
+  // Se abre debajo de las barras, para no tapar Guardar ni Publicar.
+  const ubicarMas=()=>{if(!mas.open)return;const y=Math.max(pagebar.getBoundingClientRect().bottom,toolbar.getBoundingClientRect().bottom)+6,x=mas.getBoundingClientRect();
+   masCaja.style.setProperty('--mas-y',y+'px');masCaja.style.setProperty('--mas-x',Math.max(8,Math.min(x.left,innerWidth-masCaja.offsetWidth-8))+'px')};
+  mas.addEventListener('toggle',ubicarMas);window.addEventListener('resize',ubicarMas);
   // Al elegir una acción, el menú se cierra para no tapar la barra.
   masCaja.addEventListener('click',e=>{if(e.target.closest('button'))mas.open=false});
   rotular(help.querySelector('summary'),'Ayuda','circle-help');help.classList.add('vv-ayuda');pagebar.append(help);

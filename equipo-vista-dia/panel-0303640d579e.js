@@ -1939,7 +1939,7 @@ async function vvMiEspacio(){
 // En la versión de un solo archivo las direcciones quedan vacías y el editor
 // ya viene incluido más adelante en el mismo script.
 const vvNetworkHint=error=>/failed to fetch|networkerror|load failed/i.test(String(error?.message||''))?'No se pudo conectar con el servidor de acceso. Abre el archivo descargado directamente en Chrome, Edge o Firefox (no en una vista previa) y revisa tu conexión a internet.':(error?.message||'');
-const vvEditorArchivos={js:'editor-70cd1100935b.js',css:'editor-fc551d9a8367.css',datos:'editor-datos-b43802f7a3e9.json',plantilla:'editor-plantilla-dca5003ecc6d.json'};
+const vvEditorArchivos={js:'editor-e3877e8f4bb2.js',css:'editor-fc551d9a8367.css',datos:'editor-datos-b43802f7a3e9.json',plantilla:'editor-plantilla-dca5003ecc6d.json'};
 let vvEditorCargado=false;
 let vvEditorPromesa=null;
 let vvDatosSitioPromesa=null;
@@ -2535,7 +2535,7 @@ function vvEspeciesTarjetas(host,datos,{nueva='',tareaDe,porDescubrir=false}={})
  const porTarea=Object.keys(vvEspeciesObjeto(datos.premios)).length
  const porTiempo=Object.values(vvEspeciesObjeto(datos.origen)).filter(v=>v==='tiempo').length
  const otras=Math.max(0,total-porTarea-porTiempo)
- const partes=[porTarea&&(porTarea===1?'1 por una tarea completada':porTarea+' por tareas completadas'),porTiempo&&(porTiempo===1?'1 por tiempo de enfoque, con la regla anterior':porTiempo+' por tiempo de enfoque, con la regla anterior'),otras&&(otras===1?'1 con la que empezaste':otras+' con las que empezaste')].filter(Boolean)
+ const partes=[porTarea&&(porTarea===1?'1 por una tarea completada':porTarea+' por tareas completadas'),porTiempo&&(porTiempo===1?'1 por tiempo de enfoque, con la regla anterior':porTiempo+' por tiempo de enfoque, con la regla anterior'),otras&&(otras===1&&Number(datos.especies?.parota)>0?'1 parota inicial, con la que empezaste':otras===1?'1 con la que empezaste':otras+' con las que empezaste')].filter(Boolean)
  n('p',propias.length?(total===1?'Tienes 1 especie':'Tienes '+total+' especies')+(partes.length?': '+partes.join(', ')+'.':'.')+' Ahora cada tarea completada suma una. Lo que ganas se conserva aunque descanses.':'Tu primera tarea completada suma una parota.',sec,'vv-especies-nota')
  if(!propias.length&&!porDescubrir)return sec
  const lista=n('ul','',sec,'vv-especies-lista'),ficha=n('div','',sec,'vv-especie-ficha');ficha.id='vv-especie-ficha'+(porDescubrir?'-logros':'');ficha.hidden=true

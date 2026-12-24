@@ -913,7 +913,10 @@ function editorVisual(contextoWeb=null){
   const renderPageSelect=()=>{
    pageSelect.replaceChildren();
    const verActual=vvVersionDe(vvCloudPage);
-   vvCloudPages.filter(page=>page.alcance==='proyecto'||page.id===vvCloudPage?.id||(vvVersionDe(page)===verActual&&(vvVersionesActivas||verActual==='general'))).forEach(page=>{const option=document.createElement('option');option.value=page.id;const others=vvPresence[page.id]||[];option.textContent=page.titulo+(others.length?' · aquí: '+others.join(', '):'');pageSelect.append(option)});
+   // Solo lo aprobado el 2026-12-22: cuatro páginas del sitio y los seis proyectos con página web. Las demás filas no se borran, solo no se ofrecen.
+   const aprobada=page=>page.id===vvCloudPage?.id||(page.alcance==='proyecto'?typeof vvTienePaginaWeb!=='function'||vvTienePaginaWeb({id:page.proyecto_id,nombre:page.titulo}):['inicio','quienes-somos','proyectos','contacto'].includes(String(page.slug||'').replace(/^(adultos|ninez|adolescencia)-/,'')));
+   vvCloudPages.filter(aprobada).filter(page=>page.alcance==='proyecto'||page.id===vvCloudPage?.id||(vvVersionDe(page)===verActual&&(vvVersionesActivas||verActual==='general'))).forEach(page=>{const option=document.createElement('option');option.value=page.id;const others=vvPresence[page.id]||[];option.textContent=(page.alcance==='proyecto'&&typeof vvNombreProyectoWeb==='function'?vvNombreProyectoWeb({nombre:page.titulo}):page.titulo)+(others.length?' · aquí: '+others.join(', '):'');pageSelect.append(option)});
+   if(!alcanceWeb&&typeof vvAbrirEditarPaginaWeb==='function'){const o=document.createElement('option');o.value='__elegir';o.textContent='Elegir otra página aprobada…';pageSelect.append(o)}
    if(vvCloudPage)pageSelect.value=vvCloudPage.id;
    pageDelete.disabled=!vvCloudPage||vvCloudPage.slug==='inicio'||accesoWeb.rol!=='admin';
    vvTrasPagina();
@@ -1206,7 +1209,7 @@ function editorVisual(contextoWeb=null){
     renderPageSelect();status.textContent='Página eliminada.'
    }catch{status.textContent='No se pudo eliminar la página. Comprueba si alguien la actualizó y revisa tus permisos.'}
   };
-  pageSelect.onchange=()=>switchCloudPage(vvCloudPages.find(page=>page.id===pageSelect.value))
+  pageSelect.onchange=()=>{if(pageSelect.value==='__elegir'){pageSelect.value=vvCloudPage?.id||'';void vvAbrirEditarPaginaWeb();return}switchCloudPage(vvCloudPages.find(page=>page.id===pageSelect.value))}
   if(alcanceWeb){
    pageAdd.hidden=pageDuplicate.hidden=true
    salirWeb=async()=>{if(!vvCloudPage||!vvCloudDirty)return true;try{return await saveCloudPage(false)!==false}catch{status.textContent='No se guardaron los cambios. Revisa tu conexión antes de salir.';return false}}
@@ -1910,7 +1913,7 @@ function editorVisual(contextoWeb=null){
    try{const r=await cloudClient.from('vv_sitio_ajustes').select('valor').eq('clave','menu').maybeSingle();if(!r.error&&Array.isArray(r.data?.valor))actual=r.data.valor}catch{}
    await cargarPublicadas().catch(()=>{});
    const opciones=new Map(vvPaginasConocidas.map(([ruta,texto])=>[ruta,texto]));
-   vvCloudPages.filter(pg=>pg.alcance!=='proyecto'&&vvVersionDe(pg)==='general'&&!['encabezado','pie'].includes(pg.slug)).forEach(pg=>{const r=vvRutaDe(pg);if(r&&!opciones.has(r))opciones.set(r,pg.titulo)});
+   vvCloudPages.filter(pg=>pg.alcance!=='proyecto'&&vvVersionDe(pg)==='general'&&['contacto'].includes(pg.slug)).forEach(pg=>{const r=vvRutaDe(pg);if(r&&!opciones.has(r))opciones.set(r,pg.titulo)});
    const filas=[...actual.filter(x=>opciones.has(x.ruta)).map(x=>({...x,activa:true})),...[...opciones].filter(([r])=>!actual.some(x=>x.ruta===r)).map(([ruta,texto])=>({ruta,texto,activa:false}))];
    const d=document.createElement('dialog');d.className='vv-respaldos vv-menu-sitio';document.body.append(d);
    add(d,'h3','Menú del sitio');

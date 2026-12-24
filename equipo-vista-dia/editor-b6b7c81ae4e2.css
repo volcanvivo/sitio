@@ -713,3 +713,22 @@ body.vv-visual-shell[data-vv-ap-fondo=oscuro] #screen.vv-visual-app :is(.vv-form
 body.vv-visual-shell[data-vv-ap-fondo=oscuro] #screen.vv-visual-app :is(.vv-visual-help,.vv-ayuda) :is(ol,li){color:var(--ev-tinta)!important}
 body.vv-visual-shell[data-vv-ap-fondo=oscuro] #screen.vv-visual-app .gjs-toolbar{background:#26215c!important}
 body.vv-visual-shell[data-vv-ap-fondo=oscuro] #screen.vv-visual-app .vv-visual-sidebar :is(.gjs-sm-property,.gjs-sm-composite,.gjs-radio-items,.gjs-radio-item,.gjs-field-radio){background-color:transparent!important;color:var(--ev-tinta)!important}
+
+/* Añadir elementos: dibujito o miniatura junto al nombre completo, sin cortar (PR #64). */
+.vv-visual-shell .gjs-block{display:flex!important;flex-direction:row!important;align-items:center;gap:10px;text-align:left;padding:8px 10px!important;min-height:52px;height:auto!important}
+.vv-visual-shell .gjs-block__media{flex:none;display:flex;align-items:center;justify-content:center;width:42px;min-height:30px;margin:0!important;padding:0!important}
+.vv-visual-shell .gjs-block-label{flex:1;min-width:0;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;word-break:normal;overflow-wrap:anywhere;text-align:left}
+.vv-visual-shell .vv-bloque-icono{display:block;width:30px;height:30px;stroke:currentColor;fill:none}
+.vv-visual-shell .gjs-block svg.vv-bloque-icono{fill:none!important}
+.vv-visual-shell .vv-bloque-logo{display:flex;align-items:center;justify-content:center;width:42px;height:32px;border-radius:6px;border:1px solid #cbd7cf;overflow:hidden}
+.vv-visual-shell .vv-bloque-logo img{width:38px;height:26px;object-fit:contain;display:block}
+.vv-visual-shell .vv-bloque-cabecera{display:flex;flex-direction:column;align-items:center;gap:2px}
+.vv-visual-shell .vv-bloque-cabecera .vv-bloque-logo{height:22px}
+.vv-visual-shell .vv-bloque-cabecera svg{fill:none!important}
+.vv-bloque-ayuda{position:absolute;z-index:5;box-sizing:border-box;padding:6px 9px;border-radius:8px;font-size:13px;line-height:1.35;background:#2b2141;color:#fffdf6;border:1px solid #2b2141;box-shadow:0 4px 12px #0003;pointer-events:none}
+[data-vv-ap-fondo="oscuro"] .vv-bloque-ayuda{background:#fffdf6;color:#2b2141;border-color:#cbd7cf}
+.vv-visual-shell .gjs-block .gjs-block__media svg.vv-bloque-icono,.vv-visual-shell .gjs-block .vv-bloque-cabecera svg{color:inherit!important;stroke:currentColor!important;fill:none!important}
+.vv-visual-shell .gjs-block .gjs-block__media{color:inherit}
+.vv-visual-shell .gjs-block .vv-bloque-icono text{fill:currentColor!important}
+.vv-visual-shell .gjs-block .vv-bloque-icono [fill="currentColor"]{fill:currentColor!important}
+body[data-vv-ap-fondo="oscuro"].vv-visual-shell .gjs-block .gjs-block__media,body[data-vv-ap-fondo="oscuro"] .vv-visual-shell .gjs-block .gjs-block__media{color:#f6f1ff!important}

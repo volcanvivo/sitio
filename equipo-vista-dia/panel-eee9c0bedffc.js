@@ -1939,7 +1939,7 @@ async function vvMiEspacio(){
 // En la versión de un solo archivo las direcciones quedan vacías y el editor
 // ya viene incluido más adelante en el mismo script.
 const vvNetworkHint=error=>/failed to fetch|networkerror|load failed/i.test(String(error?.message||''))?'No se pudo conectar con el servidor de acceso. Abre el archivo descargado directamente en Chrome, Edge o Firefox (no en una vista previa) y revisa tu conexión a internet.':(error?.message||'');
-const vvEditorArchivos={js:'editor-e3877e8f4bb2.js',css:'editor-fc551d9a8367.css',datos:'editor-datos-b43802f7a3e9.json',plantilla:'editor-plantilla-dca5003ecc6d.json'};
+const vvEditorArchivos={js:'editor-50ff81465ebf.js',css:'editor-b6b7c81ae4e2.css',datos:'editor-datos-b43802f7a3e9.json',plantilla:'editor-plantilla-dca5003ecc6d.json'};
 let vvEditorCargado=false;
 let vvEditorPromesa=null;
 let vvDatosSitioPromesa=null;
@@ -8701,6 +8701,13 @@ async function vvPesoPagina(datos,medidas,corte){
 const vvPesoGuardado={
  leer(p){try{const x=JSON.parse(localStorage.getItem('vv-peso-pagina:'+p.id)||'null');return x?.a===p.actualizado&&Number.isInteger(x.b)?x.b:null}catch{return null}},
  guardar(p,b){try{localStorage.setItem('vv-peso-pagina:'+p.id,JSON.stringify({a:p.actualizado,b}))}catch{}}
+}
+// Lista única de páginas aprobadas: la usan el selector y la lista dentro del editor, en el mismo orden.
+function vvListaPaginasWeb(){
+ const orden=p=>{const i=vvOrdenWeb.indexOf(p.slug);return i<0?99:i}
+ const sitio=vvPuedeEditarSitio()?vvPaginasSitio.map(([slug,nombre])=>({clave:'sitio:'+slug,grupo:'Sitio Volcán Vivo',slug,nombre})):[]
+ const proyectos=[...vvProyectosEditablesWeb()].sort((a,b)=>orden(a)-orden(b)||a.nombre.localeCompare(b.nombre,'es')).map(p=>({clave:'proyecto:'+p.id,grupo:'Proyectos con página web',proyecto:p,nombre:vvNombreProyectoWeb(p)}))
+ return [...sitio,...proyectos]
 }
 async function vvAbrirEditarPaginaWeb(foco=null){
  const sitio=vvPuedeEditarSitio(),orden=p=>{const i=vvOrdenWeb.indexOf(p.slug);return i<0?99:i}

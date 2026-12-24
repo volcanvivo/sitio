@@ -8834,7 +8834,9 @@ function vvProyectosCoordinados(){
 // Proyectos con página web. La lista vive en Supabase (03100) y Administración la cambia.
 // Mientras esa actualización no esté aplicada, se usa la lista acordada con Treisy el 2026-12-22.
 let vvPermisosWeb=null
-const vvWebAcordada=/^(parques vivos|eco ?urbanidad|revalorizacion integral de residuos solidos urbanos y compostaje domiciliario|agua en movimiento|mi trayecto justo y verde|volcanikas)$/
+// Seis proyectos con página web acordados, por slug real en la base (revisión del 2026-12-23).
+const vvWebSlugs=new Set(['agua','ecourbanidad','transicion-energetica-justa','parques-vivos','residuos','volcanikas'])
+const vvWebAcordada=/^(parques vivos|eco ?urbanidad|revalorizacion integral\b.*|agua en movimiento|mi trayecto\b.*|volcanikas)$/
 const vvSinAcentos=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim()
 // Nombre oficial de EcoUrbanidad. La base todavía lo guarda con minúscula.
 const vvNombreProyectoWeb=p=>p?.slug==='ecourbanidad'||/^eco ?urbanidad$/i.test(p?.nombre||'')?'EcoUrbanidad':p?.nombre||''
@@ -8843,7 +8845,7 @@ const vvPermisoWebDe=id=>vvPermisosWeb?.proyectos?.find(x=>x.id===id)||null
 const vvWebExcluida=/^(cumbre climatica infantil|asesoria ccj|postulacion sede lcoy 2027|sentipensares\b.*|representacion\b.*)$/
 function vvTienePaginaWeb(p){
  if(!p||vvWebExcluida.test(vvSinAcentos(p.nombre)))return false
- return vvPermisosWeb?vvPermisoWebDe(p.id)?.pagina_web===true:vvWebAcordada.test(vvSinAcentos(p.nombre))
+ return vvPermisosWeb?vvPermisoWebDe(p.id)?.pagina_web===true:(vvWebSlugs.has(p.slug)||vvWebAcordada.test(vvSinAcentos(p.nombre)))
 }
 function vvPermisoPublicarWeb(p){
  if(!vvTienePaginaWeb(p))return 'ninguno'
